@@ -13,12 +13,8 @@ services:
     image: mongo
     container_name: pullupDB
     restart: always
-    env_file: 
-      - ./mongo-init/.env-mongo
     volumes:
-      - ./mongo-init:/docker-entrypoint-initdb.d
-    networks: 
-      - app-network
+      - ./mongodb_data:/data/db
   api:
     container_name: express-api
     restart: unless-stopped

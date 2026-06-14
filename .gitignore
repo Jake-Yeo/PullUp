@@ -1,0 +1,4 @@
+/PullUp/mongo/.env-mongo
+/PullUp/mongo/.env-mongo-express
+
+/PullUp/api/.env

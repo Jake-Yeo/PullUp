@@ -1,1 +1,1 @@
-db.getSiblingDB('pullupDB');
+db.getSiblingDB(process.env.MONGO_INITDB_DATABASE);

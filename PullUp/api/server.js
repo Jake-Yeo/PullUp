@@ -5,7 +5,7 @@ const cors = require('cors')
 
 const app = express()
 const PORT = 4000
-const mongoDBURL = 'mongodb://root:rootpasswd@mongo:27017/pullupDB?authSource=admin'
+const mongoDBURL = process.ENV.MONGO_URI
 
 app.use(cors())
 app.use(express.json())
