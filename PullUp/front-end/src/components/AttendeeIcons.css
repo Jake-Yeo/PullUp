@@ -1,0 +1,25 @@
+.attendees {
+    display: flex;
+    align-items: center;
+}
+
+.icons {
+    display: flex;
+}
+
+.icon {
+    width: 24px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    margin-left: -12px;
+    transform: translateX(10px);
+    background-color: #E7EBFF;
+    border: 2px solid white;
+}
+
+.attendeesCount {
+    color: #7D7C7D;
+    font-size: 12px;
+    font-weight: 600;
+    margin-left: 15px;
+}

@@ -1,0 +1,60 @@
+.pullupCard {
+    width: 240px;
+    height: 325px;
+    border-radius: 16px;
+    border: 2px solid #F1F2F4;
+
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.pullupImg {
+    width: 240px;
+    height: 145px;
+    border-bottom-left-radius: 16px;
+    border-bottom-right-radius: 16px;
+    border-left: 2px solid #F1F2F4;
+    border-right: 2px solid #F1F2F4;
+    border-bottom: 2px solid #F1F2F4;
+    transform: translateX(-2px);
+}
+
+.pullupDetails {
+    margin-left: 18px;
+    margin-right: 18px;
+}
+
+h2 {
+    font-size: 16px;
+    font-weight: bold;
+    margin-top: 22px;
+    margin-bottom: 10px;
+}
+
+h3 {
+    color: #424A69;
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: -8px;
+    margin-bottom: 0px;
+}
+
+.icon {
+    width: 15%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background-color: blue;
+    border: 2px solid black;
+}
+
+.attendees {
+    margin-top: 2px;
+}
+
+.attendeeStatus {
+    margin-left: 18px;
+    margin-right: 18px;
+    margin-bottom: 18px;
+    margin-top: auto;
+}
