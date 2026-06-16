@@ -2,6 +2,30 @@ import express from 'express';
 const router = express.Router();
 
 /** 
+ * Pullup Endpoints 
+ **/ 
+
+// POST /pullups - Create a new pullup
+router.post("/", (req, res) => {
+    return;  // TODO
+});
+
+// GET /pullups/:pullup_id - Get a specific pullup
+router.get("/:pullup_id", (req, res) => {
+    return; // TODO
+});
+
+// DELETE /pullups/:pullup_id - Delete a pullup
+router.delete("/:pullup_id", (req, res) => {
+    return; // TODO
+});
+
+// PATCH /pullups/:pullup_id - Update a pullup
+router.patch("/:pullup_id", (req, res) => {
+    return; // TODO
+});
+
+/** 
  * RSVP Endpoints 
  **/ 
 
