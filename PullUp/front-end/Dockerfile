@@ -13,6 +13,6 @@ RUN npm ci
 COPY . .
 
 # Expose Vite dev server port
-EXPOSE 8080
+EXPOSE 5173
 
 CMD ["npm","run","dev"]
