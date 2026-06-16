@@ -35,20 +35,30 @@ services:
     env_file:
       - ./api/.env
     depends_on:
-      db:
-        condition: service_started
+      mongo:
+        condition: service_healthy
         restart: true
     networks:
       - app-network
-  db:
+  mongo:
     image: mongodb/mongodb-atlas-local
     container_name: pullupDB
     restart: always
+    env_file: 
+      - ./mongo/.env-mongo
     volumes:
       - ./mongo:/docker-entrypoint-initdb.d
-      - ./mongodb_data:/data/db
+      - db:/data/db
       - configdb:/data/configdb
       - mongot:/data/mongot
+    networks: 
+      - app-network
+    healthcheck:  
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
   # Web GUI for MongoDB for dev
   mongo-express:
@@ -58,6 +68,10 @@ services:
       - 8081:8081
     env_file:
       - ./mongo/.env-mongo-express
+    depends_on:
+      mongo:
+        condition: service_healthy
+        restart: true
     networks:
       - app-network
 volumes:

@@ -6,7 +6,7 @@ const useRoutes = require("./startup/routes")
 
 const app = express()
 const PORT = 4000
-const mongoDBURL = process.ENV.MONGO_URI
+const mongoDBURL = process.env.MONGO_URI
 
 app.use(cors())
 app.use(express.json())
