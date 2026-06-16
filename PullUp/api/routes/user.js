@@ -15,7 +15,7 @@ router.post("/", (req, res) => {
     }
 });
 
-// PATCH /users/:user_id - Update a users information (name, age, email, gender, etc)
+// PATCH /users/:user_id - Update a users information (name, age, email, etc)
 router.patch("/:user_id", (req, res) => {
     try {
         // MongoDB logic here
@@ -25,7 +25,7 @@ router.patch("/:user_id", (req, res) => {
     }
 });
 
-// GET /users/:user_id - Get all information about user (name, age, email, gender, etc)
+// GET /users/:user_id - Get all information about user (name, age, email, etc)
 router.get("/:user_id", (req, res) => {
     try {
         // MongoDB logic here
@@ -49,7 +49,7 @@ router.delete("/:user_id", (req, res) => {
  * User RSVPs Endpoints 
  **/
 
-// GET /users/:user_id/rsvps - List all RSVPs for a user
+// GET /users/:user_id/rsvps - List all pullups a user rsvps to
 router.get("/:user_id/rsvps", (req, res) => {
     try {
         // MongoDB logic here
@@ -59,18 +59,18 @@ router.get("/:user_id/rsvps", (req, res) => {
     }
 });
 
-// POST /users/:user_id/rsvps - Create a new RSVP for a user
-router.post("/:user_id/rsvps", (req, res) => {
+// POST /users/:user_id/rsvps/:pullup_id - User accepts an invitation for a certain pullup
+router.post("/:user_id/rsvps/:pullup_id", (req, res) => {
     try {
         // MongoDB logic here
-        res.status(200).json({ message: "Stub creating user RSVP" });
+        res.status(200).json({ message: "Stub for user accepting an invitation for a certain pullup" });
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
 });
 
-// DELETE /users/:user_id/rsvps/:rsvp_id - Delete a users RSVP
-router.delete("/:user_id/rsvps/:rsvp_id", (req, res) => {
+// DELETE /users/:user_id/rsvps/:pullup_id - Delete a users RSVP
+router.delete("/:user_id/rsvps/:pullup_id", (req, res) => {
     try {
         // MongoDB logic here
         res.status(200).json({ message: "Stub for deleting a users RSVP" });
@@ -93,21 +93,21 @@ router.get("/:user_id/social_circles", (req, res) => {
     }
 });
 
-// GET /users/:user_id/social_circles/:social_circle_id - List all friends in a social circle for a certain user
-router.get("/:user_id/social_circles/:social_circle_id", (req, res) => {
-    try {
-        // MongoDB logic here
-        res.status(200).json({ message: "Stub for fetching users friends for a certain social circle" });
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
-});
-
 // POST /users/:user_id/social_circles - Create a new social circle for a user
 router.post("/:user_id/social_circles", (req, res) => {
     try {
         // MongoDB logic here
         res.status(200).json({ message: "Stub for creating a new social circle for user" });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+});
+
+// GET /users/:user_id/social_circles/:social_circle_id - List all friends in a social circle for a certain user
+router.get("/:user_id/social_circles/:social_circle_id", (req, res) => {
+    try {
+        // MongoDB logic here
+        res.status(200).json({ message: "Stub for fetching users friends for a certain social circle" });
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
@@ -166,5 +166,26 @@ router.delete("/:user_id/friends/:friend_id", (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
+
+// GET /users/:user_id/friend_requests - user can retrieve their list of incoming and outgoing friend requests
+router.get("/:user_id/friend_requests", (req, res) => {
+    try {
+        // MongoDB logic here
+        res.status(200).json({ message: "Stub for a user to get incoming and outgoing friend requests" });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+});
+
+// DELETE /users/:user_id/friend_requests/:request_id - user can accept a friend request, or deny it, they can also rescind any friend request they've sent
+router.delete("/:user_id/friend_requests/:request_id", (req, res) => {
+    try {
+        // MongoDB logic here
+        res.status(200).json({ message: "Stub for deleting friend requests" });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+});
+
 
 export default router
