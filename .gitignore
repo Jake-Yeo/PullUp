@@ -1,5 +1,9 @@
-/PullUp/mongo/.env-mongo
-/PullUp/mongo/.env-mongo-express
+# Don't commit env files 
+.env-*
+.env 
 
-/PullUp/api/.env
-/PullUp/*/node_modules
+# Don't commit node_modules; users should install packages themselves
+node_modules/
+
+# Named volume from docker 
+mongodb_data

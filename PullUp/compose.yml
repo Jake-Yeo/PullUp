@@ -1,34 +1,54 @@
 services:
-  frontend:
-    container_name: front-end
-    restart: unless-stopped
-    build:
-      context: ./front-end
-      dockerfile: Dockerfile
-    ports:
-      - 8080:8080
-    networks: 
-      - app-network
-  mongo: 
-    image: mongo
-    container_name: pullupDB
-    restart: always
-    volumes:
-      - ./mongodb_data:/data/db
+  # frontend:
+  #   container_name: front-end
+  #   build:
+  #     context: ./front-end
+  #     dockerfile: Dockerfile
+  #   ports:
+  #     - 8080:8080
+  #   networks:
+  #     - app-network
+  #   restart: unless-stopped
+  #   environment:
+  #     - WATCHPACK_POLLING=true
+  #   depends_on:
+  #     api:
+  #       condition: service_started
+  #       restart: true
+  #   develop:
+  #     watch:
+  #       - action: sync
+  #         path: .
+  #         target: .
+  #         ignore:
+  #           - node_modules/
+  #       - action: rebuild
+  #         path: package.json
   api:
     container_name: express-api
-    restart: unless-stopped
-    build: 
+    build:
       context: ./api
       dockerfile: Dockerfile
     ports:
       - 4000:4000
+    restart: unless-stopped
     env_file:
       - ./api/.env
     depends_on:
-      - mongo
+      db:
+        condition: service_started
+        restart: true
     networks:
       - app-network
+  db:
+    image: mongodb/mongodb-atlas-local
+    container_name: pullupDB
+    restart: always
+    volumes:
+      - ./mongo:/docker-entrypoint-initdb.d
+      - ./mongodb_data:/data/db
+      - configdb:/data/configdb
+      - mongot:/data/mongot
 
   # Web GUI for MongoDB for dev
   mongo-express:
@@ -37,10 +57,13 @@ services:
     ports:
       - 8081:8081
     env_file:
-      - ./mongo-init/.env-mongo-express
-    networks: 
+      - ./mongo/.env-mongo-express
+    networks:
       - app-network
-# Implicit when not specified
+volumes:
+  db:
+  configdb:
+  mongot: # Implicit when not specified
 networks:
   app-network:
     driver: bridge
