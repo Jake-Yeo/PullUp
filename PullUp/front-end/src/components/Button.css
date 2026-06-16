@@ -1,0 +1,21 @@
+button {
+    border: 2px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.rsvpBtn {
+    width: 100%;
+    color: #7D7C7D;
+    background-color: #F1F2F4;
+    border: 2px solid #E7E8EC;
+}
+
+.goingBtn {
+    width: 100%;
+    color: white;
+    background-color: #0159C4;
+    border: 2px solid #0159C4;
+}
