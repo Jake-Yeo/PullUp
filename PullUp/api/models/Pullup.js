@@ -45,7 +45,7 @@ const pullupSchema = new Schema(
         },
         location: {
             type: String,
-            required: true,
+            required: false,
             trim: true,
         },
         invitees: [inviteeSchema],
