@@ -14,8 +14,7 @@ COPY package.json package-lock.json* ./
 
 RUN --mount=type=cache,target=/root/.npm npm ci 
 
-COPY public/ ./public/     
-COPY src/ ./src/           
+COPY . .        
 
 RUN npm run build
 
@@ -27,7 +26,7 @@ FROM nginxinc/nginx-unprivileged:${NGINX_VERSION} AS runner
 
 COPY nginx.conf /etc/nginx/nginx.conf
 
-COPY --chown=nginx:nginx --from=builder /app/build /usr/share/nginx/html
+COPY --chown=nginx:nginx --from=builder /app/dist /usr/share/nginx/html
 
 USER nginx
 EXPOSE 8080 
