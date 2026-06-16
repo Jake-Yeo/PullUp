@@ -1,5 +1,4 @@
-const express = require("express");
-const pullUpRouter = require("../routes/pullup");
+import pullUpRouter from '../routes/pullup.js';
 
 /**
  * Purpose: Associate a route to a router for each route in our application
