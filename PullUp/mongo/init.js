@@ -5,3 +5,5 @@ db.createUser({
     pwd: "password",
     roles: ["readWrite"],
 });
+
+db.test.insertOne({ name: "hello" })

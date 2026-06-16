@@ -36,7 +36,7 @@ services:
       - ./api/.env
     depends_on:
       mongo:
-        condition: service_started
+        condition: service_healthy
         restart: true
     networks:
       - app-network
@@ -53,6 +53,12 @@ services:
       - mongot:/data/mongot
     networks: 
       - app-network
+    healthcheck:  
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
   # Web GUI for MongoDB for dev
   mongo-express:
@@ -64,7 +70,7 @@ services:
       - ./mongo/.env-mongo-express
     depends_on:
       mongo:
-        condition: service_started
+        condition: service_healthy
         restart: true
     networks:
       - app-network
