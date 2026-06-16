@@ -5,6 +5,7 @@ import './Sidebar.css'
 import homeIcon from '../../assets/icons/home.svg'
 import homeFilledIcon from '../../assets/icons/home-filled.svg'
 import friendsIcon from '../../assets/icons/friends.svg'
+import friendsFilledIcon from '../../assets/icons/friends-filled.svg'
 import eventsIcon from '../../assets/icons/events.svg'
 import mapIcon from '../../assets/icons/map.svg'
 import notificationIcon from '../../assets/icons/notification.svg'
@@ -27,6 +28,7 @@ function Sidebar() {
         <SidebarNavItem
           label="Friends"
           icon={friendsIcon}
+          activeIcon={friendsFilledIcon}
           disabled
         />
         <SidebarNavItem
