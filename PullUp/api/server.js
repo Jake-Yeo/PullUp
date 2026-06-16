@@ -1,7 +1,8 @@
 // from https://www.geeksforgeeks.org/node-js/how-to-connect-express-application-to-mongodb-and-mysql/
-const express = require("express")
-const mongoose = require('mongoose')
-const cors = require('cors')
+import express from 'express';
+import mongoose from 'mongoose';
+import cors from 'cors';
+import useRoutes from './startup/routes.js'
 
 const app = express()
 const PORT = 4000
@@ -14,6 +15,12 @@ app.use((err, req, res, next) => {
     console.error(err);
     res.status(500).json({ message: err.message })
 });
+
+app.listen(PORT, () => {
+  console.log(`Pullup backend listening on port ${PORT}`);
+});
+
+useRoutes(app);
 
 mongoose.connect(mongoDBURL)
     .then(() => {
