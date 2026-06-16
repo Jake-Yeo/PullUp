@@ -46,9 +46,11 @@ services:
     restart: always
     volumes:
       - ./mongo:/docker-entrypoint-initdb.d
-      - ./mongodb_data:/data/db
+      - db:/data/db
       - configdb:/data/configdb
       - mongot:/data/mongot
+    networks: 
+      - app-network
 
   # Web GUI for MongoDB for dev
   mongo-express:
