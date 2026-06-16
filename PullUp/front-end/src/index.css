@@ -11,8 +11,17 @@
   --shadow:
     rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --page-bg: #f9f8fa;
+  --sidebar-bg: #ffffff;
+  --sidebar-width: 188px;
+  --text-muted: #7d7c7d;
+  --surface-muted: rgba(217, 217, 217, 0.3);
+  --btn-primary: #7d7c7d;
+  --card-border: #f1f2f4;
+  --font-brand: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+
+  --sans: var(--font-brand);
+  --heading: var(--font-brand);
   --mono: ui-monospace, Consolas, monospace;
 
   font: 18px/145% var(--sans);
@@ -52,14 +61,11 @@
 
 body {
   margin: 0;
+  background: var(--page-bg);
 }
 
 #root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  /* text-align: center; */
-  border-inline: 1px solid var(--border);  /* TODO: remove */
+  width: 100%;
   min-height: 100svh;
   display: flex;
   flex-direction: column;

@@ -1,0 +1,95 @@
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: var(--sidebar-width);
+  min-height: 100svh;
+  background: var(--sidebar-bg);
+  box-sizing: border-box;
+  padding: 36px 16px 24px 24px;
+}
+
+.sidebarBrand {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-h);
+  letter-spacing: -0.02em;
+  margin-bottom: 48px;
+  padding-left: 0;
+}
+
+.sidebarNav {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  align-items: flex-start;
+  width: 100%;
+  max-width: 164px;
+}
+
+.sidebarFooter {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 144px;
+  padding-left: 2px;
+}
+
+.sidebarCreateBtn {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 8px;
+  background: var(--btn-primary);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+.sidebarCreateBtn:hover {
+  background: #6e6d6e;
+}
+
+.sidebarCreateBtnIcon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.sidebarUser {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 6.5px 8px;
+  border-radius: 8px;
+  background: var(--surface-muted);
+  box-sizing: border-box;
+}
+
+.sidebarUserAvatar {
+  width: 25px;
+  height: 25px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.sidebarUserName {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.sidebarCreateBtn.sidebarCreateBtnActive {
+  background: #5f5e5f;
+}
