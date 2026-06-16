@@ -1,4 +1,5 @@
 import pullUpRouter from '../routes/pullup.js';
+import userRouter from '../routes/user.js';
 
 /**
  * Purpose: Associate a route to a router for each route in our application
@@ -8,4 +9,4 @@ const useRoutes = function(app) {
     app.use("/users", userRouter);
 };
 
-module.exports = useRoutes;
+export default useRoutes;

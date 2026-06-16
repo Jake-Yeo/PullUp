@@ -39,4 +39,4 @@ router.delete("/:pullup_id/invitations/:invitation_id", (req, res) => {
     return; // TODO
 });
 
-module.exports = router;
+export default router
