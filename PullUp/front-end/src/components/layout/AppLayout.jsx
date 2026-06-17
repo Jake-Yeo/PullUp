@@ -7,7 +7,9 @@ function AppLayout() {
     <div className="appLayout">
       <Sidebar />
       <main className="appLayoutMain">
-        <Outlet />
+        <div className='body'>
+          <Outlet />
+        </div>
       </main>
     </div>
   )
