@@ -150,31 +150,101 @@ router.delete("/:user_id", async (req, res) => {
  * User RSVPs Endpoints 
  **/
 
-// GET /users/:user_id/rsvps - List all pullups a user rsvps to
-router.get("/:user_id/rsvps", (req, res) => {
+// GET /users/:user_id/rsvps - List either pull up the user has been invited to (including rsvps), or pullup the user rsvped to
+router.get("/:user_id/rsvps", async (req, res) => {
     try {
-        // MongoDB logic here
-        res.status(200).json({ message: "Stub for fetching user RSVPs" });
+
+        const { type } = req.query;
+
+        if (!type || !["invitation", "rsvp"].includes(type)) {
+            return res.status(400).json({ error: "action must be 'invitation' or 'rsvp'" });
+        }
+
+        const { user_id } = req.params;
+
+        const check = validateUserId(user_id);
+        if (!check.valid) {
+            return res.status(check.status).json({ error: check.message });
+        }
+
+        const userExist = await User.exists({ _id: user_id });
+
+        if (!userExist) {
+            return res.status(404).json({ error: "User not found" });
+        }
+
+        if (type === "rsvp") {
+
+            const pullups = await Pullup.find({
+                invitees: {
+                    $elemMatch: {
+                        inviteeId: user_id,
+                        rsvp: true
+                    }
+                }
+            }).populate({
+                path: "creator",
+                select: "-email -age"
+            });
+
+            return res.status(200).json(pullups);
+        } else {
+            const pullups = await Pullup.find({
+                "invitees.inviteeId": user_id
+            }).populate({
+                path: "creator",
+                select: "-email -age"
+            });
+
+            return res.status(200).json(pullups);
+        }
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
 });
 
-// POST /users/:user_id/rsvps/:pullup_id - User accepts an invitation for a certain pullup
-router.post("/:user_id/rsvps/:pullup_id", (req, res) => {
+// PATCH /users/:user_id/rsvps/:pullup_id - User accepts an invitation for a certain pullup
+router.patch("/:user_id/rsvps/:pullup_id", async (req, res) => {
     try {
-        // MongoDB logic here
-        res.status(200).json({ message: "Stub for user accepting an invitation for a certain pullup" });
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
-});
+        const { action } = req.body;
 
-// DELETE /users/:user_id/rsvps/:pullup_id - Delete a users RSVP
-router.delete("/:user_id/rsvps/:pullup_id", (req, res) => {
-    try {
-        // MongoDB logic here
-        res.status(200).json({ message: "Stub for deleting a users RSVP" });
+        if (!action || !["accept", "reject"].includes(action)) {
+            return res.status(400).json({ error: "action must be 'accept' or 'reject'" });
+        }
+
+        const { user_id, pullup_id } = req.params;
+
+        const check = validateUserId(user_id);
+        if (!check.valid) {
+            return res.status(check.status).json({ error: check.message });
+        }
+
+        if (!mongoose.Types.ObjectId.isValid(pullup_id)) {
+            return res.status(400).json({ error: "Invalid pullup_id format" });
+        }
+
+        const rsvpValue = action === "accept";
+
+        const pullup = await Pullup.findOneAndUpdate(
+            {
+                _id: pullup_id,
+                "invitees.inviteeId": user_id
+            },
+            {
+                $set: {
+                    "invitees.$.rsvp": rsvpValue
+                }
+            },
+            {
+                new: true
+            }
+        );
+
+        if (!pullup) {
+            return res.status(404).json({ error: "Pullup not found or user is not invited" });
+        }
+
+        return res.status(200).json(pullup);
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
@@ -502,13 +572,13 @@ router.get("/:user_id/friend_requests", async (req, res) => {
     }
 });
 
-// DELETE /users/:user_id/friend_requests/:request_id - user can accept a friend request, or deny it, they can also rescind any friend request they've sent
+// DELETE /users/:user_id/friend_requests/:request_id - user can accept a friend request, or reject it, they can also rescind any friend request they've sent
 router.delete("/:user_id/friend_requests/:request_id", async (req, res) => {
     try {
         const { action } = req.query;
 
-        if (!action || !["accept", "deny", "rescind"].includes(action)) {
-            return res.status(400).json({ error: "action must be 'accept', 'deny', or 'rescind'" });
+        if (!action || !["accept", "reject", "rescind"].includes(action)) {
+            return res.status(400).json({ error: "action must be 'accept', 'reject', or 'rescind'" });
         }
 
         const { user_id, request_id } = req.params;
