@@ -1,0 +1,37 @@
+.pullupCard {
+    width: 240px;
+    height: 325px;
+    border-radius: 16px;
+    border: var(--item-border);
+
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.pullupImg {
+    width: 240px;
+    height: 145px;
+    border-bottom-left-radius: 16px;
+    border-bottom-right-radius: 16px;
+    border-left: var(--item-border);
+    border-right: var(--item-border);
+    border-bottom: var(--item-border);
+    transform: translateX(-2px);
+}
+
+.pullupDetails {
+    margin-left: 18px;
+    margin-right: 18px;
+}
+
+.attendees {
+    margin-top: 4px;
+}
+
+.attendeeStatus {
+    margin-left: 18px;
+    margin-right: 18px;
+    margin-bottom: 18px;
+    margin-top: auto;
+}

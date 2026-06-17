@@ -1,0 +1,76 @@
+:root {
+  --text-primary: #0F172A;
+  --text-secondary: #6B7280;
+
+  --accent: #0072E2;
+  --accent-bg: #E7F1FF;
+  --page-bg: #FFFFFF;
+
+  --sidebar-bg: #F8F8FA;
+  --sidebar-width: 188px;
+
+  --item-border: 2px solid #F1F2F4;
+  --btn-border: 2px solid #E7E8EC;
+  --btn-fill: #F1F2F4;
+
+  --font-brand: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --sans: var(--font-brand);
+  --heading: var(--font-brand);
+  --mono: ui-monospace, Consolas, monospace;
+
+  font: 18px/145% var(--sans);
+  letter-spacing: 0.18px;
+  color-scheme: light dark;
+  color: var(--text);
+  background: var(--bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  @media (max-width: 1024px) {
+    font-size: 16px;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--page-bg);
+}
+
+#root {
+  width: 100%;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+h1,
+h2 {
+  font-family: var(--heading);
+  font-weight: bold;
+  color: var(--text-primary);
+}
+
+h1 {
+  font-size: 24px;
+  /* @media (max-width: 1024px) {
+    font-size: 36px;
+  } */
+}
+h2 {
+  font-size: 16px;
+  /* @media (max-width: 1024px) {
+    font-size: 20px;
+  } */
+}
+
+p {
+  font-family: var(--heading);
+  font-weight: 600;
+  color: var(--text-primary);
+
+  font-size: 12px;
+  line-height: 4px;
+}

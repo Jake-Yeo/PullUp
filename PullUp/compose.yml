@@ -1,29 +1,29 @@
 services:
-  # frontend:
-  #   container_name: front-end
-  #   build:
-  #     context: ./front-end
-  #     dockerfile: Dockerfile
-  #   ports:
-  #     - 8080:8080
-  #   networks:
-  #     - app-network
-  #   restart: unless-stopped
-  #   environment:
-  #     - WATCHPACK_POLLING=true
-  #   depends_on:
-  #     api:
-  #       condition: service_started
-  #       restart: true
-  #   develop:
-  #     watch:
-  #       - action: sync
-  #         path: .
-  #         target: .
-  #         ignore:
-  #           - node_modules/
-  #       - action: rebuild
-  #         path: package.json
+  frontend:
+    container_name: front-end
+    build:
+      context: ./front-end
+      dockerfile: Dockerfile
+    ports:
+      - 5173:5173
+    networks:
+      - app-network
+    restart: unless-stopped
+    environment:
+      - WATCHPACK_POLLING=true
+    depends_on:
+      api:
+        condition: service_started
+        restart: true
+    develop:
+      watch:
+        - action: sync
+          path: ./front-end
+          target: /app
+          ignore:
+            - node_modules/
+        - action: rebuild
+          path: package.json
   api:
     container_name: express-api
     build:

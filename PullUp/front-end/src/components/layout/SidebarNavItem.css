@@ -1,0 +1,74 @@
+.sidebarNavItem {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  min-height: 24px;
+  text-decoration: none;
+  border-radius: 9px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.sidebarNavItem::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 43px;
+  border-radius: 9px;
+  z-index: 0;
+}
+
+.sidebarNavItemActive::before {
+  background: var(--accent-bg);
+}
+
+.sidebarNavItemIcon,
+.sidebarNavItemLabel,
+.sidebarNavItemBadge {
+  position: relative;
+  z-index: 1;
+}
+
+.sidebarNavItemIcon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.sidebarNavItemLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.sidebarNavItemActive .sidebarNavItemLabel {
+  color: var(--text-h);
+}
+
+.sidebarNavItemDisabled {
+  cursor: default;
+}
+
+.sidebarNavItemDisabled .sidebarNavItemLabel {
+  color: var(--text-secondary);
+}
+
+.sidebarNavItemBadge {
+  margin-left: 4px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #000;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 15px;
+  text-align: center;
+}
