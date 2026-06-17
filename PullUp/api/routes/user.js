@@ -303,7 +303,10 @@ router.post("/:user_id/social_circles", async (req, res) => {
 
         user.socialCircles.push(newCircle);
         const updatedUser = await user.save();
-        res.status(201).json(updatedUser);
+
+        await updatedUser.populate("socialCircles.members", "name");
+
+        res.status(201).json(updatedUser.socialCircles);
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
@@ -389,6 +392,9 @@ router.patch("/:user_id/social_circles/:social_circle_id", async (req, res) => {
         }
 
         const updatedUser = await user.save();
+
+        await updatedUser.populate("socialCircles.members", "name");
+
         const updatedCircle = updatedUser.socialCircles.id(social_circle_id);
 
         res.status(200).json(updatedCircle);
@@ -424,7 +430,9 @@ router.delete("/:user_id/social_circles/:social_circle_id", async (req, res) => 
         circle.deleteOne();
         const updatedUser = await user.save();
 
-        res.status(200).json({ message: "Social circle deleted successfully", user: updatedUser });
+        await updatedUser.populate("socialCircles.members", "name")
+
+        res.status(200).json(updatedUser.socialCircles);
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
@@ -477,9 +485,15 @@ router.post("/:user_id/friends/:friend_id", async (req, res) => {
             return res.status(400).json({ error: "Invalid friend_id format" });
         }
 
-        const existingRequest = await FriendRequest.findOne({
-            requesteeId: friend_id,
-            requesterId: user_id
+        const existingRequest = await FriendRequest.exists({
+            $or: [{
+                requesteeId: friend_id,
+                requesterId: user_id
+            }, {
+                requesteeId: user_id,
+                requesterId: friend_id
+            }]
+
         })
 
         if (existingRequest) {
@@ -500,6 +514,8 @@ router.post("/:user_id/friends/:friend_id", async (req, res) => {
 
 // DELETE /users/:user_id/friends/:friend_id - Remove a friend
 router.delete("/:user_id/friends/:friend_id", async (req, res) => {
+    let session = null;
+
     try {
         const { user_id, friend_id } = req.params;
 
@@ -512,20 +528,38 @@ router.delete("/:user_id/friends/:friend_id", async (req, res) => {
             return res.status(400).json({ error: "Invalid friend_id format" });
         }
 
-        const updatedUser = await User.findOneAndUpdate(
-            { _id: user_id, friends: friend_id },
-            { $pull: { friends: friend_id } },
-            { new: true }
-        );
+        session = await mongoose.startSession();
+        session.startTransaction();
 
-        if (!updatedUser) {
+        const [updatedUser, updatedFriendUser] = await Promise.all([
+            User.findOneAndUpdate(
+                { _id: user_id, friends: friend_id },
+                { $pull: { friends: friend_id } },
+                { new: true, session }
+            ).populate({ path: "friends", select: "name" }),
+            User.findOneAndUpdate(
+                { _id: friend_id, friends: user_id },
+                { $pull: { friends: user_id } },
+                { new: true, session }
+            )
+        ]);
+
+        if (!updatedUser || !updatedFriendUser) {
+            await session.abortTransaction();
             return res.status(404).json({ error: "User not found or friend not in your list" });
         }
 
-        res.status(200).json(updatedUser);
-
+        await session.commitTransaction();
+        res.status(200).json(updatedUser.friends);
     } catch (error) {
+        if (session) {
+            await session.abortTransaction();
+        }
         res.status(500).json({ error: error.message });
+    } finally {
+        if (session) {
+            session.endSession();
+        }
     }
 });
 
@@ -574,7 +608,11 @@ router.get("/:user_id/friend_requests", async (req, res) => {
 
 // DELETE /users/:user_id/friend_requests/:request_id - user can accept a friend request, or reject it, they can also rescind any friend request they've sent
 router.delete("/:user_id/friend_requests/:request_id", async (req, res) => {
+
+    let session = null;
+
     try {
+
         const { action } = req.query;
 
         if (!action || !["accept", "reject", "rescind"].includes(action)) {
@@ -593,27 +631,33 @@ router.delete("/:user_id/friend_requests/:request_id", async (req, res) => {
             return res.status(400).json({ error: "Invalid request_id form" });
         }
 
+        session = await mongoose.startSession();
+        session.startTransaction();
+
         if (action === "rescind") {
             const friendRequest = await FriendRequest.findOne({
                 _id: request_id,
                 requesterId: user_id
-            })
+            }).session(session);
 
             if (!friendRequest) {
+                await session.abortTransaction();
                 return res.status(404).json({ error: "Friend request not found" });
             }
 
-            await FriendRequest.deleteOne({ _id: request_id });
+            await FriendRequest.deleteOne({ _id: request_id }).session(session);
 
+            await session.commitTransaction();
             return res.status(200).json({ message: "Friend request rescinded successfully" });
         }
 
         const friendRequest = await FriendRequest.findOne({
             _id: request_id,
             requesteeId: user_id
-        })
+        }).session(session);
 
         if (!friendRequest) {
+            await session.abortTransaction();
             return res.status(404).json({ error: "Friend request not found" });
         }
 
@@ -621,20 +665,35 @@ router.delete("/:user_id/friend_requests/:request_id", async (req, res) => {
 
         if (action === "accept") {
 
-            await User.findByIdAndUpdate(user_id, {
-                $addToSet: { friends: requesterId }
-            });
+            const [updatedUser, updatedFriendUser] = await Promise.all([
+                User.findByIdAndUpdate(user_id, {
+                    $addToSet: { friends: requesterId }
+                }, { session, new: true }),
+                User.findByIdAndUpdate(requesterId, {
+                    $addToSet: { friends: user_id }
+                }, { session, new: true })
+            ]);
 
-            await User.findByIdAndUpdate(requesterId, {
-                $addToSet: { friends: user_id }
-            });
+            if (!updatedUser || !updatedFriendUser) {
+                await session.abortTransaction();
+                return res.status(404).json({ error: "Friendship relation updating failed" });
+            }
         }
 
-        await FriendRequest.deleteOne({ _id: request_id });
+        await FriendRequest.deleteOne({ _id: request_id }).session(session);
+
+        await session.commitTransaction();
 
         res.status(200).json({ message: "Friend request accepted/denied successfully" });
     } catch (error) {
+        if (session) {
+            await session.abortTransaction();
+        }
         res.status(500).json({ error: error.message });
+    } finally {
+        if (session) {
+            await session.endSession();
+        }
     }
 });
 
