@@ -1,0 +1,222 @@
+.createPullupForm {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.createField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.createField label,
+.createFieldLabel {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.createField input,
+.createField textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: var(--btn-border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font: inherit;
+  color: var(--text-primary);
+  background: var(--page-bg);
+}
+
+.createField textarea {
+  resize: vertical;
+  min-height: 72px;
+}
+
+.createField input:focus,
+.createField textarea:focus {
+  outline: 2px solid var(--accent-bg);
+  border-color: var(--accent);
+}
+
+.createFieldError input,
+.createFieldError textarea,
+.createWhenWhereRowError input {
+  border-color: var(--error);
+}
+
+.createFieldMessage {
+  margin: 0;
+  font-size: 13px;
+  color: var(--error);
+}
+
+.createDateTimeMessage {
+  margin-top: -8px;
+}
+
+.createWhenWhereRow {
+  display: grid;
+  grid-template-columns: 1fr 130px 110px;
+  gap: 12px;
+  align-items: end;
+}
+
+.createLocationField {
+  min-width: 0;
+}
+
+.createLocationInputWrap {
+  position: relative;
+}
+
+.createLocationIcon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+}
+
+.createLocationInputWrap input {
+  padding-left: 40px;
+}
+
+.createAttendeesRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.createAttendeesMain {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.createPlusOneField {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.createPlusOneCheckbox {
+  position: relative;
+  display: inline-flex;
+  cursor: pointer;
+}
+
+.createPlusOneInput {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+}
+
+.createPlusOneBox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: var(--btn-border);
+  border-radius: 8px;
+  background: var(--page-bg);
+  box-sizing: border-box;
+}
+
+.createPlusOneCheckbox:hover .createPlusOneBox {
+  background: var(--btn-fill);
+}
+
+.createPlusOneInput:focus-visible + .createPlusOneBox {
+  outline: 2px solid var(--accent-bg);
+  outline-offset: 2px;
+}
+
+.createPlusOneInput:checked + .createPlusOneBox {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.createPlusOneCheck {
+  font-size: 14px;
+  line-height: 1;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.createPlusOneInput:disabled + .createPlusOneBox {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.createFormActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.createCancelBtn,
+.createSubmitBtn {
+  border-radius: 8px;
+  min-height: 48px;
+  padding: 12px 20px;
+  font-size: 16px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.createCancelBtn {
+  border: var(--btn-border);
+  background: var(--btn-fill);
+  color: var(--text-secondary);
+}
+
+.createCancelBtn:hover:not(:disabled) {
+  background: var(--accent-bg);
+}
+
+.createSubmitBtn {
+  border: 2px solid var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.createSubmitBtn:hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+
+.createCancelBtn:disabled,
+.createSubmitBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .createWhenWhereRow {
+    grid-template-columns: 1fr;
+  }
+
+  .createAttendeesRow {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .createPlusOneField {
+    align-items: flex-start;
+  }
+}

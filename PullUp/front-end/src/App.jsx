@@ -1,7 +1,7 @@
 import { Routes, Route } from 'react-router-dom'
 import AppLayout from './components/layout/AppLayout'
 import DashboardPage from './pages/DashboardPage'
-import CreatePullupPage from './pages/CreatePullupPage'
+import PullupsPage from './pages/PullupsPage'
 import './App.css'
 
 function App() {
@@ -9,7 +9,7 @@ function App() {
     <Routes>
       <Route element={<AppLayout />}>
         <Route index element={<DashboardPage />} />
-        <Route path="create" element={<CreatePullupPage />} />
+        <Route path="pullups" element={<PullupsPage />} />
       </Route>
     </Routes>
   )
