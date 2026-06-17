@@ -6,7 +6,7 @@
   flex-wrap: wrap;
 }
 
-.circlesHeader {
+.friendsDashboardHeader {
   display: flex;
   align-items: center;
   gap: 16px;
@@ -18,4 +18,22 @@
   flex-direction: row;
   flex-wrap: wrap;
   gap: 12px;
+}
+
+.actionButton {
+  color: #FFFFFF;
+  background-color: var(--text-primary);
+  flex-shrink: 0;
+  margin: 5px;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  border: var(--btn-border);
+  border-radius: 8px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.actionButton:hover {
+  opacity: 0.85;
 }
