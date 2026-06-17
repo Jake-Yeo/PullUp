@@ -31,7 +31,7 @@
 
 .createField textarea {
   resize: vertical;
-  min-height: 72px;
+  min-height: 88px;
 }
 
 .createField input:focus,
@@ -58,8 +58,8 @@
 
 .createWhenWhereRow {
   display: grid;
-  grid-template-columns: 1fr 130px 110px;
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) 170px 150px;
+  gap: 16px;
   align-items: end;
 }
 

@@ -11,23 +11,38 @@
 }
 
 .createModalDialog {
-  width: 100%;
-  max-width: 560px;
+  width: min(72vw, 880px);
   max-height: calc(100svh - 48px);
   overflow-y: auto;
   background: var(--page-bg);
   border: var(--item-border);
   border-radius: 16px;
-  padding: 24px;
+  padding: 32px 40px;
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
   box-sizing: border-box;
 }
 
 .createModalTitle {
-  margin: 0 0 24px;
+  margin: 0 0 28px;
   text-align: center;
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 600;
   color: var(--text-primary);
   letter-spacing: -0.02em;
+}
+
+@media (max-width: 768px) {
+  .createModalBackdrop {
+    padding: 16px;
+  }
+
+  .createModalDialog {
+    width: 100%;
+    padding: 24px 20px;
+  }
+
+  .createModalTitle {
+    font-size: 24px;
+    margin-bottom: 24px;
+  }
 }
