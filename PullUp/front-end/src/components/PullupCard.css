@@ -35,3 +35,17 @@
     margin-bottom: 18px;
     margin-top: auto;
 }
+
+.rsvpBtn {
+    width: 100%;
+    color: var(--text-secondary);
+    background-color: var(--btn-fill);
+    border: var(--btn-border);
+}
+
+.goingBtn {
+    width: 100%;
+    color: white;
+    background-color: var(--accent);
+    border: 2px solid var(--accent);
+}

@@ -1,4 +1,5 @@
 import React from 'react'
+import { useState } from 'react'
 
 import './PullupCard.css'
 
@@ -6,10 +7,14 @@ import './PullupCard.css'
 import placeholder from '../assets/placeholder.png'
 
 import AttendeeIcons from './AttendeeIcons'
-import ButtonRSVP from './ButtonRSVP'
-import ButtonGoing from './ButtonGoing'
 
 const PullupCard = (props) => {
+  const [isClicked, setIsClicked] = useState(false);
+
+  const handleClick = () => {
+    setIsClicked(!isClicked);
+  }
+
   return (
     <div className='pullupCard'>
       <img className='pullupImg' src={placeholder} />
@@ -25,8 +30,9 @@ const PullupCard = (props) => {
       </div>
 
       <div className='attendeeStatus'>
-        <ButtonRSVP />
-        {/* <ButtonGoing /> */}
+        <button className={isClicked ? 'goingBtn' : 'rsvpBtn'} onClick={handleClick}>
+          {isClicked ? "I'm Going" : "RSVP"}
+        </button>
       </div>
     </div>
   )
