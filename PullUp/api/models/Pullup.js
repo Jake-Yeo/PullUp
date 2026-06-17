@@ -4,7 +4,7 @@ const { Schema } = mongoose;
 
 const inviteeSchema = new Schema(
     {
-        user: {
+        inviteeId: {
             type: Schema.Types.ObjectId,
             ref: "User",
             required: true,
