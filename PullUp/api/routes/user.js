@@ -1,6 +1,7 @@
 import express from 'express';
 import mongoose from 'mongoose';
 import User from "../models/User.js";
+import FriendRequest from '../models/FriendRequest.js';
 const router = express.Router();
 
 /**
@@ -247,7 +248,7 @@ router.get("/:user_id/social_circles/:social_circle_id", async (req, res) => {
         }
 
         if (!mongoose.Types.ObjectId.isValid(social_circle_id)) {
-            return res.status(400).json({ error: "Invalid social_circle_id" });
+            return res.status(400).json({ error: "Invalid social_circle_id format" });
         }
 
         const user = await User.findOne(
@@ -279,7 +280,7 @@ router.patch("/:user_id/social_circles/:social_circle_id", async (req, res) => {
         }
 
         if (!mongoose.Types.ObjectId.isValid(social_circle_id)) {
-            return res.status(400).json({ error: "Invalid social_circle_id" });
+            return res.status(400).json({ error: "Invalid social_circle_id format" });
         }
 
         if (!action || !["add", "remove"].includes(action)) {
@@ -335,7 +336,7 @@ router.delete("/:user_id/social_circles/:social_circle_id", async (req, res) => 
         }
 
         if (!mongoose.Types.ObjectId.isValid(social_circle_id)) {
-            return res.status(400).json({ error: "Invalid social_circle_id" });
+            return res.status(400).json({ error: "Invalid social_circle_id format" });
         }
 
         const user = await User.findById(user_id);
@@ -362,50 +363,204 @@ router.delete("/:user_id/social_circles/:social_circle_id", async (req, res) => 
  **/
 
 // GET /users/:user_id/friends - List all friends for a user
-router.get("/:user_id/friends", (req, res) => {
+router.get("/:user_id/friends", async (req, res) => {
     try {
-        // MongoDB logic here
-        res.status(200).json({ message: "Stub for fetching user friends" });
+        const { user_id } = req.params;
+
+        const check = validateUserId(user_id);
+        if (!check.valid) {
+            return res.status(check.status).json({ error: check.message });
+        }
+
+        const user = await User.findById(user_id).populate("friends");
+
+        if (!user) {
+            return res.status(404).json({ error: "User not found" });
+        }
+
+        const friends = user.friends;
+
+        res.status(200).json(friends);
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
 });
 
 // POST /users/:user_id/friends/:friend_id - Send a friend request to a user
-router.post("/:user_id/friends/:friend_id", (req, res) => {
+router.post("/:user_id/friends/:friend_id", async (req, res) => {
     try {
-        // MongoDB logic here
-        res.status(200).json({ message: "Stub for sending a friend request" });
+
+        const { user_id, friend_id } = req.params;
+
+        if (user_id === friend_id) {
+            return res.status(400).json({ error: "You cannot send a friend request to yourself" });
+        }
+
+        const check = validateUserId(user_id);
+        if (!check.valid) {
+            return res.status(check.status).json({ error: check.message });
+        }
+
+        if (!mongoose.Types.ObjectId.isValid(friend_id)) {
+            return res.status(400).json({ error: "Invalid friend_id format" });
+        }
+
+        const existingRequest = await FriendRequest.findOne({
+            requestee_id: friend_id,
+            requester_id: user_id
+        })
+
+        if (existingRequest) {
+            return res.status(400).json({ error: "Friend request already pending" });
+        }
+
+        const newFriendRequest = new FriendRequest({
+            requestee_id: friend_id,
+            requester_id: user_id
+        });
+
+        const savedRequest = await newFriendRequest.save();
+        res.status(201).json(savedRequest);
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
 });
 
 // DELETE /users/:user_id/friends/:friend_id - Remove a friend
-router.delete("/:user_id/friends/:friend_id", (req, res) => {
+router.delete("/:user_id/friends/:friend_id", async (req, res) => {
     try {
-        // MongoDB logic here
-        res.status(200).json({ message: "Stub for removing a friend" });
+        const { user_id, friend_id } = req.params;
+
+        const check = validateUserId(user_id);
+        if (!check.valid) {
+            return res.status(check.status).json({ error: check.message });
+        }
+
+        if (!mongoose.Types.ObjectId.isValid(friend_id)) {
+            return res.status(400).json({ error: "Invalid friend_id format" });
+        }
+
+        const updatedUser = await User.findOneAndUpdate(
+            { _id: user_id, friends: friend_id },
+            { $pull: { friends: friend_id } },
+            { new: true }
+        );
+
+        if (!updatedUser) {
+            return res.status(404).json({ error: "User not found or friend not in your list" });
+        }
+
+        res.status(200).json(updatedUser);
+
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
 });
 
 // GET /users/:user_id/friend_requests - user can retrieve their list of incoming and outgoing friend requests
-router.get("/:user_id/friend_requests", (req, res) => {
+router.get("/:user_id/friend_requests", async (req, res) => {
     try {
-        // MongoDB logic here
-        res.status(200).json({ message: "Stub for a user to get incoming and outgoing friend requests" });
+
+        const { type } = req.query;
+
+        if (!type || !["incoming", "outgoing"].includes(type)) {
+            return res.status(400).json({ error: "action must be 'incoming' or 'outgoing'" });
+        }
+
+        const { user_id } = req.params;
+
+        const check = validateUserId(user_id);
+
+        if (!check.valid) {
+            return res.status(check.status).json({ error: check.message });
+        }
+
+        const userExists = await User.exists({ _id: user_id });
+        if (!userExists) {
+            return res.status(404).json({ error: "User not found" });
+        }
+
+        let friendRequests = null;
+
+        if (type === "incoming") {
+            friendRequests = await FriendRequest.find({
+                requestee_id: user_id
+            }).populate("requestee_id")
+                .populate("requester_id", "name")
+        } else {
+            friendRequests = await FriendRequest.find({
+                requester_id: user_id
+            }).populate("requester_id")
+                .populate("requestee_id", "name")
+        }
+
+        res.status(200).json(friendRequests);
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
 });
 
 // DELETE /users/:user_id/friend_requests/:request_id - user can accept a friend request, or deny it, they can also rescind any friend request they've sent
-router.delete("/:user_id/friend_requests/:request_id", (req, res) => {
+router.delete("/:user_id/friend_requests/:request_id", async (req, res) => {
     try {
-        // MongoDB logic here
-        res.status(200).json({ message: "Stub for deleting friend requests" });
+        const { action } = req.query;
+
+        if (!action || !["accept", "deny", "rescind"].includes(action)) {
+            return res.status(400).json({ error: "action must be 'accept', 'deny', or 'rescind'" });
+        }
+
+        const { user_id, request_id } = req.params;
+
+        const check = validateUserId(user_id);
+
+        if (!check.valid) {
+            return res.status(check.status).json({ error: check.message });
+        }
+
+        if (!mongoose.Types.ObjectId.isValid(request_id)) {
+            return res.status(400).json({ error: "Invalid request_id form" });
+        }
+
+        if (action === "rescind") {
+            const friendRequest = await FriendRequest.findOne({
+                _id: request_id,
+                requester_id: user_id
+            })
+
+            if (!friendRequest) {
+                return res.status(404).json({ error: "Friend request not found" });
+            }
+
+            await FriendRequest.deleteOne({ _id: request_id });
+
+            return res.status(200).json({ message: "Friend request rescinded successfully" });
+        }
+
+        const friendRequest = await FriendRequest.findOne({
+            _id: request_id,
+            requestee_id: user_id
+        })
+
+        if (!friendRequest) {
+            return res.status(404).json({ error: "Friend request not found" });
+        }
+
+        const requesterId = friendRequest.requester_id;
+
+        if (action === "accept") {
+
+            await User.findByIdAndUpdate(user_id, {
+                $addToSet: { friends: requesterId }
+            });
+
+            await User.findByIdAndUpdate(requesterId, {
+                $addToSet: { friends: user_id }
+            });
+        }
+
+        await FriendRequest.deleteOne({ _id: request_id });
+
+        res.status(200).json({ message: "Friend request accepted/denied successfully" });
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
