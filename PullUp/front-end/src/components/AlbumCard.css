@@ -1,5 +1,6 @@
 .albumCard {
-    width: 270px;
+    /* width: 270px; */
+    width: 240px;
     height: 265px;
     border-radius: 16px;
     border: var(--item-border);
