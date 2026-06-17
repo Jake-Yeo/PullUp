@@ -24,7 +24,7 @@
 }
 
 .sidebarNavItemActive::before {
-  background: var(--surface-muted);
+  background: var(--accent-bg);
 }
 
 .sidebarNavItemIcon,
@@ -43,7 +43,7 @@
 .sidebarNavItemLabel {
   font-size: 12px;
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   white-space: nowrap;
 }
 
@@ -56,7 +56,7 @@
 }
 
 .sidebarNavItemDisabled .sidebarNavItemLabel {
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .sidebarNavItemBadge {

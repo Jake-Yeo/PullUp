@@ -2,7 +2,7 @@
     width: 240px;
     height: 325px;
     border-radius: 16px;
-    border: 2px solid var(--grey-border);
+    border: var(--item-border);
 
     display: flex;
     flex-direction: column;
@@ -14,9 +14,9 @@
     height: 145px;
     border-bottom-left-radius: 16px;
     border-bottom-right-radius: 16px;
-    border-left: 2px solid var(--grey-border);
-    border-right: 2px solid var(--grey-border);
-    border-bottom: 2px solid var(--grey-border);
+    border-left: var(--item-border);
+    border-right: var(--item-border);
+    border-bottom: var(--item-border);
     transform: translateX(-2px);
 }
 

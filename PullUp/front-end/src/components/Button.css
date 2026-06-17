@@ -10,7 +10,7 @@ button {
     width: 100%;
     color: var(--text-secondary);
     background-color: var(--btn-fill);
-    border: 2px solid var(--btn-border);
+    border: var(--btn-border);
 }
 
 .goingBtn {
