@@ -2,6 +2,8 @@ import express from 'express';
 import mongoose from 'mongoose';
 import User from "../models/User.js";
 import FriendRequest from '../models/FriendRequest.js';
+import Pullup from '../models/Pullup.js';
+
 const router = express.Router();
 
 /**
@@ -406,8 +408,8 @@ router.post("/:user_id/friends/:friend_id", async (req, res) => {
         }
 
         const existingRequest = await FriendRequest.findOne({
-            requestee_id: friend_id,
-            requester_id: user_id
+            requesteeId: friend_id,
+            requesterId: user_id
         })
 
         if (existingRequest) {
@@ -415,8 +417,8 @@ router.post("/:user_id/friends/:friend_id", async (req, res) => {
         }
 
         const newFriendRequest = new FriendRequest({
-            requestee_id: friend_id,
-            requester_id: user_id
+            requesteeId: friend_id,
+            requesterId: user_id
         });
 
         const savedRequest = await newFriendRequest.save();
@@ -484,14 +486,14 @@ router.get("/:user_id/friend_requests", async (req, res) => {
 
         if (type === "incoming") {
             friendRequests = await FriendRequest.find({
-                requestee_id: user_id
-            }).populate("requestee_id")
-                .populate("requester_id", "name")
+                requesteeId: user_id
+            }).populate("requesteeId")
+                .populate({ path: "requesterId", select: "name" })
         } else {
             friendRequests = await FriendRequest.find({
-                requester_id: user_id
-            }).populate("requester_id")
-                .populate("requestee_id", "name")
+                requesterId: user_id
+            }).populate("requesterId")
+                .populate({ path: "requesteeId", select: "name" })
         }
 
         res.status(200).json(friendRequests);
@@ -524,7 +526,7 @@ router.delete("/:user_id/friend_requests/:request_id", async (req, res) => {
         if (action === "rescind") {
             const friendRequest = await FriendRequest.findOne({
                 _id: request_id,
-                requester_id: user_id
+                requesterId: user_id
             })
 
             if (!friendRequest) {
@@ -538,14 +540,14 @@ router.delete("/:user_id/friend_requests/:request_id", async (req, res) => {
 
         const friendRequest = await FriendRequest.findOne({
             _id: request_id,
-            requestee_id: user_id
+            requesteeId: user_id
         })
 
         if (!friendRequest) {
             return res.status(404).json({ error: "Friend request not found" });
         }
 
-        const requesterId = friendRequest.requester_id;
+        const requesterId = friendRequest.requesterId;
 
         if (action === "accept") {
 
