@@ -1,0 +1,24 @@
+# Create a user
+POST http://localhost:4000/users
+Content-Type: application/json
+
+{
+  "name": "John Doe",
+  "email": "john@example.com",
+  "age": 30
+}
+
+# Get User
+GET http://localhost:4000/users/6a32330cecb6e225c4504619
+
+# Update user
+PATCH http://localhost:4000/users/6a32330cecb6e225c4504619
+Content-Type: application/json
+
+{
+  "name": "Jane Doe",
+  "age": 31
+}
+
+# Delete user
+DELETE http://localhost:4000/users/6a32330cecb6e225c4504619

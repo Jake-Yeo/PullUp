@@ -182,50 +182,176 @@ router.delete("/:user_id/rsvps/:pullup_id", (req, res) => {
  **/
 
 // GET /users/:user_id/social_circles - List all social circles for a user
-router.get("/:user_id/social_circles", (req, res) => {
+router.get("/:user_id/social_circles", async (req, res) => {
     try {
-        // MongoDB logic here
-        res.status(200).json({ message: "Stub for fetching user social circles" });
+        const { user_id } = req.params;
+
+        const check = validateUserId(user_id);
+        if (!check.valid) {
+            return res.status(check.status).json({ error: check.message });
+        }
+
+        const user = await User.findById(user_id);
+        if (!user) {
+            return res.status(404).json({ error: "User not found" });
+        }
+
+        res.status(200).json(user.socialCircles);
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
 });
 
 // POST /users/:user_id/social_circles - Create a new social circle for a user
-router.post("/:user_id/social_circles", (req, res) => {
+router.post("/:user_id/social_circles", async (req, res) => {
     try {
-        // MongoDB logic here
-        res.status(200).json({ message: "Stub for creating a new social circle for user" });
+        const { user_id } = req.params;
+
+        const check = validateUserId(user_id);
+        if (!check.valid) {
+            return res.status(check.status).json({ error: check.message });
+        }
+
+        const { name } = req.body;
+
+        if (!name) {
+            return res.status(400).json({ error: "Missing social circle name" });
+        }
+
+        const user = await User.findById(user_id);
+        if (!user) {
+            return res.status(404).json({ error: "User not found" });
+        }
+
+        const newCircle = {
+            name: name.trim(),
+            members: []
+        };
+
+        user.socialCircles.push(newCircle);
+        const updatedUser = await user.save();
+        res.status(201).json(updatedUser);
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
 });
 
 // GET /users/:user_id/social_circles/:social_circle_id - List all friends in a social circle for a certain user
-router.get("/:user_id/social_circles/:social_circle_id", (req, res) => {
+router.get("/:user_id/social_circles/:social_circle_id", async (req, res) => {
     try {
-        // MongoDB logic here
-        res.status(200).json({ message: "Stub for fetching users friends for a certain social circle" });
+        const { user_id, social_circle_id } = req.params;
+
+        const check = validateUserId(user_id);
+        if (!check.valid) {
+            return res.status(check.status).json({ error: check.message });
+        }
+
+        if (!mongoose.Types.ObjectId.isValid(social_circle_id)) {
+            return res.status(400).json({ error: "Invalid social_circle_id" });
+        }
+
+        const user = await User.findOne(
+            { _id: user_id, "socialCircles._id": social_circle_id },
+            { "socialCircles.$": 1 }
+        ).populate("socialCircles.members");
+
+        if (!user) {
+            return res.status(404).json({ error: "User or Social Circle not found" });
+        }
+
+        const circle = user.socialCircles[0];
+
+        res.status(200).json(circle.members);
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
 });
 
 // PATCH /users/:user_id/social_circles/:social_circle_id - Update a social circle for a user
-router.patch("/:user_id/social_circles/:social_circle_id", (req, res) => {
+router.patch("/:user_id/social_circles/:social_circle_id", async (req, res) => {
     try {
-        // MongoDB logic here
-        res.status(200).json({ message: "Stub for updating social circle for user" });
+        const { user_id, social_circle_id } = req.params;
+        const { action, member_id } = req.body;
+
+        const check = validateUserId(user_id);
+        if (!check.valid) {
+            return res.status(check.status).json({ error: check.message });
+        }
+
+        if (!mongoose.Types.ObjectId.isValid(social_circle_id)) {
+            return res.status(400).json({ error: "Invalid social_circle_id" });
+        }
+
+        if (!action || !["add", "remove"].includes(action)) {
+            return res.status(400).json({ error: "action must be 'add' or 'remove'" });
+        }
+
+        if (!mongoose.Types.ObjectId.isValid(member_id)) {
+            return res.status(400).json({ error: "Invalid member_id" });
+        }
+
+        const user = await User.findById(user_id);
+
+        if (!user) {
+            return res.status(404).json({ error: "User not found" });
+        }
+
+        const circle = user.socialCircles.id(social_circle_id);
+
+        if (!circle) {
+            return res.status(404).json({ error: "Social circle not found" });
+        }
+
+        if (action === "add") {
+            if (circle.members.includes(member_id)) {
+                return res.status(409).json({ error: "Member already in social circle" });
+            }
+            circle.members.push(member_id);
+        } else if (action === "remove") {
+            const index = circle.members.indexOf(member_id);
+            if (index === -1) {
+                return res.status(404).json({ error: "Member not in social circle" });
+            }
+            circle.members.splice(index, 1);
+        }
+
+        const updatedUser = await user.save();
+        const updatedCircle = updatedUser.socialCircles.id(social_circle_id);
+
+        res.status(200).json(updatedCircle);
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
 });
 
 // DELETE /users/:user_id/social_circles/:social_circle_id - Delete a users social circle
-router.delete("/:user_id/social_circles/:social_circle_id", (req, res) => {
+router.delete("/:user_id/social_circles/:social_circle_id", async (req, res) => {
     try {
-        // MongoDB logic here
-        res.status(200).json({ message: "Stub for deleting a users social_circle" });
+        const { user_id, social_circle_id } = req.params;
+
+        const check = validateUserId(user_id);
+        if (!check.valid) {
+            return res.status(check.status).json({ error: check.message });
+        }
+
+        if (!mongoose.Types.ObjectId.isValid(social_circle_id)) {
+            return res.status(400).json({ error: "Invalid social_circle_id" });
+        }
+
+        const user = await User.findById(user_id);
+        if (!user) {
+            return res.status(404).json({ error: "User not found" });
+        }
+
+        const circle = user.socialCircles.id(social_circle_id);
+        if (!circle) {
+            return res.status(404).json({ error: "Social circle not found" });
+        }
+
+        circle.deleteOne();
+        const updatedUser = await user.save();
+
+        res.status(200).json({ message: "Social circle deleted successfully", user: updatedUser });
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
