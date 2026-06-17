@@ -10,8 +10,10 @@ function AppLayout() {
       <div className="appLayout">
         <Sidebar />
         <main className="appLayoutMain">
+          <div className='body'>
           <Outlet />
-        </main>
+          </div>
+      </main>
         <CreatePullupModal />
       </div>
     </CreatePullupModalProvider>
