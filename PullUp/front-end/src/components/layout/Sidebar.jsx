@@ -25,9 +25,9 @@ function Sidebar() {
           activeIcon={homeFilledIcon}
         />
         <SidebarNavItem
+          to="/friends"
           label="Friends"
           icon={friendsIcon}
-          disabled
         />
         <SidebarNavItem
           label="Pullups"
