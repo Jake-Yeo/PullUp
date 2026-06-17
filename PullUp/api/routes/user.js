@@ -1,45 +1,143 @@
 import express from 'express';
+import mongoose from 'mongoose';
+import User from "../models/User.js";
 const router = express.Router();
+
+/**
+ * User Helper Functions
+ * - `validateUserId` returns a consistent object: { valid, status, message, id }
+ */
+
+const validateUserId = (user_id) => {
+    if (user_id === undefined || user_id === null) {
+        return { valid: false, status: 400, message: "Missing user_id" };
+    }
+
+    const idStr = (typeof user_id === 'string' ? user_id.trim() : String(user_id));
+    if (!idStr) {
+        return { valid: false, status: 400, message: "Empty user_id" };
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(idStr)) {
+        return { valid: false, status: 400, message: "Invalid user_id format" };
+    }
+
+    return { valid: true, status: 200, message: "OK", id: idStr };
+}
 
 /** 
  * User Endpoints 
  **/
 
 // POST /users - Create a new user
-router.post("/", (req, res) => {
+router.post("/", async (req, res) => {
     try {
-        // MongoDB logic here
-        res.status(200).json({ message: "Stub for creating a user" });
+        const { name, email, age } = req.body;
+
+        if (!name || !email || age === undefined || age === null) {
+            return res.status(400).json({ error: "Missing either name, email, or age" });
+        }
+
+        const user = new User({
+            name,
+            email,
+            age,
+            friends: [],
+            socialCircles: []
+        });
+        const savedUser = await user.save();
+        res.status(201).json(savedUser);
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
 });
 
 // PATCH /users/:user_id - Update a users information (name, age, email, etc)
-router.patch("/:user_id", (req, res) => {
+router.patch("/:user_id", async (req, res) => {
     try {
-        // MongoDB logic here
-        res.status(200).json({ message: "Stub for updating user information" });
+        const { user_id } = req.params;
+
+        const check = validateUserId(user_id);
+        if (!check.valid) {
+            return res.status(check.status).json({ error: check.message });
+        }
+
+        const { name, email, age } = req.body;
+        const update = {};
+
+        if (name !== undefined) {
+            update.name = name;
+        }
+        if (email !== undefined) {
+            update.email = email;
+        }
+        if (age !== undefined) {
+            update.age = age;
+        }
+
+        if (Object.keys(update).length === 0) {
+            return res.status(400).json({ error: "No fields provided to update" });
+        }
+
+        // Check email is not used by another user
+        if (update.email) {
+            const existing = await User.findOne({ email: update.email.toLowerCase(), _id: { $ne: user_id } });
+            if (existing) {
+                return res.status(409).json({ error: "Email already in use" });
+            }
+        }
+
+        const updatedUser = await User.findByIdAndUpdate(user_id, update, { new: true, runValidators: true });
+
+        if (!updatedUser) {
+            return res.status(404).json({ error: "Updated user not found" });
+        }
+
+        res.status(200).json(updatedUser);
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
 });
 
 // GET /users/:user_id - Get all information about user (name, age, email, etc)
-router.get("/:user_id", (req, res) => {
+router.get("/:user_id", async (req, res) => {
     try {
-        // MongoDB logic here
-        res.status(200).json({ message: "Stub for fetching user information" });
+        const { user_id } = req.params;
+
+        const check = validateUserId(user_id);
+        if (!check.valid) {
+            return res.status(check.status).json({ error: check.message });
+        }
+
+        const user = await User.findById(user_id);
+
+        if (!user) {
+            return res.status(404).json({ error: "User not found" });
+        }
+
+        res.status(200).json(user);
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
 });
 
 // DELETE /users/:user_id - Delete a user
-router.delete("/:user_id", (req, res) => {
+router.delete("/:user_id", async (req, res) => {
     try {
-        // MongoDB logic here
-        res.status(200).json({ message: "Stub for deleting user" });
+        const { user_id } = req.params;
+
+        const check = validateUserId(user_id);
+        if (!check.valid) {
+            return res.status(check.status).json({ error: check.message });
+        }
+
+        const user = await User.findByIdAndDelete(user_id);
+
+        if (!user) {
+            return res.status(404).json({ error: "User not found" });
+        }
+
+        res.status(200).json({ message: "User deleted successfully" });
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
