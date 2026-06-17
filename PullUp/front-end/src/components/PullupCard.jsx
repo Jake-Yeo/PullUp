@@ -1,7 +1,10 @@
 import React from 'react'
 
 import './PullupCard.css'
+
+// TODO: update image with actual photos
 import placeholder from '../assets/placeholder.png'
+
 import AttendeeIcons from './AttendeeIcons'
 import ButtonRSVP from './ButtonRSVP'
 import ButtonGoing from './ButtonGoing'
@@ -13,8 +16,8 @@ const PullupCard = (props) => {
 
       <div className='pullupDetails'>
         <h2>{props.title}</h2>
-        <h3>{props.location}</h3>
-        <h3>{props.date}  •  {props.time}</h3>
+        <p>{props.location}</p>
+        <p>{props.date}  •  {props.time}</p>
 
         <div className='attendees'>
           <AttendeeIcons />

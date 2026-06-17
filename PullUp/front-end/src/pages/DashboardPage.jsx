@@ -1,4 +1,5 @@
 import PullupCard from '../components/PullupCard'
+import AlbumCard from '../components/AlbumCard'
 
 function DashboardPage() {
   return (
@@ -10,6 +11,12 @@ function DashboardPage() {
         location="location"
         date="date"
         time="time"
+      />
+
+      <AlbumCard
+        title="TITLE"
+        date="date"
+        host="Jane Doe"
       />
     </>
   )
