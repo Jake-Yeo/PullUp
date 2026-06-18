@@ -1,5 +1,4 @@
 import mongoose from "mongoose";
-import socialCircleSchema from "./SocialCircle.js";
 
 const { Schema } = mongoose;
 
