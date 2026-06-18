@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import User from "../models/User.js";
 import FriendRequest from '../models/FriendRequest.js';
-import Pullup from '../models/Pullup.js';
+import {Pullup} from '../models/Pullup.js';
 
 export const createUser = async (req, res) => {
     try {
@@ -378,8 +378,6 @@ export const sendFriendRequest = async (req, res) => {
 };
 
 export const removeFriend = async (req, res) => {
-    let session = null;
-
     try {
         const user_id = req.validatedUserId;
         const { friend_id } = req.params;
@@ -388,38 +386,41 @@ export const removeFriend = async (req, res) => {
             return res.status(400).json({ error: "Invalid friend_id format" });
         }
 
-        session = await mongoose.startSession();
-        session.startTransaction();
+        const updatedUser = await User.findOneAndUpdate(
+            { _id: user_id, friends: friend_id },
+            { $pull: { friends: friend_id } },
+            { new: true }
+        ).populate({ path: "friends", select: "name" });
 
-        const [updatedUser, updatedFriendUser] = await Promise.all([
-            User.findOneAndUpdate(
-                { _id: user_id, friends: friend_id },
-                { $pull: { friends: friend_id } },
-                { new: true, session }
-            ).populate({ path: "friends", select: "name" }),
-            User.findOneAndUpdate(
+        if (!updatedUser) {
+            return res.status(404).json({ error: "Friend not found in your friends list" });
+        }
+
+        try {
+            const updatedFriendUser = await User.findOneAndUpdate(
                 { _id: friend_id, friends: user_id },
                 { $pull: { friends: user_id } },
-                { new: true, session }
-            )
-        ]);
+                { new: true }
+            );
 
-        if (!updatedUser || !updatedFriendUser) {
-            await session.abortTransaction();
-            return res.status(404).json({ error: "User or friend not found" });
+            if (!updatedFriendUser) {
+                await User.updateOne(
+                    { _id: user_id },
+                    { $addToSet: { friends: friend_id } }
+                );
+                return res.status(404).json({ error: "Friend user profile not found or already unsynced." });
+            }
+        } catch (err) {
+            await User.updateOne(
+                { _id: user_id },
+                { $addToSet: { friends: friend_id } }
+            );
+            return res.status(500).json({ error: "Failed to cleanly remove friendship." });
         }
 
-        await session.commitTransaction();
         res.status(200).json(updatedUser.friends);
     } catch (error) {
-        if (session) {
-            await session.abortTransaction();
-        }
         res.status(500).json({ error: error.message });
-    } finally {
-        if (session) {
-            await session.endSession();
-        }
     }
 };
 
@@ -454,11 +455,7 @@ export const getFriendRequests = async (req, res) => {
 };
 
 export const handleFriendRequest = async (req, res) => {
-
-    let session = null;
-
     try {
-
         const { action } = req.query;
 
         if (!action || !["accept", "reject", "rescind"].includes(action)) {
@@ -472,22 +469,17 @@ export const handleFriendRequest = async (req, res) => {
             return res.status(400).json({ error: "Invalid request_id format" });
         }
 
-        session = await mongoose.startSession();
-        session.startTransaction();
-
         if (action === "rescind") {
             const friendRequest = await FriendRequest.findOne({
                 _id: request_id,
                 requesterId: user_id
-            }).session(session);
+            });
 
             if (!friendRequest) {
-                await session.abortTransaction();
                 return res.status(404).json({ error: "Friend request not found" });
             }
 
-            await FriendRequest.deleteOne({ _id: request_id }).session(session);
-            await session.commitTransaction();
+            await FriendRequest.deleteOne({ _id: request_id });
             res.status(200).json({ message: "Friend request rescinded successfully" });
             return;
         }
@@ -495,43 +487,29 @@ export const handleFriendRequest = async (req, res) => {
         const friendRequest = await FriendRequest.findOne({
             _id: request_id,
             requesteeId: user_id
-        }).session(session);
+        });
 
         if (!friendRequest) {
-            await session.abortTransaction();
             return res.status(404).json({ error: "Friend request not found" });
         }
 
         const requesterId = friendRequest.requesterId;
 
         if (action === "accept") {
-            await Promise.all([
-                User.findByIdAndUpdate(
-                    user_id,
-                    { $push: { friends: requesterId } },
-                    { session }
-                ),
-                User.findByIdAndUpdate(
-                    requesterId,
-                    { $push: { friends: user_id } },
-                    { session }
-                )
-            ]);
+            await User.findByIdAndUpdate(user_id, { $addToSet: { friends: requesterId } });
+
+            try {
+                await User.findByIdAndUpdate(requesterId, { $addToSet: { friends: user_id } });
+            } catch (err) {
+                await User.findByIdAndUpdate(user_id, { $pull: { friends: requesterId } });
+                return res.status(500).json({ error: "Failed to link friendship relation." });
+            }
         }
 
-        await FriendRequest.deleteOne({ _id: request_id }).session(session);
-
-        await session.commitTransaction();
+        await FriendRequest.deleteOne({ _id: request_id });
 
         res.status(200).json({ message: "Friend request accepted/denied successfully" });
     } catch (error) {
-        if (session) {
-            await session.abortTransaction();
-        }
         res.status(500).json({ error: error.message });
-    } finally {
-        if (session) {
-            await session.endSession();
-        }
     }
 };
