@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import albumSchema from "./Album";
+import albumSchema from "./Album.js";
 
 const { Schema } = mongoose;
 
