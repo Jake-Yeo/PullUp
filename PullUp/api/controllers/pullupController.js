@@ -158,3 +158,43 @@ export const getInvitees = async (req, res) => {
         return res.status(500).json({ error: error.message });
     }
 };
+
+/**
+ * Create a new invitation for a pullup
+ */
+export const createInvitation = async (req, res) => {
+    try {
+        const pullupId = req.params.pullup_id;
+        const { invitee_id: inviteeId } = req.body;
+        
+        // Validate required field
+        if (!inviteeId) {
+            return res.status(400).json({ error: "invitee_id is required" });
+        }
+        
+        const pullup = await Pullup.findById(pullupId);
+        
+        if (!pullup) {
+            return res.status(404).json({ error: "Pullup not found" });
+        }
+        
+        // Create new invitation object
+        const newInvitation = {
+            inviteeId: inviteeId,
+            rsvp: false
+        };
+        
+        // Push to invitees array
+        pullup.invitees.push(newInvitation);
+        
+        // Save the pullup
+        const updatedPullup = await pullup.save();
+        
+        // Get the _id of the newly created invitation (last element in array)
+        const createdInvitation = updatedPullup.invitees[updatedPullup.invitees.length - 1];
+        
+        return res.status(201).json({ id: createdInvitation._id });
+    } catch (error) {
+        return res.status(500).json({ error: error.message });
+    }
+};
