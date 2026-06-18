@@ -25,6 +25,7 @@ const user4Id = ObjectId("000000000000000000000004");
 const circle1Id = ObjectId("000000000000000000000011");
 const request1Id = ObjectId("000000000000000000000021"); 
 const request2Id = ObjectId("000000000000000000000022"); 
+const pullup1Id = ObjectId("000000000000000000000031");
 
 db.users.insertMany([
     {
@@ -79,5 +80,18 @@ db.friendrequests.insertMany([
         requesteeId: user1Id
     }
 ]);
+
+db.pullups.insertOne({
+    _id: pullup1Id,
+    title: "Morning Run",
+    pullupDate: new Date("2026-06-25T10:00:00Z"),
+    allowPlusOnes: true,
+    creator: user1Id,
+    invitees: [
+        { inviteeId: user2Id, rsvp: false },
+        { inviteeId: user3Id, rsvp: true }
+    ],
+    album: {}
+});
 
 print("Seed data successfully inserted!");
