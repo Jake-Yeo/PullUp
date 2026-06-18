@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import albumSchema from "./Album";
+import albumSchema from "./Album.js";
 
 const { Schema } = mongoose;
 
@@ -13,6 +13,7 @@ const inviteeSchema = new Schema(
         rsvp: {
             type: Boolean,
             default: false,
+            required: true
         },
     },
     {
@@ -42,8 +43,7 @@ const pullupSchema = new Schema(
         },
         location: { // (e.g.) { lat: -34.397, lng: 150.644 }
             lat: Number,
-            lng: Number,
-            required: false
+            lng: Number
         },
         invitees: [inviteeSchema],
         creator: {
@@ -63,4 +63,4 @@ const pullupSchema = new Schema(
 );
 
 export const Pullup = mongoose.model("Pullup", pullupSchema);
-export const Invitee = mongoose.model("Invitee", pullupSchema);
+export const Invitee = mongoose.model("Invitee", inviteeSchema);
