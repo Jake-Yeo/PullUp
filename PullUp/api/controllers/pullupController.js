@@ -67,11 +67,23 @@ export const deletePullup = async (req, res) => {
     try {
         const pullupId = req.params.pullup_id;
         
-        // TODO: This also needs to delete any subresources (e.g. album so we don't have a memory leak kinda situation)
-        const deletedPullup = await Pullup.findByIdAndDelete(pullupId);
-        
-        if (!deletedPullup) {
+        // TODO (Post M2): This also needs to delete any subresources (e.g. photos so we don't have a memory leak kinda situation)
+        const pullup = await Pullup.findById(pullupId);
+
+        if (!pullup) {
             return res.status(404).json({ error: "Pullup not found" });
+        }
+
+        const promises = [];
+        pullup.invitees.forEach(invitee => {
+            promises.push(invitee.deleteOne());
+        });
+
+        await Promise.all(promises);
+        const deleteResponse = await pullup.deleteOne();
+        
+        if (deleteResponse.deletedCount === 0) {
+            return res.status(500).json({ error: "Failed to delete pullup" });
         }
         
         return res.status(200).json({ message: "Pullup deleted successfully" });
@@ -82,7 +94,7 @@ export const deletePullup = async (req, res) => {
 
 /**
  * Update a pullup by ID
- * TODO: This method is only for updating pullup fields. Updating invitees will be handled by a different endpoint.
+ * Note: This method is only for updating pullup fields. Updating invitees will be handled by a different endpoint.
  */
 export const updatePullup = async (req, res) => {
     try {
@@ -96,7 +108,7 @@ export const updatePullup = async (req, res) => {
         if (description !== undefined) updateData.description = description;
         if (location !== undefined) updateData.location = location;
         
-        // Check if there are any fields to update. TODO: Is this necessary?
+        // Check if there are any fields to update
         if (Object.keys(updateData).length === 0) {
             return res.status(400).json({ error: "No valid fields to update" });
         }
