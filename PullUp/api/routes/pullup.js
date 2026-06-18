@@ -1,5 +1,5 @@
 import express from 'express';
-import {createPullup, getPullup, deletePullup, updatePullup, getRsvps, getInvitees, createInvitation} from '../controllers/pullupController.js';
+import {createPullup, getPullup, deletePullup, updatePullup, getRsvps, getInvitees, createInvitation, removeInvitations, updateInvitationRsvp} from '../controllers/pullupController.js';
 
 const router = express.Router();
 
@@ -33,17 +33,13 @@ router.get("/:pullup_id/rsvps", getRsvps);
 // GET /pullups/:pullup_id/invitations - List all invitations for a pullup
 router.get("/:pullup_id/invitations", getInvitees);
 
-// POST /pullups/:pullup_id/invitations. See createInvitation for more details 
+// POST /pullups/:pullup_id/invitations - Create new invitations. See createInvitation for more details 
 router.post("/:pullup_id/invitations", createInvitation);
 
-// POST /pullups/:pullup_id/invitations - Use this to remove people from invitees list
-router.post("/:pullup_id/invitations", (req, res) => {
-    return; // TODO
-});
+// PATCH /pullups/:pullup_id/invitations - Remove invitations from a pullup
+router.patch("/:pullup_id/invitations", removeInvitations);
 
-// PATCH /pullups/:pullup_id/invitations/:invitation_id - Update a particular invitation
-router.patch("/:pullup_id/invitations/:invitation_id", (req, res) => {
-    return; // TODO
-});
+// PATCH /pullups/:pullup_id/invitations/:invitation_id - Update RSVP status for an invitation
+router.patch("/:pullup_id/invitations/:invitation_id", updateInvitationRsvp);
 
 export default router;

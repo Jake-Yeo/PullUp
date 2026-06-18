@@ -215,3 +215,87 @@ export const createInvitation = async (req, res) => {
         return res.status(500).json({ error: error.message });
     }
 };
+
+/**
+ * Remove invitations from a pullup
+ * Requires: List of invitee_id's in the request body should all be involved in an invitation. The frontend is responsible for ensuring this invariant.
+ */
+export const removeInvitations = async (req, res) => {
+    try {
+        const pullupId = req.params.pullup_id;
+        const { user_ids: userIds } = req.body;
+        
+        // Validate required field
+        if (!userIds || !Array.isArray(userIds) || userIds.length === 0) {
+            return res.status(400).json({ error: "user_ids array is required and must not be empty" });
+        }
+        
+        const pullup = await Pullup.findById(pullupId);
+        
+        if (!pullup) {
+            return res.status(404).json({ error: "Pullup not found" });
+        }
+        
+        // Convert userIds to strings for comparison
+        const userIdsToRemove = userIds.map(id => id.toString());
+        
+        // Filter out invitees matching the provided user IDs
+        const initialCount = pullup.invitees.length;
+        pullup.invitees = pullup.invitees.filter(
+            invitee => !userIdsToRemove.includes(invitee.inviteeId.toString())
+        );
+        const removedCount = initialCount - pullup.invitees.length;
+        
+        // Save the pullup
+        const updatedPullup = await pullup.save();
+        
+        return res.status(200).json({ 
+            message: "Invitations removed successfully",
+            removedCount: removedCount
+        });
+    } catch (error) {
+        return res.status(500).json({ error: error.message });
+    }
+};
+
+/**
+ * Update RSVP status for an invitation
+ */
+export const updateInvitationRsvp = async (req, res) => {
+    try {
+        const pullupId = req.params.pullup_id;
+        const invitationId = req.params.invitation_id;
+        const { rsvp } = req.body;
+        
+        // Validate required field
+        if (rsvp === undefined || typeof rsvp !== 'boolean') {
+            return res.status(400).json({ error: "rsvp field is required" });
+        }
+        
+        const pullup = await Pullup.findById(pullupId);
+        
+        if (!pullup) {
+            return res.status(404).json({ error: "Pullup not found" });
+        }
+        
+        // Find the invitation in the invitees array
+        const invitation = pullup.invitees.id(invitationId);
+        
+        if (!invitation) {
+            return res.status(404).json({ error: "Invitation not found" });
+        }
+        
+        // Update the rsvp field
+        invitation.rsvp = rsvp;
+        
+        // Save the pullup
+        await pullup.save();
+        
+        return res.status(200).json({ 
+            message: "RSVP updated successfully",
+            rsvp: invitation.rsvp
+        });
+    } catch (error) {
+        return res.status(500).json({ error: error.message });
+    }
+};
