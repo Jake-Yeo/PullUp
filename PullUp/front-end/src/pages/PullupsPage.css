@@ -1,6 +1,13 @@
-.pullupsPlaceholder {
+.pullups {
+  display: flex;
+  flex-wrap: wrap;
+  padding-bottom: 24px;
+  gap: 18px;
+}
+
+/* .pullupsPlaceholder {
   color: var(--text-secondary);
   font-size: 14px;
   font-weight: 400;
   line-height: 1.4;
-}
+} */
