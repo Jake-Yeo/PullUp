@@ -44,7 +44,7 @@ function DashboardPage() {
               <div className="friendsDashboardHeader">
                 <h2>My Circles</h2>
                 {/* TODO: add onclick and route prop to make button actually do things */}
-                <button className="actionButton">+ Create Circle</button>
+                <button className="actionButton">Create</button>
               </div>
               <div className="circlesContainerDashboard">
                 <Circle name="Pullup Tech Team" />
