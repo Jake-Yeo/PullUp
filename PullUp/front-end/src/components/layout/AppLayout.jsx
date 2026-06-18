@@ -6,17 +6,14 @@ import './AppLayout.css'
 
 function AppLayout() {
   return (
-    <CreatePullupModalProvider>
       <div className="appLayout">
         <Sidebar />
         <main className="appLayoutMain">
           <div className='body'>
           <Outlet />
           </div>
-      </main>
-        <CreatePullupModal />
+        </main>
       </div>
-    </CreatePullupModalProvider>
   )
 }
 
