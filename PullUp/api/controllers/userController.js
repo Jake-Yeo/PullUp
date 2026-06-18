@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import User from "../models/User.js";
 import FriendRequest from '../models/FriendRequest.js';
-import Pullup from '../models/Pullup.js';
+import {Pullup} from '../models/Pullup.js';
 
 export const createUser = async (req, res) => {
     try {
