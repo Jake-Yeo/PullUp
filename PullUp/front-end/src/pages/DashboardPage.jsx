@@ -13,15 +13,18 @@ function DashboardPage() {
         <main className="bodyLayout">
           <div className='grid-container'>
 
-            <div className='box' style={{ gridArea: 'box-1' }}>
-              <h1>Upcoming Pullups</h1>
-              <PullupCard
-                title="TITLE"
-                location="location"
-                date="date"
-                time="time"
-              />
-            </div>
+          <div className='box' style={{gridArea:'box-1'}}>
+            <h1>Upcoming Pullups</h1>
+              <div className='pullupResults'>
+                <PullupCard title="TITLE-1" location="location" date="date" time="time" />
+                <PullupCard title="TITLE-2" location="location" date="date" time="time" />
+                <PullupCard title="TITLE-3" location="location" date="date" time="time" />
+                <PullupCard title="TITLE-4" location="location" date="date" time="time" />
+                <PullupCard title="TITLE-5" location="location" date="date" time="time" />
+                <PullupCard title="TITLE-6" location="location" date="date" time="time" />
+              </div>
+                     
+          </div>
 
             <div className='box' style={{ gridArea: 'box-2' }}>
               <h1>Recent Albums</h1>

@@ -2,6 +2,7 @@ import React from 'react'
 import { useState } from 'react'
 
 import './PullupCard.css'
+import './Button.css'
 
 // TODO: update image with actual photos
 import placeholder from '../assets/placeholder.png'
