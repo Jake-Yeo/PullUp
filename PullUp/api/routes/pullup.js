@@ -1,5 +1,13 @@
 import express from 'express';
-import {createPullup, getPullup, deletePullup, updatePullup, getRsvps, getInvitees, createInvitation, removeInvitations, updateInvitationRsvp} from '../controllers/pullupController.js';
+import {createInvitation, 
+        createPullup,
+        deletePullup, 
+        getInvitees, 
+        getPullup, 
+        getRsvps, 
+        removeInvitations, 
+        updateInvitationRsvp,
+        updatePullup} from '../controllers/pullupController.js';
 
 const router = express.Router();
 
