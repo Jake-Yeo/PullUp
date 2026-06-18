@@ -21,21 +21,10 @@ router.patch("/:pullup_id", updatePullup);
 
 /** 
  * RSVP Endpoints 
- * TODO: Why do we have these again? Is invitiations not enough?
  **/ 
 
 // GET /pullups/:pullup_id/rsvps - List all RSVPs for a pullup
 router.get("/:pullup_id/rsvps", getRsvps);
-
-// POST /pullups/:pullup_id/rsvps - Create a new RSVP
-router.post("/:pullup_id/rsvps", (req, res) => {
-    return; // TODO
-});
-
-// DELETE /pullups/:pullup_id/rsvps/:rsvp_id - Delete an RSVP... TODO: This should probably be a patch? RSVPs can't be deleted
-router.delete("/:pullup_id/rsvps/:rsvp_id", (req, res) => {
-    return; // TODO
-});
 
 /** 
  * Invitation Endpoints
@@ -47,7 +36,7 @@ router.get("/:pullup_id/invitations", getInvitees);
 // POST /pullups/:pullup_id/invitations - Create a new invitation 
 router.post("/:pullup_id/invitations", createInvitation);
 
-// DELETE /pullups/:pullup_id/invitations/:invitation_id - Delete an invitation
+// DELETE /pullups/:pullup_id/invitations/:invitation_id - Delete an invitation... TODO: Is this needed?
 router.delete("/:pullup_id/invitations/:invitation_id", (req, res) => {
     return; // TODO
 });
