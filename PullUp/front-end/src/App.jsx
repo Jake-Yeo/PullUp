@@ -3,17 +3,24 @@ import AppLayout from './components/layout/AppLayout'
 import DashboardPage from './pages/DashboardPage'
 import FriendsPage from './pages/FriendsPage'
 import PullupsPage from './pages/PullupsPage'
+import CreatePullupModal from './components/create/CreatePullupModal'
+import { CreatePullupModalProvider } from './components/create/CreatePullupModalContext'
+
 import './App.css'
 
 function App() {
   return (
-    <Routes>
-      <Route element={<AppLayout />}>
-        <Route index element={<DashboardPage />} />
-        <Route path="friends" element={<FriendsPage />} />
-        <Route path="pullups" element={<PullupsPage />} />
-      </Route>
-    </Routes>
+    <CreatePullupModalProvider>
+      <Routes>
+        <Route path='/' element={<DashboardPage />} />
+
+        <Route element={<AppLayout />}>
+          <Route path="friends" element={<FriendsPage />} />
+          <Route path="pullups" element={<PullupsPage />} />
+        </Route>
+      </Routes>
+      <CreatePullupModal />
+    </CreatePullupModalProvider>
   )
 }
 
