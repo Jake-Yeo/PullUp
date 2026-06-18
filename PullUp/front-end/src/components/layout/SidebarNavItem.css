@@ -48,7 +48,7 @@
 }
 
 .sidebarNavItemActive .sidebarNavItemLabel {
-  color: var(--text-h);
+  color: var(--text-primary);
 }
 
 .sidebarNavItemDisabled {

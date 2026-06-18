@@ -9,6 +9,9 @@
   --sidebar-bg: #F8F8FA;
   --sidebar-width: 188px;
 
+  --error: #b42318;
+  --error-bg: rgba(180, 35, 24, 0.08);
+
   --item-border: 2px solid #F1F2F4;
   --btn-border: 2px solid #E7E8EC;
   --btn-fill: #F1F2F4;
@@ -21,8 +24,8 @@
   font: 18px/145% var(--sans);
   letter-spacing: 0.18px;
   color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
+  color: var(--text-secondary);
+  background: var(--page-bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -55,15 +58,9 @@ h2 {
 
 h1 {
   font-size: 24px;
-  /* @media (max-width: 1024px) {
-    font-size: 36px;
-  } */
 }
 h2 {
   font-size: 16px;
-  /* @media (max-width: 1024px) {
-    font-size: 20px;
-  } */
 }
 
 p {
