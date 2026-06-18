@@ -41,10 +41,9 @@ const pullupSchema = new Schema(
             trim: true,
         },
         location: { // (e.g.) { lat: -34.397, lng: 150.644 }
-            type: Map,
-            of: Number,
-            required: false,
-            trim: true,
+            lat: Number,
+            lng: Number,
+            required: false
         },
         invitees: [inviteeSchema],
         creator: {
@@ -63,6 +62,5 @@ const pullupSchema = new Schema(
     }
 );
 
-const Pullup = mongoose.model("Pullup", pullupSchema);
-
-export default Pullup;
+export const Pullup = mongoose.model("Pullup", pullupSchema);
+export const Invitee = mongoose.model("Invitee", pullupSchema);

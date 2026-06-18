@@ -1,5 +1,5 @@
 import express from 'express';
-import Pullup from '../models/Pullup.js';
+import {createPullup, getPullup, deletePullup} from '../controllers/pullupController.js';
 
 const router = express.Router();
 
@@ -8,47 +8,13 @@ const router = express.Router();
  **/ 
 
 // POST /pullups - Create a new pullup
-router.post("/", async (req, res) => {
-    try {
-        const { title, allowPlusOnes, description, location, creator } = req.body;
-        
-        // Validate required fields
-        if (!title || allowPlusOnes === undefined || allowPlusOnes === null) {
-            return res.status(400).json({ error: "title and allowPlusOnes are required" });
-        }
-        
-        // Prepare the pullup data
-        const pullupData = {
-            title,
-            allowPlusOnes,
-            pullupDate: new Date(),
-            album: { photos: [] },
-        };
-        
-        // Add optional fields if provided
-        if (description !== undefined) pullupData.description = description;
-        if (location !== undefined) pullupData.location = location;
-        if (creator !== undefined) pullupData.creator = creator;
-        
-        // Create and save the pullup
-        const pullup = new Pullup(pullupData);
-        const savedPullup = await pullup.save();
-        
-        return res.status(201).json({ _id: savedPullup._id });
-    } catch (error) {
-        return res.status(500).json({ error: error.message });
-    }
-});
+router.post("/", createPullup);
 
 // GET /pullups/:pullup_id - Get a specific pullup
-router.get("/:pullup_id", (req, res) => {
-    return; // TODO
-});
+router.get("/:pullup_id", getPullup);
 
 // DELETE /pullups/:pullup_id - Delete a pullup
-router.delete("/:pullup_id", (req, res) => {
-    return; // TODO
-});
+router.delete("/:pullup_id", deletePullup);
 
 // PATCH /pullups/:pullup_id - Update a pullup
 router.patch("/:pullup_id", (req, res) => {
