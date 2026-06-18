@@ -12,7 +12,7 @@
 .sidebarBrand {
   font-size: 24px;
   font-weight: 700;
-  color: var(--text-h);
+  color: var(--text-primary);
   letter-spacing: -0.02em;
   margin-bottom: 48px;
   padding-left: 0;
@@ -53,10 +53,12 @@
   line-height: 1;
   text-decoration: none;
   box-sizing: border-box;
+  cursor: pointer;
+  font-family: inherit;
 }
 
 .sidebarCreateBtn:hover {
-  background: #6e6d6e;
+  filter: brightness(0.92);
 }
 
 .sidebarCreateBtnIcon {
@@ -88,8 +90,4 @@
   font-weight: 500;
   color: var(--text-secondary);
   white-space: nowrap;
-}
-
-.sidebarCreateBtn.sidebarCreateBtnActive {
-  background: #5f5e5f;
 }
