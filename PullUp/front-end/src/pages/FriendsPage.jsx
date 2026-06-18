@@ -1,30 +1,27 @@
 import Circle from '../components/circle/Circle'
+import CreateCircleButton from '../components/circle/CreateCircleButton'
+import AddFriendButton from '../components/friend/AddFriendButton'
 import FriendCard from '../components/friend/FriendCard'
 import FriendInvite from '../components/friend/FriendInvite'
 import './FriendsPage.css'
 
-// Abstracted header + button pattern
-const SectionHeader = ({ title, buttonLabel }) => (
-  <div className="friendsDashboardHeader">
-    <h1>{title}</h1>
-    {/* TODO: add onclick and route prop to make button actually do things */}
-    {buttonLabel && <button className="actionButton">{buttonLabel}</button>}
-  </div>
-)
-
 function FriendsPage() {
   return (
     <>
-      {/* TODO: link button to create circle UI */}
-      <SectionHeader title="My Circles" buttonLabel="+ Create Circle" />
+      <div className="friendsDashboardHeader">
+        <h1>My Circles</h1>
+        <CreateCircleButton label="+ Create Circle" />
+      </div>
       {/* TODO: get circles for user from api and dynamically render*/}
       <div className="circlesContainer">
         <Circle name="Pullup Tech Team" />
         <Circle name="Besties <3" />
         <Circle name="Hiking Crew" />
       </div>
-      {/* TODO: link button to add friend UI */}
-      <SectionHeader title="My Friends" buttonLabel="+ Add Friend" />
+      <div className="friendsDashboardHeader">
+        <h1>My Friends</h1>
+        <AddFriendButton label="+ Add Friend" />
+      </div>
       {/* TODO: get friends list for user from api and dynamically render */}
       <div className="friendsGrid">
         {Array.from({ length: 10 }).map((_, i) => (
