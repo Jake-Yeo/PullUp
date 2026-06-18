@@ -36,8 +36,8 @@ router.get("/:pullup_id/invitations", getInvitees);
 // POST /pullups/:pullup_id/invitations. See createInvitation for more details 
 router.post("/:pullup_id/invitations", createInvitation);
 
-// DELETE /pullups/:pullup_id/invitations/:invitation_id - Delete an invitation (Uninvite an invitee pretty much)... TODO: Change this to an arbitrary amount of invitations
-router.delete("/:pullup_id/invitations/:invitation_id", (req, res) => {
+// POST /pullups/:pullup_id/invitations - Use this to remove people from invitees list
+router.post("/:pullup_id/invitations", (req, res) => {
     return; // TODO
 });
 
