@@ -23,17 +23,20 @@ function DashboardPage() {
                 <PullupCard title="TITLE-5" location="location" date="date" time="time" />
                 <PullupCard title="TITLE-6" location="location" date="date" time="time" />
               </div>
-                     
           </div>
 
-            <div className='box' style={{ gridArea: 'box-2' }}>
+            <div className='box vertScroll' style={{ gridArea: 'box-2' }}>
               <h1>Recent Albums</h1>
-              <AlbumCard
-                title="TITLE"
-                date="date"
-                host="Jane Doe"
-              />
+              <div className='albumResults'>
+                  <AlbumCard title="TITLE" date="date" host="Jane Doe" />
+                  <AlbumCard title="TITLE" date="date" host="Jane Doe" />
+                  <AlbumCard title="TITLE" date="date" host="Jane Doe" />
+                  <AlbumCard title="TITLE" date="date" host="Jane Doe" />
+                  <AlbumCard title="TITLE" date="date" host="Jane Doe" />
+                <AlbumCard title="TITLE" date="date" host="Jane Doe" />
+              </div>
             </div>
+
 
             <div className='box friendsBox' style={{ gridArea: 'box-3' }}>
               <h1>Friends</h1>
@@ -56,6 +59,7 @@ function DashboardPage() {
                 </div>
               </div>
             </div>
+          
           </div>
         </main>
       </div>
