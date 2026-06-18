@@ -79,3 +79,60 @@ export const deletePullup = async (req, res) => {
         return res.status(500).json({ error: error.message });
     }
 };
+
+/**
+ * Update a pullup by ID
+ * TODO: This method is only for updating pullup fields. Updating invitees will be handled by a different endpoint.
+ */
+export const updatePullup = async (req, res) => {
+    try {
+        const pullupId = req.params.pullup_id;
+        const { title, allowPlusOnes, description, location } = req.body;
+        
+        // Build update object with only the fields provided
+        const updateData = {};
+        if (title !== undefined) updateData.title = title;
+        if (allowPlusOnes !== undefined) updateData.allowPlusOnes = allowPlusOnes;
+        if (description !== undefined) updateData.description = description;
+        if (location !== undefined) updateData.location = location;
+        
+        // Check if there are any fields to update. TODO: Is this necessary?
+        if (Object.keys(updateData).length === 0) {
+            return res.status(400).json({ error: "No valid fields to update" });
+        }
+        
+        const updatedPullup = await Pullup.findByIdAndUpdate(pullupId, updateData, { returnDocument: 'after' });
+        
+        if (!updatedPullup) {
+            return res.status(404).json({ error: "Pullup not found" });
+        }
+        
+        return res.status(200).json(updatedPullup);
+    } catch (error) {
+        return res.status(500).json({ error: error.message });
+    }
+};
+
+/**
+ * Get RSVPs for a pullup (invitees who have RSVP'd)
+ */
+export const getRsvps = async (req, res) => {
+    try {
+        const pullupId = req.params.pullup_id;
+        
+        const pullup = await Pullup.findById(pullupId);
+        
+        if (!pullup) {
+            return res.status(404).json({ error: "Pullup not found" });
+        }
+        
+        // Filter invitees with rsvp: true and extract user ObjectIds
+        const rsvpUserIds = pullup.invitees
+            .filter(invitee => invitee.rsvp === true)
+            .map(invitee => invitee.inviteeId);
+        
+        return res.status(200).json(rsvpUserIds);
+    } catch (error) {
+        return res.status(500).json({ error: error.message });
+    }
+};

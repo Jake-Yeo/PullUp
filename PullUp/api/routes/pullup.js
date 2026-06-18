@@ -1,5 +1,5 @@
 import express from 'express';
-import {createPullup, getPullup, deletePullup} from '../controllers/pullupController.js';
+import {createPullup, getPullup, deletePullup, updatePullup, getRsvps} from '../controllers/pullupController.js';
 
 const router = express.Router();
 
@@ -17,25 +17,22 @@ router.get("/:pullup_id", getPullup);
 router.delete("/:pullup_id", deletePullup);
 
 // PATCH /pullups/:pullup_id - Update a pullup
-router.patch("/:pullup_id", (req, res) => {
-    return; // TODO
-});
+router.patch("/:pullup_id", updatePullup);
 
 /** 
  * RSVP Endpoints 
+ * TODO: Why do we have these again? Is invitiations not enough?
  **/ 
 
 // GET /pullups/:pullup_id/rsvps - List all RSVPs for a pullup
-router.get("/:pullup_id/rsvps", (req, res) => {
-    res.send("Stub for pullup rsvps GET endpoint");
-});
+router.get("/:pullup_id/rsvps", getRsvps);
 
 // POST /pullups/:pullup_id/rsvps - Create a new RSVP
 router.post("/:pullup_id/rsvps", (req, res) => {
     return; // TODO
 });
 
-// DELETE /pullups/:pullup_id/rsvps/:rsvp_id - Delete an RSVP
+// DELETE /pullups/:pullup_id/rsvps/:rsvp_id - Delete an RSVP... TODO: This should probably be a patch? RSVPs can't be deleted
 router.delete("/:pullup_id/rsvps/:rsvp_id", (req, res) => {
     return; // TODO
 });
