@@ -1,17 +1,20 @@
 import { Outlet } from 'react-router-dom'
 import Sidebar from './Sidebar'
+import CreatePullupModal from '../create/CreatePullupModal'
+import { CreatePullupModalProvider } from '../create/CreatePullupModalContext'
 import './AppLayout.css'
 
 function AppLayout() {
   return (
-    <div className="appLayout">
-      <Sidebar />
-      <main className="appLayoutMain">
-        <div className='body'>
+    <CreatePullupModalProvider>
+      <div className="appLayout">
+        <Sidebar />
+        <main className="appLayoutMain">
           <Outlet />
-        </div>
-      </main>
-    </div>
+        </main>
+        <CreatePullupModal />
+      </div>
+    </CreatePullupModalProvider>
   )
 }
 

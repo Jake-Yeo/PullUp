@@ -1,10 +1,11 @@
-import { NavLink } from 'react-router-dom'
 import SidebarNavItem from './SidebarNavItem'
+import { useCreatePullupModal } from '../create/CreatePullupModalContext'
 import './Sidebar.css'
 
 import homeIcon from '../../assets/icons/home.svg'
 import homeFilledIcon from '../../assets/icons/home-filled.svg'
 import friendsIcon from '../../assets/icons/friends.svg'
+import friendsFilledIcon from '../../assets/icons/friends-filled.svg'
 import eventsIcon from '../../assets/icons/events.svg'
 import mapIcon from '../../assets/icons/map.svg'
 import notificationIcon from '../../assets/icons/notification.svg'
@@ -13,6 +14,8 @@ import addIcon from '../../assets/icons/add.svg'
 import avatarIcon from '../../assets/icons/avatar.svg'
 
 function Sidebar() {
+  const { openCreateModal } = useCreatePullupModal()
+
   return (
     <aside className="sidebar">
       <div className="sidebarBrand">PullUp</div>
@@ -25,14 +28,15 @@ function Sidebar() {
           activeIcon={homeFilledIcon}
         />
         <SidebarNavItem
+          to="/friends"
           label="Friends"
           icon={friendsIcon}
-          disabled
+          activeIcon={friendsFilledIcon}
         />
         <SidebarNavItem
+          to="/pullups"
           label="Pullups"
           icon={eventsIcon}
-          disabled
         />
         <SidebarNavItem
           label="Map"
@@ -53,15 +57,14 @@ function Sidebar() {
       </nav>
 
       <div className="sidebarFooter">
-        <NavLink
-          to="/create"
-          className={({ isActive }) =>
-            `sidebarCreateBtn${isActive ? ' sidebarCreateBtnActive' : ''}`
-          }
+        <button
+          type="button"
+          className="sidebarCreateBtn"
+          onClick={openCreateModal}
         >
           <img className="sidebarCreateBtnIcon" src={addIcon} alt="" />
           <span>Create Pullup</span>
-        </NavLink>
+        </button>
 
         <div className="sidebarUser">
           <img className="sidebarUserAvatar" src={avatarIcon} alt="" />
