@@ -1,0 +1,48 @@
+# Create a Pullup
+
+{
+    "title": "Library++",
+    "description": "I love ice cream. I really love ice cream yummy!!",
+    "allowPlusOnes": false,
+    "location": {"lat": 5, "lng": -3},
+    "creator": "000000000000000000000003",
+    "invitees": ["000000000000000000000003", "000000000000000000000001", "000000000000000000000002", "000000000000000000000004"]
+}
+
+# Get a pullup by it's ID
+
+# Update pullup
+
+{
+    "title": "Library",
+    "description": "I hate ice cream",
+    "allowPlusOnes": true,
+    "location": {"lat": 6, "lng": 7}
+}
+
+# Get all inivitations for a pullup
+
+# Create new invitation(s)
+
+{
+    "invitee_ids": ["000000000000000000000006", "000000000000000000000007"]
+}
+
+# Update RSVP status for a particular invitation 
+
+{
+    "rsvp":true
+}
+
+# Remove invitation(s)
+
+{
+    "user_ids": ["000000000000000000000006", "000000000000000000000007"]
+}
+
+
+# Retrieve all RSVP'd invitees for a pullup
+
+# Delete the created pullup above (tests deletion of invitees subdocument)
+6a344b35e5643c68bfd30d5c
+
