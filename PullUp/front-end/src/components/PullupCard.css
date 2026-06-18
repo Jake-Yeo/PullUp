@@ -3,7 +3,6 @@
     height: 325px;
     border-radius: 16px;
     border: var(--item-border);
-    margin: 12px;
 
     display: flex;
     flex-direction: column;
