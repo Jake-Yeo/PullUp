@@ -21,64 +21,21 @@ const user1Id = ObjectId("000000000000000000000001");
 const user2Id = ObjectId("000000000000000000000002");
 const user3Id = ObjectId("000000000000000000000003");
 const user4Id = ObjectId("000000000000000000000004");
-
 const circle1Id = ObjectId("000000000000000000000011");
-const request1Id = ObjectId("000000000000000000000021"); 
-const request2Id = ObjectId("000000000000000000000022"); 
+const request1Id = ObjectId("000000000000000000000021");
+const request2Id = ObjectId("000000000000000000000022");
 const pullup1Id = ObjectId("000000000000000000000031");
 
 db.users.insertMany([
-    {
-        _id: user1Id,
-        name: "Alice",
-        email: "alice@example.com",
-        age: 25,
-        friends: [user3Id],
-        socialCircles: [
-            {
-                _id: circle1Id,
-                name: "Alice's Run Club",
-                members: [user3Id]
-            }
-        ]
-    },
-    {
-        _id: user2Id,
-        name: "Bob",
-        email: "bob@example.com",
-        age: 28,
-        friends: [],
-        socialCircles: []
-    },
-    {
-        _id: user3Id,
-        name: "Charlie",
-        email: "charlie@example.com",
-        age: 30,
-        friends: [user1Id],
-        socialCircles: []
-    },
-    {
-        _id: user4Id,
-        name: "Joe",
-        email: "joe@example.com",
-        age: 34,
-        friends: [],
-        socialCircles: []
-    }
+    { _id: user1Id, name: "Alice", email: "alice@example.com", age: 25, friends: [user3Id], socialCircles: [{ _id: circle1Id, name: "Alice's Run Club", members: [user3Id] }] },
+    { _id: user2Id, name: "Bob", email: "bob@example.com", age: 28, friends: [], socialCircles: [] },
+    { _id: user3Id, name: "Charlie", email: "charlie@example.com", age: 30, friends: [user1Id], socialCircles: [] },
+    { _id: user4Id, name: "Joe", email: "joe@example.com", age: 34, friends: [], socialCircles: [] }
 ]);
 
 db.friendrequests.insertMany([
-    {
-        _id: request1Id,
-        requesterId: user1Id,
-        requesteeId: user2Id
-    },
-    {
-        _id: request2Id,
-        requesterId: user4Id,
-        requesteeId: user1Id
-    }
+    { _id: request1Id, requesterId: user1Id, requesteeId: user2Id },
+    { _id: request2Id, requesterId: user4Id, requesteeId: user1Id }
 ]);
 
 db.pullups.insertOne({
