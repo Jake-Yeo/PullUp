@@ -160,16 +160,18 @@ export const getInvitees = async (req, res) => {
 };
 
 /**
- * Create a new invitation for a pullup
+ * Create new invitations for a pullup
+ * Requires: List of invitees from req.body must not be involved in any existing invitations for this pullup.
+ * The frontend is responsible for ensuring this invariant
  */
 export const createInvitation = async (req, res) => {
     try {
         const pullupId = req.params.pullup_id;
-        const { invitee_id: inviteeId } = req.body;
+        const { invitee_ids: inviteeIds } = req.body;
         
         // Validate required field
-        if (!inviteeId) {
-            return res.status(400).json({ error: "invitee_id is required" });
+        if (!inviteeIds || !Array.isArray(inviteeIds) || inviteeIds.length === 0) {
+            return res.status(400).json({ error: "invitee_ids array is required and must not be empty" });
         }
         
         const pullup = await Pullup.findById(pullupId);
@@ -178,22 +180,37 @@ export const createInvitation = async (req, res) => {
             return res.status(404).json({ error: "Pullup not found" });
         }
         
-        // Create new invitation object
-        const newInvitation = {
+        // Get existing invitee IDs for this pullup
+        const existingInviteeIds = pullup.invitees.map(invitee => invitee.inviteeId.toString());
+        
+        // Check if any of the new invitees are already invited
+        const alreadyInvited = inviteeIds.filter(id => existingInviteeIds.includes(id.toString()));
+        
+        if (alreadyInvited.length > 0) {
+            return res.status(400).json({ 
+                error: "One or more invitees are already invited to this pullup",
+                alreadyInvited: alreadyInvited
+            });
+        }
+        
+        // Create new invitation objects
+        const newInvitations = inviteeIds.map(inviteeId => ({
             inviteeId: inviteeId,
             rsvp: false
-        };
+        }));
         
-        // Push to invitees array
-        pullup.invitees.push(newInvitation);
+        // Push all invitations to invitees array
+        pullup.invitees.push(...newInvitations); // TODO: I am suspicious that this wouldn't work...
         
         // Save the pullup
         const updatedPullup = await pullup.save();
         
-        // Get the _id of the newly created invitation (last element in array)
-        const createdInvitation = updatedPullup.invitees[updatedPullup.invitees.length - 1];
+        // Get the _ids of the newly created invitations
+        const createdInvitationIds = updatedPullup.invitees
+            .slice(-newInvitations.length)
+            .map(invitation => ({ id: invitation._id }));
         
-        return res.status(201).json({ id: createdInvitation._id });
+        return res.status(201).json(createdInvitationIds);
     } catch (error) {
         return res.status(500).json({ error: error.message });
     }

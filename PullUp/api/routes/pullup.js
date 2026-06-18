@@ -33,11 +33,16 @@ router.get("/:pullup_id/rsvps", getRsvps);
 // GET /pullups/:pullup_id/invitations - List all invitations for a pullup
 router.get("/:pullup_id/invitations", getInvitees);
 
-// POST /pullups/:pullup_id/invitations - Create a new invitation 
+// POST /pullups/:pullup_id/invitations. See createInvitation for more details 
 router.post("/:pullup_id/invitations", createInvitation);
 
-// DELETE /pullups/:pullup_id/invitations/:invitation_id - Delete an invitation... TODO: Is this needed?
+// DELETE /pullups/:pullup_id/invitations/:invitation_id - Delete an invitation (Uninvite an invitee pretty much)... TODO: Change this to an arbitrary amount of invitations
 router.delete("/:pullup_id/invitations/:invitation_id", (req, res) => {
+    return; // TODO
+});
+
+// PATCH /pullups/:pullup_id/invitations/:invitation_id - Update a particular invitation
+router.patch("/:pullup_id/invitations/:invitation_id", (req, res) => {
     return; // TODO
 });
 
