@@ -1,5 +1,5 @@
 import { Schema } from "mongoose"; 
-import photoSchema from "./Photo";
+import photoSchema from "./Photo.js";
 
 const albumSchema = new Schema( 
     {
