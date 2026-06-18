@@ -7,7 +7,6 @@ function DashboardPage() {
   return (
     <>
     <div className="pageLayout">
-      <Sidebar />
       
       <main className="bodyLayout">
         <div className='grid-container'>
