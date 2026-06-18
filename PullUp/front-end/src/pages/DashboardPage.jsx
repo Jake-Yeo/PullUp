@@ -2,39 +2,60 @@ import Sidebar from '../components/layout/Sidebar'
 import PullupCard from '../components/PullupCard'
 import AlbumCard from '../components/AlbumCard'
 import './DashboardPage.css'
+import Circle from '../components/circle/Circle'
+import FriendCard from '../components/friend/FriendCard'
 
 function DashboardPage() {
   return (
     <>
-    <div className="pageLayout">
-      
-      <main className="bodyLayout">
-        <div className='grid-container'>
+      <div className="pageLayout">
 
-          <div className='box' style={{gridArea:'box-1'}}>
-            <h1>Upcoming Pullups</h1>
-            <PullupCard
-              title="TITLE"
-              location="location"
-              date="date"
-              time="time"
-            />              
-          </div>
+        <main className="bodyLayout">
+          <div className='grid-container'>
 
-          <div className='box' style={{gridArea:'box-2'}}>
-            <h1>Recent Albums</h1>
-            <AlbumCard
-              title="TITLE"
-              date="date"
-              host="Jane Doe"
-            />
+            <div className='box' style={{ gridArea: 'box-1' }}>
+              <h1>Upcoming Pullups</h1>
+              <PullupCard
+                title="TITLE"
+                location="location"
+                date="date"
+                time="time"
+              />
+            </div>
+
+            <div className='box' style={{ gridArea: 'box-2' }}>
+              <h1>Recent Albums</h1>
+              <AlbumCard
+                title="TITLE"
+                date="date"
+                host="Jane Doe"
+              />
+            </div>
+
+            <div className='box friendsBox' style={{ gridArea: 'box-3' }}>
+              <h1>Friends</h1>
+              <div className="friendsDashboardHeader">
+                <h2>My Circles</h2>
+                {/* TODO: add onclick and route prop to make button actually do things */}
+                <button className="actionButton">+ Create Circle</button>
+              </div>
+              <div className="circlesContainerDashboard">
+                <Circle name="Pullup Tech Team" />
+                <Circle name="Besties <3" />
+                <Circle name="Hiking Crew" />
+              </div>
+              <h2>My Friends</h2>
+              <div className="friendsContainerDashboard">
+                <div className="friendsGridDashboard">
+                  {Array.from({ length: 10 }).map((_, i) => (
+                    <FriendCard key={i} name={`Test User ${i}`} />
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
-          <div className='box'style={{gridArea:'box-3'}}>
-            <h1>Friends</h1>
-          </div>
-        </div>
-      </main>
-    </div>
+        </main>
+      </div>
     </>
   )
 }
