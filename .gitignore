@@ -7,3 +7,4 @@ node_modules/
 
 # Named volume from docker 
 mongodb_data
+.cursor/mcp.json

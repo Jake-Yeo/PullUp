@@ -1,11 +1,7 @@
 import { useEffect } from 'react'
-import { useCreatePullupModal } from './CreatePullupModalContext'
-import CreatePullupForm from './CreatePullupForm'
-import './CreatePullupModal.css'
+import './Modal.css'
 
-function CreatePullupModal() {
-  const { isOpen, closeCreateModal } = useCreatePullupModal()
-
+function Modal({ isOpen, onClose, title, titleId, children }) {
   useEffect(() => {
     if (!isOpen) return undefined
 
@@ -14,7 +10,7 @@ function CreatePullupModal() {
 
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
-        closeCreateModal()
+        onClose()
       }
     }
 
@@ -23,30 +19,32 @@ function CreatePullupModal() {
       document.body.style.overflow = previousOverflow
       window.removeEventListener('keydown', handleKeyDown)
     }
-  }, [isOpen, closeCreateModal])
+  }, [isOpen, onClose])
 
   if (!isOpen) return null
 
   return (
     <div
-      className="createModalBackdrop"
-      onClick={closeCreateModal}
+      className="modalBackdrop"
+      onClick={onClose}
       role="presentation"
     >
       <div
-        className="createModalDialog"
+        className="modalDialog"
         role="dialog"
         aria-modal="true"
-        aria-labelledby="create-event-title"
+        aria-labelledby={titleId}
         onClick={(event) => event.stopPropagation()}
       >
-        <h2 id="create-event-title" className="createModalTitle">
-          Create Event
-        </h2>
-        <CreatePullupForm onCancel={closeCreateModal} onSuccess={closeCreateModal} />
+        {title && (
+          <h2 id={titleId} className="modalTitle">
+            {title}
+          </h2>
+        )}
+        {children}
       </div>
     </div>
   )
 }
 
-export default CreatePullupModal
+export default Modal
