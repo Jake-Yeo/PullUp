@@ -1,0 +1,89 @@
+
+### 1. Get User Profile (Alice - seeded data)
+GET http://localhost:4000/users/000000000000000000000001
+
+### 2. Update User Profile (Alice)
+PATCH http://localhost:4000/users/000000000000000000000001
+Content-Type: application/json
+
+{
+  "name": "Alice Updated",
+  "age": 26
+}
+
+### 3. Get User's Social Circles (Alice)
+GET http://localhost:4000/users/000000000000000000000001/social_circles
+
+### 4. Create a NEW Social Circle (Alice)
+POST http://localhost:4000/users/000000000000000000000001/social_circles
+Content-Type: application/json
+
+{
+  "name": "New Gaming Group"
+}
+
+### 5. Get Specific Social Circle Members (Alice's Run Club - explicit seeded ID)
+GET http://localhost:4000/users/000000000000000000000001/social_circles/000000000000000000000011
+
+### 6. Add Member to Social Circle (Adding Bob to Alice's Run Club)
+PATCH http://localhost:4000/users/000000000000000000000001/social_circles/000000000000000000000011
+Content-Type: application/json
+
+{
+  "action": "add",
+  "member_id": "000000000000000000000002"
+}
+
+### 7. Remove Member from Social Circle (Removing Charlie from Alice's Run Club)
+PATCH http://localhost:4000/users/000000000000000000000001/social_circles/000000000000000000000011
+Content-Type: application/json
+
+{
+  "action": "remove",
+  "member_id": "000000000000000000000003"
+}
+
+### 8. Delete Social Circle (Alice's Run Club)
+DELETE http://localhost:4000/users/000000000000000000000001/social_circles/000000000000000000000011
+
+### 9. Get User's Friends (Alice)
+GET http://localhost:4000/users/000000000000000000000001/friends
+
+### 10. Send a Friend Request (Charlie sending to Bob)
+POST http://localhost:4000/users/000000000000000000000003/friends/000000000000000000000002
+
+### 11. Get Incoming Friend Requests (Alice) -- Will show Joe's seeded request
+GET http://localhost:4000/users/000000000000000000000001/friend_requests?type=incoming
+
+### 12. Get Outgoing Friend Requests (Alice) -- Will show Alice's seeded request to Bob
+GET http://localhost:4000/users/000000000000000000000001/friend_requests?type=outgoing
+
+### 13. Accept Friend Request (Alice accepts Joe's explicit seeded request)
+DELETE http://localhost:4000/users/000000000000000000000001/friend_requests/000000000000000000000022?action=accept
+
+### 14. Rescind Friend Request (Alice rescinds request to Bob)
+DELETE http://localhost:4000/users/000000000000000000000001/friend_requests/000000000000000000000021?action=rescind
+
+### 15. Remove a Friend (Alice removes Charlie)
+DELETE http://localhost:4000/users/000000000000000000000001/friends/000000000000000000000003
+
+### 16. Delete User (Delete Joe)
+DELETE http://localhost:4000/users/000000000000000000000004
+
+
+### === RSVP ENDPOINTS ===
+
+### 17. Get Invitations (Bob) -- Will show Alice's Morning Run pullup because Bob is invited but hasn't RSVP'd
+GET http://localhost:4000/users/000000000000000000000002/rsvps?type=invitation
+
+### 18. Accept Pullup Invitation (Bob accepts Alice's run)
+PATCH http://localhost:4000/users/000000000000000000000002/rsvps/000000000000000000000031
+Content-Type: application/json
+
+{
+  "action": "accept"
+}
+
+### 19. Get Accepted RSVPs (Bob) -- Will now show the run here instead of in invitations
+GET http://localhost:4000/users/000000000000000000000002/rsvps?type=rsvp
+

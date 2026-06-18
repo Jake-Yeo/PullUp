@@ -4,12 +4,12 @@ const { Schema } = mongoose;
 
 const friendRequestSchema = new Schema(
     {
-        requester_id: {
+        requesterId: {
             type: Schema.Types.ObjectId,
             ref: "User",
             required: true,
         },
-        requestee_id: {
+        requesteeId: {
             type: Schema.Types.ObjectId,
             ref: "User",
             required: true,

@@ -1,0 +1,99 @@
+.pageLayout {
+  display: flex;
+  height: 100svh;
+  width: 100%;
+}
+
+.bodyLayout {
+    flex: 1;
+    background: var(--sidebar-bg);
+    padding: 16px 16px 16px 8px;
+    overflow: hidden;
+}
+
+.grid-container {
+    display: grid;
+    height: 100%;
+    gap: 16px;
+    
+    grid-template-columns: 3fr 1.35fr;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+    "box-1 box-1"
+    "box-2 box-3";
+}
+
+.box {
+    background-color: white;
+    border-radius: 8px;
+    padding: 8px 18px 24px 18px;
+    box-sizing: border-box;
+}
+
+.vertScroll {
+    display: flex;
+    flex-direction: column;
+}
+
+.pullupResults {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+}
+
+.albumResults {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    overflow-y: auto;
+}
+
+/* @media(max-width: 800px) {
+    .grid-container {
+      grid-template-areas:
+      "box-1"
+      "box-2"
+      "box-3";
+      }
+      } */
+
+.friendsBox {
+  overflow-y: auto;
+  max-height: 600px;
+}
+
+/* Circles styling for dashboard */
+
+.circlesContainerDashboard {
+  display: flex;
+  flex-direction: row;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--btn-fill);
+}
+
+.circlesContainerDashboard .circle {
+  max-width: 80px;
+}
+
+.circlesContainerDashboard .circle img {
+  width: 60px;
+  height: 60px;
+}
+
+.circlesContainerDashboard .circle p {
+  font-size: 11px;
+}
+
+/* Friends styling for dashboard */
+.friendsGridDashboard {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.friendsGridDashboard .friendCard {
+  width: 100%;
+}

@@ -8,15 +8,14 @@ function AppLayout() {
   // CreatePullupModalProvider is feature-specific for now. When we add more
   // modals (e.g. create circle), consolidate into a shared ModalProvider.
   return (
-    <CreatePullupModalProvider>
       <div className="appLayout">
         <Sidebar />
         <main className="appLayoutMain">
+          <div className='body'>
           <Outlet />
+          </div>
         </main>
-        <CreatePullupModal />
       </div>
-    </CreatePullupModalProvider>
   )
 }
 
