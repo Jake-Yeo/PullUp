@@ -1,10 +1,11 @@
 import mongoose from "mongoose";
+import albumSchema from "./Album";
 
 const { Schema } = mongoose;
 
 const inviteeSchema = new Schema(
     {
-        user: {
+        inviteeId: {
             type: Schema.Types.ObjectId,
             ref: "User",
             required: true,
@@ -26,15 +27,11 @@ const pullupSchema = new Schema(
             required: true,
             trim: true,
         },
-        dateCreated: {
+        pullupDate: {
             type: Date,
             required: true,
         },
-        dateOfPullup: {
-            type: Date,
-            required: true,
-        },
-        plusOneAllowed: {
+        allowPlusOnes: {
             type: Boolean,
             required: true,
         },
@@ -43,8 +40,9 @@ const pullupSchema = new Schema(
             required: false,
             trim: true,
         },
-        location: {
-            type: String,
+        location: { // (e.g.) { lat: -34.397, lng: 150.644 }
+            type: Map,
+            of: Number,
             required: false,
             trim: true,
         },
@@ -53,6 +51,11 @@ const pullupSchema = new Schema(
             type: Schema.Types.ObjectId,
             required: true,
             ref: "User"
+        },
+        album: {
+            type: albumSchema,
+            required: true,
+            ref: "Album"
         }
     },
     {
