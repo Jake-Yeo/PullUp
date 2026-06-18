@@ -1,5 +1,5 @@
 import express from 'express';
-import {createPullup, getPullup, deletePullup, updatePullup, getRsvps} from '../controllers/pullupController.js';
+import {createPullup, getPullup, deletePullup, updatePullup, getRsvps, getInvitations} from '../controllers/pullupController.js';
 
 const router = express.Router();
 
@@ -42,9 +42,7 @@ router.delete("/:pullup_id/rsvps/:rsvp_id", (req, res) => {
  **/ 
 
 // GET /pullups/:pullup_id/invitations - List all invitations for a pullup
-router.get("/:pullup_id/invitations", (req, res) => {
-    return; // TODO
-});
+router.get("/:pullup_id/invitations", getInvitations);
 
 // POST /pullups/:pullup_id/invitations - Create a new invitation
 router.post("/:pullup_id/invitations", (req, res) => {

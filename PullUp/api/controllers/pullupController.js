@@ -136,3 +136,25 @@ export const getRsvps = async (req, res) => {
         return res.status(500).json({ error: error.message });
     }
 };
+
+/**
+ * Get all invitations for a pullup (all invitees)
+ */
+export const getInvitees = async (req, res) => {
+    try {
+        const pullupId = req.params.pullup_id;
+        
+        const pullup = await Pullup.findById(pullupId);
+        
+        if (!pullup) {
+            return res.status(404).json({ error: "Pullup not found" });
+        }
+        
+        // Extract all invitee ObjectIds
+        const inviteeIds = pullup.invitees.map(invitee => invitee.inviteeId);
+        
+        return res.status(200).json(inviteeIds);
+    } catch (error) {
+        return res.status(500).json({ error: error.message });
+    }
+};
