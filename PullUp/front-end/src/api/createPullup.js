@@ -1,4 +1,5 @@
 import { MOCK_USER } from '../lib/mockUser'
+import { API_BASE_URL } from './apiBaseUrl'
 
 const USE_MOCK = import.meta.env.VITE_USE_MOCK_API !== 'false'
 const MOCK_DELAY_MS = 500
@@ -46,8 +47,7 @@ async function mockCreatePullup(payload) {
 }
 
 async function realCreatePullup(payload) {
-  const baseUrl = import.meta.env.VITE_API_URL ?? ''
-  const response = await fetch(`${baseUrl}/pullups`, {
+  const response = await fetch(`${API_BASE_URL}/pullups`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),

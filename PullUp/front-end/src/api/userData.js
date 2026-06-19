@@ -1,4 +1,4 @@
-const apiUrl = () => import.meta.env.VITE_API_URL ?? ''
+import { API_BASE_URL } from './apiBaseUrl'
 
 async function parseJsonResponse(response) {
   try {
@@ -11,7 +11,7 @@ async function parseJsonResponse(response) {
 async function requestUserResource(path, resourceLabel) {
   let response
   try {
-    response = await fetch(`${apiUrl()}${path}`)
+    response = await fetch(`${API_BASE_URL}${path}`)
   } catch {
     throw new Error(
       'Could not reach the API. Make sure the backend is running.',
@@ -20,8 +20,10 @@ async function requestUserResource(path, resourceLabel) {
 
   if (!response.ok) {
     const data = await parseJsonResponse(response)
-    const detail = data?.error ? `: ${data.error}` : ''
-    throw new Error(`Failed to load ${resourceLabel}${detail}.`)
+    const message = data?.error
+      ? `Failed to load ${resourceLabel}: ${data.error}.`
+      : `Failed to load ${resourceLabel}.`
+    throw new Error(message)
   }
 
   return response.json()
