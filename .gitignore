@@ -1,9 +1,7 @@
-# Don't commit local environment files — copy from *.example templates in each folder.
+# Don't commit local environment files.
 **/.env
 **/.env-*
 **/.env.*
-!**/.env.example
-!**/.env.*.example
 
 # Don't commit node_modules; users should install packages themselves
 node_modules/
