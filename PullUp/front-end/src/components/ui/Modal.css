@@ -1,4 +1,4 @@
-.createModalBackdrop {
+.modalBackdrop {
   position: fixed;
   inset: 0;
   z-index: 1000;
@@ -10,7 +10,7 @@
   box-sizing: border-box;
 }
 
-.createModalDialog {
+.modalDialog {
   width: min(72vw, 880px);
   max-height: calc(100svh - 48px);
   overflow-y: auto;
@@ -22,7 +22,7 @@
   box-sizing: border-box;
 }
 
-.createModalTitle {
+.modalTitle {
   margin: 0 0 28px;
   text-align: center;
   font-size: 28px;
@@ -32,16 +32,16 @@
 }
 
 @media (max-width: 768px) {
-  .createModalBackdrop {
+  .modalBackdrop {
     padding: 16px;
   }
 
-  .createModalDialog {
+  .modalDialog {
     width: 100%;
     padding: 24px 20px;
   }
 
-  .createModalTitle {
+  .modalTitle {
     font-size: 24px;
     margin-bottom: 24px;
   }

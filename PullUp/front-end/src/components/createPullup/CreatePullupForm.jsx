@@ -1,3 +1,5 @@
+// Create-only form for now. A shared PullupEditor (create + edit) will be
+// extracted when the edit pullup flow is in scope.
 import { useState } from 'react'
 import { createPullup } from '../../api/createPullup'
 import InviteePicker from '../invitee/InviteePicker'

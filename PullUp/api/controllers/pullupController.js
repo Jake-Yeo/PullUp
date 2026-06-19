@@ -1,41 +1,66 @@
 import mongoose from 'mongoose';
-import {Pullup, Invitee} from '../models/Pullup.js';
+import { Pullup, Invitee } from '../models/Pullup.js';
+import { moderatePullupFields } from '../utils/moderateContent.js';
 
 /**
  * Create a new pullup
  */
 export const createPullup = async (req, res) => {
     try {
-        const { title, allowPlusOnes, description, location, creator, invitees } = req.body;
-        
-        // Validate required fields
-        if (!title || allowPlusOnes === undefined || allowPlusOnes === null) {
+        const { title, allowPlusOnes, description, location, creator, invitees, pullupDate } = req.body;
+
+        if (!title?.trim() || allowPlusOnes === undefined || allowPlusOnes === null) {
             return res.status(400).json({ error: "title and allowPlusOnes are required" });
         }
-        
-        // Prepare the pullup data
-        const pullupData = {
-            title,
-            allowPlusOnes,
-            pullupDate: new Date(),
-            album: { photos: [] },
-        };
-        
-        // Add optional fields if provided
-        if (description !== undefined) pullupData.description = description;
-        if (location !== undefined) pullupData.location = location;
-        if (creator !== undefined) pullupData.creator = creator;
-        if (invitees !== undefined) pullupData.invitees = invitees.map((invitee_id) => {
-            const inviteeData = {
-                inviteeId: invitee_id
-            }
-            return new Invitee(inviteeData);
+
+        if (!creator) {
+            return res.status(400).json({ error: "creator is required" });
+        }
+
+        if (!Array.isArray(invitees) || invitees.length === 0) {
+            return res.status(400).json({ error: "At least one invitee is required" });
+        }
+
+        if (!pullupDate) {
+            return res.status(400).json({ error: "pullupDate is required", field: "dateTime" });
+        }
+
+        const parsedPullupDate = new Date(pullupDate);
+        if (Number.isNaN(parsedPullupDate.getTime())) {
+            return res.status(400).json({ error: "pullupDate is invalid", field: "dateTime" });
+        }
+
+        const floorNow = new Date();
+        floorNow.setSeconds(0, 0);
+        if (parsedPullupDate.getTime() < floorNow.getTime()) {
+            return res.status(400).json({ error: "Date and time cannot be in the past.", field: "dateTime" });
+        }
+
+        const trimmedDescription = description?.trim() ?? '';
+        const moderationViolations = moderatePullupFields({
+            title: title.trim(),
+            description: trimmedDescription,
         });
-        
-        // Create and save the pullup
+        if (moderationViolations.length > 0) {
+            const violation = moderationViolations[0];
+            return res.status(400).json({ error: violation.message, field: violation.field });
+        }
+
+        const pullupData = {
+            title: title.trim(),
+            allowPlusOnes,
+            pullupDate: parsedPullupDate,
+            description: trimmedDescription,
+            creator,
+            album: { photos: [] },
+            invitees: invitees.map((inviteeId) => new Invitee({ inviteeId })),
+        };
+
+        if (location !== undefined) pullupData.location = location;
+
         const pullup = new Pullup(pullupData);
         const savedPullup = await pullup.save();
-        
+
         return res.status(201).json({ id: savedPullup._id });
     } catch (error) {
         return res.status(500).json({ error: error.message });

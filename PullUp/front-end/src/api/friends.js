@@ -1,58 +1,65 @@
-const API_BASE_URL = "http://localhost:4000";
+export const API_URL = import.meta.env.VITE_API_URL;
 
-const handleResponse = async (response) => {
-  const text = await response.text();
-  const data = text ? JSON.parse(text) : null;
-
-  if (!response.ok) {
-    const message = data && data.error ? data.error : response.statusText;
-    throw new Error(message || "API request failed");
-  }
-
-  return data;
+const handleError = async (response, backupResponse) => {
+    try {
+        const data = await response.json();
+        throw new Error(data.error || backupResponse);
+    } catch (e) {
+        throw new Error(e.message || backupResponse);
+    }
 };
 
 export const getFriends = async (userId) => {
-  const response = await fetch(`${API_BASE_URL}/users/${userId}/friends`);
-  return handleResponse(response);
+    const response = await fetch(`${API_URL}users/${userId}/friends`, {
+        method: "GET",
+        headers: {
+            "Content-Type": "application/json",
+        },
+    });
+    if (!response.ok) await handleError(response, "Failed to get friends");
+    return response.json();
 };
 
 export const sendFriendRequest = async (userId, friendId) => {
-  const response = await fetch(`${API_BASE_URL}/users/${userId}/friends/${friendId}`, {
-    method: "POST",
-  });
-  return handleResponse(response);
+    const response = await fetch(`${API_URL}users/${userId}/friends/${friendId}`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+    });
+    if (!response.ok) await handleError(response, "Failed to send friend request");
+    return response.json();
 };
 
 export const removeFriend = async (userId, friendId) => {
-  const response = await fetch(`${API_BASE_URL}/users/${userId}/friends/${friendId}`, {
-    method: "DELETE",
-  });
-  return handleResponse(response);
+    const response = await fetch(`${API_URL}users/${userId}/friends/${friendId}`, {
+        method: "DELETE",
+        headers: {
+            "Content-Type": "application/json",
+        },
+    });
+    if (!response.ok) await handleError(response, "Failed to remove friend");
+    return response.json();
 };
 
-export const getIncomingFriendRequests = async (userId) => {
-  const response = await fetch(`${API_BASE_URL}/users/${userId}/friend_requests?type=incoming`);
-  return handleResponse(response);
+export const getFriendRequests = async (userId, type) => {
+    const response = await fetch(`${API_URL}users/${userId}/friend_requests?type=${type}`, {
+        method: "GET",
+        headers: {
+            "Content-Type": "application/json",
+        },
+    });
+    if (!response.ok) await handleError(response, "Failed to get friend requests");
+    return response.json();
 };
 
 export const handleFriendRequest = async (userId, requestId, action) => {
-  const options = {
-    method: "DELETE",
-    headers: {
-      "Content-Type": "application/json",
-    },
-  };
-
-  if (action) {
-    options.body = JSON.stringify({ action });
-  }
-
-  const response = await fetch(
-    `${API_BASE_URL}/users/${userId}/friend_requests/${requestId}`,
-    options
-  );
-
-  return handleResponse(response);
+    const response = await fetch(`${API_URL}users/${userId}/friend_requests/${requestId}?action=${action}`, {
+        method: "DELETE",
+        headers: {
+            "Content-Type": "application/json",
+        },
+    });
+    if (!response.ok) await handleError(response, "Failed to handle friend request");
+    return response.json();
 };
-
