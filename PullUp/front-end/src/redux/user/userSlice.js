@@ -45,17 +45,6 @@ export const deleteUserThunk = createAsyncThunk(
     }
 );
 
-export const setupMockCurrentUserThunk = createAsyncThunk(
-    "user/setupMockCurrentUser",
-    async (_, thunkAPI) => {
-        try {
-            return await userApi.getUser('000000000000000000000001');
-        } catch (error) {
-            return thunkAPI.rejectWithValue(error.message);
-        }
-    }
-);
-
 const userSlice = createSlice({
     name: "user",
     initialState: {
@@ -70,20 +59,27 @@ const userSlice = createSlice({
         loading: false,
         error: null,
     },
-    reducers: {},
+    reducers: {
+        setFriends: (state, action) => {
+            state.currentUser.friends = action.payload;
+        },
+        setSocialCircles: (state, action) => {
+            state.currentUser.socialCircles = action.payload;
+        },
+    },
     extraReducers: (builder) => {
         builder
             .addCase(createUserThunk.fulfilled, (state, action) => {
+                state.currentUser = action.payload;
+            })
+            .addCase(getUserThunk.fulfilled, (state, action) => {
                 state.currentUser = action.payload;
             })
             .addCase(updateUserThunk.fulfilled, (state, action) => {
                 state.currentUser = action.payload;
             })
             .addCase(deleteUserThunk.fulfilled, (state) => {
-                state.currentUser = null;
-            })
-            .addCase(setupMockCurrentUserThunk.fulfilled, (state, action) => {
-                state.currentUser = action.payload
+                state.currentUser = {};
             })
             .addMatcher(
                 (action) => action.type.startsWith('user/') && action.type.endsWith('/pending'),
@@ -107,5 +103,7 @@ const userSlice = createSlice({
             );
     },
 });
+
+export const { setFriends, setSocialCircles } = userSlice.actions;
 
 export default userSlice.reducer;

@@ -54,7 +54,9 @@ export const updateUser = async (req, res) => {
             }
         }
 
-        const updatedUser = await User.findByIdAndUpdate(user_id, update, { new: true, runValidators: true });
+        const updatedUser = await User.findByIdAndUpdate(user_id, update, { new: true, runValidators: true })
+            .populate("friends", "name")
+            .populate("socialCircles.members", "name");;
 
         if (!updatedUser) {
             return res.status(404).json({ error: "Updated user not found" });
@@ -70,7 +72,9 @@ export const getUser = async (req, res) => {
     try {
         const user_id = req.validatedUserId;
 
-        const user = await User.findById(user_id);
+        const user = await User.findById(user_id)
+            .populate("friends", "name")
+            .populate("socialCircles.members", "name");
 
         if (!user) {
             return res.status(404).json({ error: "User not found" });
@@ -117,18 +121,16 @@ export const getUserRsvps = async (req, res) => {
 
         if (type === "rsvp") {
             const pullups = await Pullup.find(
-                {
-                    "invitees.inviteeId": user_id,
-                    "invitees.rsvp": true
-                }
-            ).populate("creator", "name");
+                { invitees: { $elemMatch: { inviteeId: user_id, rsvp: true } } }
+            ).populate("creator", "name").populate("invitees.inviteeId", "name");
             res.status(200).json(pullups);
         } else {
             const pullups = await Pullup.find(
                 {
                     "invitees.inviteeId": user_id
                 }
-            ).populate("creator", "name");
+            ).populate("creator", "name")
+                .populate("invitees.inviteeId", "name");
             res.status(200).json(pullups);
         }
     } catch (error) {
@@ -182,7 +184,8 @@ export const getSocialCircles = async (req, res) => {
     try {
         const user_id = req.validatedUserId;
 
-        const user = await User.findById(user_id);
+        const user = await User.findById(user_id)
+            .populate("socialCircles.members", "name");
         if (!user) {
             return res.status(404).json({ error: "User not found" });
         }
@@ -232,7 +235,7 @@ export const getSocialCircleMembers = async (req, res) => {
         const user = await User.findOne(
             { _id: user_id, "socialCircles._id": social_circle_id },
             { "socialCircles.$": 1 }
-        ).populate("socialCircles.members");
+        ).populate("socialCircles.members", "name");
 
         if (!user) {
             return res.status(404).json({ error: "User or social circle not found" });
@@ -322,7 +325,7 @@ export const getFriends = async (req, res) => {
     try {
         const user_id = req.validatedUserId;
 
-        const user = await User.findById(user_id).populate("friends");
+        const user = await User.findById(user_id).populate("friends", "name");
 
         if (!user) {
             return res.status(404).json({ error: "User not found" });
@@ -449,7 +452,7 @@ export const getFriendRequests = async (req, res) => {
         if (!userExists) {
             return res.status(404).json({ error: "User not found" });
         }
-    
+
         let friendRequests = null;
 
         if (type === "incoming") {

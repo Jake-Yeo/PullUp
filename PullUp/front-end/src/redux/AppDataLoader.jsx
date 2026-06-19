@@ -1,11 +1,11 @@
 import { useEffect } from "react";
-import { setupMockCurrentUser } from "./user/userActions";
+import { getUser } from "./user/userActions";
 
 const AppDataLoader = ({ children }) => {
 
     useEffect(() => {
         const helper = async () => {
-            await setupMockCurrentUser()
+            await getUser("000000000000000000000001")
         }
         helper();
     }, [])
