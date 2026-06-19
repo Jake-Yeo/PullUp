@@ -12,7 +12,6 @@ export const createUserThunk = createAsyncThunk(
     }
 );
 
-
 export const updateUserThunk = createAsyncThunk(
     "user/updateUser",
     async ({ userId, userData }, thunkAPI) => {
@@ -23,7 +22,6 @@ export const updateUserThunk = createAsyncThunk(
         }
     }
 );
-
 
 export const getUserThunk = createAsyncThunk(
     "user/getUser",
@@ -36,7 +34,6 @@ export const getUserThunk = createAsyncThunk(
     }
 );
 
-
 export const deleteUserThunk = createAsyncThunk(
     "user/deleteUser",
     async (userId, thunkAPI) => {
@@ -48,7 +45,6 @@ export const deleteUserThunk = createAsyncThunk(
     }
 );
 
-
 export const setupMockCurrentUserThunk = createAsyncThunk(
     "user/setupMockCurrentUser",
     async (_, thunkAPI) => {
@@ -59,7 +55,6 @@ export const setupMockCurrentUserThunk = createAsyncThunk(
         }
     }
 );
-
 
 const userSlice = createSlice({
     name: "user",
