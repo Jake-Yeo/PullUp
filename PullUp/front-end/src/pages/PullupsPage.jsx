@@ -2,10 +2,15 @@ import PullupCard from '../components/PullupCard'
 import { MOCK_PULLUPS } from '../lib/mockPullup'
 import { MOCK_USER } from '../lib/mockUser'
 import { usePullupDetailsModal } from '../components/pullupDetails/PullupDetailsModalContext'
+import { useSelector } from 'react-redux'
 
 import './PullupsPage.css'
 
 function PullupsPage() {
+
+  const pullups = useSelector((state) => state.pullup.pullups);
+  console.log(pullups)
+
   const { openDetailsModal } = usePullupDetailsModal();
 
   const formatDate = (isoString) => {
@@ -18,7 +23,7 @@ function PullupsPage() {
     return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   };
 
-  const myPullupCards = MOCK_PULLUPS
+  const myPullupCards = pullups
     .filter(pullup => pullup.creator._id === MOCK_USER.id)
     .map(pullup => (
       <PullupCard 
@@ -32,7 +37,7 @@ function PullupsPage() {
       />
     ));
 
-  const upcomingPullupCards = MOCK_PULLUPS
+  const upcomingPullupCards = pullups
     .filter(pullup => pullup.creator._id !== MOCK_USER.id)
     .map(pullup => (
       <PullupCard 

@@ -3,18 +3,21 @@ import { useState } from 'react'
 
 import './PullupCard.css'
 import './Button.css'
+import { useSelector } from 'react-redux'
 
 // TODO: update image with actual photos
 import placeholder from '../assets/placeholder.png'
 
 import AttendeeIcons from './AttendeeIcons'
 
-const PullupCard = (props) => {
+const PullupCard = ({title, location, date, pullupId, onClick, time}) => {
   const [isClicked, setIsClicked] = useState(false);
 
+  const pullups = useSelector((state) => state.pullup.pullups);
+
   const handleCardClick = (e) => {
-    if (props.onClick) {
-      props.onClick(e);
+    if (onClick) {
+      onClick(e);
     }
   };
 
@@ -28,9 +31,9 @@ const PullupCard = (props) => {
       <img className='pullupImg' src={placeholder} />
 
       <div className='pullupDetails'>
-        <h2>{props.title}</h2>
-        <p>{props.location}</p>
-        <p>{props.date}  •  {props.time}</p>
+        <h2>{title}</h2>
+        <p>{location}</p>
+        <p>{date}  •  {time}</p>
 
         <div className='attendees'>
           <AttendeeIcons />

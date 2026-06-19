@@ -120,16 +120,23 @@ export const getUserRsvps = async (req, res) => {
         }
 
         if (type === "rsvp") {
-            const pullups = await Pullup.find(
-                { invitees: { $elemMatch: { inviteeId: user_id, rsvp: true } } }
-            ).populate("creator", "name").populate("invitees.inviteeId", "name");
+            const pullups = await Pullup.find({
+                $or: [
+                    { creator: user_id },
+                    { invitees: { $elemMatch: { inviteeId: user_id, rsvp: true } } }
+                ]
+            })
+                .populate("creator", "name")
+                .populate("invitees.inviteeId", "name");
             res.status(200).json(pullups);
         } else {
-            const pullups = await Pullup.find(
-                {
-                    "invitees.inviteeId": user_id
-                }
-            ).populate("creator", "name")
+            const pullups = await Pullup.find({
+                $or: [
+                    { creator: user_id },
+                    { "invitees.inviteeId": user_id }
+                ]
+            })
+                .populate("creator", "name")
                 .populate("invitees.inviteeId", "name");
             res.status(200).json(pullups);
         }
