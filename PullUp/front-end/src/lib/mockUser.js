@@ -1,6 +1,9 @@
+export const DEV_USER_ID =
+  import.meta.env.VITE_DEV_USER_ID ?? '000000000000000000000001'
+
 export const MOCK_USER = {
-  id: 'user-455-student',
-  name: '455 Student',
+  id: DEV_USER_ID,
+  name: import.meta.env.VITE_DEV_USER_NAME ?? 'Alice',
 }
 
 export const MOCK_FRIENDS = [
