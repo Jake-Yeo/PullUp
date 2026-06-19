@@ -81,7 +81,7 @@ const userSlice = createSlice({
             .addCase(createUserThunk.fulfilled, (state, action) => {
                 state.currentUser = action.payload;
             })
-            .addCase(getUserThunk.fulfilled, (state, action) => {
+            .addCase(updateUserThunk.fulfilled, (state, action) => {
                 state.currentUser = action.payload;
             })
             .addCase(deleteUserThunk.fulfilled, (state) => {
@@ -91,21 +91,21 @@ const userSlice = createSlice({
                 state.currentUser = action.payload
             })
             .addMatcher(
-                (action) => action.type.endsWith('/pending'),
+                (action) => action.type.startsWith('user/') && action.type.endsWith('/pending'),
                 (state) => {
                     state.loading = true;
                     state.error = null;
                 }
             )
             .addMatcher(
-                (action) => action.type.endsWith('/rejected'),
+                (action) => action.type.startsWith('user/') && action.type.endsWith('/rejected'),
                 (state, action) => {
                     state.loading = false;
                     state.error = action.payload;
                 }
             )
             .addMatcher(
-                (action) => action.type.endsWith('/fulfilled'),
+                (action) => action.type.startsWith('user/') && action.type.endsWith('/fulfilled'),
                 (state) => {
                     state.loading = false;
                 }
