@@ -8,12 +8,23 @@ import {createInvitation,
         removeInvitations, 
         updateInvitationRsvp,
         updatePullup} from '../controllers/pullupController.js';
+import { validatePullupId, validatePullupExists, validateInvitationId } from '../middleware/validators.js';
 
 const router = express.Router();
 
 /** 
  * Pullup Endpoints 
  **/ 
+
+router.use(
+        ['/:pullup_id'],
+        [validatePullupId, validatePullupExists]
+)
+
+router.use(
+        ['/:pullup_id/invitations/:invitation_id'],
+        [validateInvitationId]
+)
 
 // POST /pullups - Create a new pullup
 router.post("/", createPullup);
