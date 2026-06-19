@@ -136,6 +136,15 @@
   width: 100%;
 }
 
+.invite-button-row {
+  display: flex;
+  gap: 12px;
+  margin-top: auto;
+  align-self: center;
+  width: 50%;
+  padding: 4px;
+}
+
 .invite-button {
   background-color: #007bff;
   color: white;

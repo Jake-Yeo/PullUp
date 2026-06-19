@@ -21,26 +21,31 @@ function InviteModal() {
       fullWidth
       aria-labelledby="invite-modal"
     >
-      <DialogTitle id="invite-modal">Invite to Pullup</DialogTitle>
-      <IconButton
-          aria-label="close"
-          onClick={closeInviteModal}
-          sx={(theme) => ({
-            position: 'absolute',
-            right: 8,
-            top: 8,
-            color: theme.palette.grey[500],
-          })}
-        >
-            x
-        </IconButton>
-      <DialogContent dividers>
-        <InviteePicker
-            selectedIds={inviteeIds}
-            onChange={setInviteeIds}
-            error={undefined}
-        />
-      </DialogContent>
+        <DialogTitle id="invite-modal">Invite to Pullup</DialogTitle>
+        <IconButton
+            aria-label="close"
+            onClick={closeInviteModal}
+            sx={(theme) => ({
+                position: 'absolute',
+                right: 8,
+                top: 8,
+                color: theme.palette.grey[500],
+            })}
+            >
+                x
+            </IconButton>
+        <DialogContent dividers>
+            <InviteePicker
+                selectedIds={inviteeIds}
+                onChange={setInviteeIds}
+                error={undefined}
+            />
+        </DialogContent>
+        <div className="invite-button-row">
+            <button className="invite-button" onClick={closeInviteModal}>
+                Confirm
+            </button>
+        </div>
     </Dialog>
   )
 }
