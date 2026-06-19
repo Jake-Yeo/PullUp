@@ -74,6 +74,9 @@ const userSlice = createSlice({
         setFriends: (state, action) => {
             state.currentUser.friends = action.payload;
         },
+        setSocialCircles: (state, action) => {
+            state.currentUser.socialCircles = action.payload;
+        },
     },
     extraReducers: (builder) => {
         builder
@@ -112,6 +115,6 @@ const userSlice = createSlice({
     },
 });
 
-export const { setFriends } = userSlice.actions;
+export const { setFriends, setSocialCircles } = userSlice.actions;
 
 export default userSlice.reducer;
