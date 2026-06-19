@@ -19,7 +19,7 @@ function PullupDetailsModal() {
 
   }
 
-  const handleRsvp = () => {
+  const handleInvite = () => {
 
   }
 
@@ -33,7 +33,7 @@ function PullupDetailsModal() {
         pullup={pullup} 
         onInviteFriend={handleInviteFriend} 
         onEdit={handleEdit}
-        onRsvp={handleRsvp}
+        onInvite={handleInvite}
         isHost={isHost} 
       />
     </Modal>

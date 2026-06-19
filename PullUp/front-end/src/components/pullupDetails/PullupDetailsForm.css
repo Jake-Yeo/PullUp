@@ -136,7 +136,7 @@
   width: 100%;
 }
 
-.rsvp-button {
+.invite-button {
   background-color: #007bff;
   color: white;
   border: none;
@@ -149,29 +149,16 @@
   transition: background-color 0.2s;
 }
 
-.rsvp-button:hover {
+.invite-button:hover {
   background-color: #0056b3;
 }
 
-.invite-button {
-  background-color: #555555;
-  color: white;
-  border: none;
-  border-radius: 12px;
-  padding: 16px 32px;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  margin-top: auto;
-  align-self: center;
-  transition: background-color 0.2s;
+.invite-button:disabled {
+  background-color: #cccccc;
+  color: #666666;
+  cursor: default;
 }
 
-.invite-button.flex-1 {
-  flex: 1;
-  margin-top: 0;
-}
-
-.invite-button:hover {
-  background-color: #333333;
+.invite-button:disabled:hover {
+  background-color: #cccccc;
 }

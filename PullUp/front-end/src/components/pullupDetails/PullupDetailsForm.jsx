@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import './PullupDetailsForm.css';
+import InviteButton from './InviteButton.jsx'
 
-const PullupDetailsForm = ({ pullup, onInviteFriend, onEdit, onRsvp, isHost }) => {
+const PullupDetailsForm = ({ pullup, onInviteFriend, onEdit, onInvite, isHost }) => {
   const [isEditing, setIsEditing] = useState(false);
 
   if (!pullup) return <div className="pullup-details-container">Loading...</div>;
@@ -141,9 +142,7 @@ const PullupDetailsForm = ({ pullup, onInviteFriend, onEdit, onRsvp, isHost }) =
         </button>
       ) : (
         <div className="button-row" style={{ marginTop: 'auto', alignSelf: 'center', width: '100%' }}>
-          <button className="rsvp-button" onClick={onRsvp}>
-            RSVP
-          </button>
+          <InviteButton pullup={pullup} onInvite={onInvite} isHost={isHost} />
         </div>
       )}
     </div>
