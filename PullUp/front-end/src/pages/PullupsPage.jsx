@@ -1,27 +1,65 @@
 import PullupCard from '../components/PullupCard'
+import { MOCK_PULLUPS } from '../lib/mockPullup'
+import { MOCK_USER } from '../lib/mockUser'
+import { usePullupDetailsModal } from '../components/pullupDetails/PullupDetailsModalContext'
 
 import './PullupsPage.css'
 
 function PullupsPage() {
+  const { openDetailsModal } = usePullupDetailsModal();
+
+  const formatDate = (isoString) => {
+    const d = new Date(isoString);
+    return `${d.toLocaleString('default', { month: 'short' })} ${d.getDate()}`;
+  };
+
+  const formatTime = (isoString) => {
+    const d = new Date(isoString);
+    return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  };
+
+  const myPullupCards = MOCK_PULLUPS
+    .filter(pullup => pullup.creator._id === MOCK_USER.id)
+    .map(pullup => (
+      <PullupCard 
+        key={pullup._id}
+        title={pullup.title} 
+        location={pullup.locationName} 
+        date={formatDate(pullup.pullupDate)} 
+        time={formatTime(pullup.pullupDate)} 
+        pullupId={pullup._id} 
+        onClick={() => openDetailsModal(pullup._id)}
+      />
+    ));
+
+  const upcomingPullupCards = MOCK_PULLUPS
+    .filter(pullup => pullup.creator._id !== MOCK_USER.id)
+    .map(pullup => (
+      <PullupCard 
+        key={pullup._id}
+        title={pullup.title} 
+        location={pullup.locationName} 
+        date={formatDate(pullup.pullupDate)} 
+        time={formatTime(pullup.pullupDate)} 
+        pullupId={pullup._id} 
+        onClick={() => openDetailsModal(pullup._id)}
+      />
+    ));
+
   return (
     <>
       <div className='myPullups'>
         <h1>My Pullups</h1>
         <div className='pullups'>
-          {/* <PullupCard title="new" location="location" date="date" time="time" /> */}
+          {myPullupCards}
         </div>
       </div>
 
       <div className='upcomingPullups'>
         <h1>Upcoming Pullups</h1>
-            <div className='pullups'>
-              <PullupCard title="TITLE-1" location="location" date="date" time="time" />
-              <PullupCard title="TITLE-2" location="location" date="date" time="time" />
-              <PullupCard title="TITLE-3" location="location" date="date" time="time" />
-              <PullupCard title="TITLE-4" location="location" date="date" time="time" />
-              <PullupCard title="TITLE-5" location="location" date="date" time="time" />
-              <PullupCard title="TITLE-6" location="location" date="date" time="time" />
-            </div>
+        <div className='pullups'>
+          {upcomingPullupCards}
+        </div>
       </div>
 
 

@@ -12,12 +12,19 @@ import AttendeeIcons from './AttendeeIcons'
 const PullupCard = (props) => {
   const [isClicked, setIsClicked] = useState(false);
 
-  const handleClick = () => {
+  const handleCardClick = (e) => {
+    if (props.onClick) {
+      props.onClick(e);
+    }
+  };
+
+  const handleRsvpClick = (e) => {
+    e.stopPropagation();
     setIsClicked(!isClicked);
-  }
+  };
 
   return (
-    <div className='pullupCard'>
+    <div className='pullupCard' onClick={handleCardClick}>
       <img className='pullupImg' src={placeholder} />
 
       <div className='pullupDetails'>
@@ -31,7 +38,7 @@ const PullupCard = (props) => {
       </div>
 
       <div className='attendeeStatus'>
-        <button className={isClicked ? 'goingBtn' : 'rsvpBtn'} onClick={handleClick}>
+        <button className={isClicked ? 'goingBtn' : 'rsvpBtn'} onClick={handleRsvpClick}>
           {isClicked ? "I'm Going" : "RSVP"}
         </button>
       </div>
