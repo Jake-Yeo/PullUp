@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import User from "../models/User.js";
 import FriendRequest from '../models/FriendRequest.js';
-import {Pullup} from '../models/Pullup.js';
+import { Pullup } from '../models/Pullup.js';
 
 export const createUser = async (req, res) => {
     try {
@@ -388,7 +388,12 @@ export const removeFriend = async (req, res) => {
 
         const updatedUser = await User.findOneAndUpdate(
             { _id: user_id, friends: friend_id },
-            { $pull: { friends: friend_id } },
+            {
+                $pull: {
+                    friends: friend_id,
+                    "socialCircles.$[].members": user_id
+                }
+            },
             { new: true }
         ).populate({ path: "friends", select: "name" });
 
@@ -399,7 +404,12 @@ export const removeFriend = async (req, res) => {
         try {
             const updatedFriendUser = await User.findOneAndUpdate(
                 { _id: friend_id, friends: user_id },
-                { $pull: { friends: user_id } },
+                {
+                    $pull: {
+                        friends: user_id,
+                        "socialCircles.$[].members": user_id
+                    }
+                },
                 { new: true }
             );
 

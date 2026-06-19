@@ -1,0 +1,65 @@
+export const API_URL = import.meta.env.VITE_API_URL;
+
+const handleError = async (response, backupResponse) => {
+    try {
+        const data = await response.json();
+        throw new Error(data.error || backupResponse);
+    } catch (e) {
+        throw new Error(e.message || backupResponse);
+    }
+};
+
+export const getFriends = async (userId) => {
+    const response = await fetch(`${API_URL}users/${userId}/friends`, {
+        method: "GET",
+        headers: {
+            "Content-Type": "application/json",
+        },
+    });
+    if (!response.ok) await handleError(response, "Failed to get friends");
+    return response.json();
+};
+
+export const sendFriendRequest = async (userId, friendId) => {
+    const response = await fetch(`${API_URL}users/${userId}/friends/${friendId}`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+    });
+    if (!response.ok) await handleError(response, "Failed to send friend request");
+    return response.json();
+};
+
+export const removeFriend = async (userId, friendId) => {
+    const response = await fetch(`${API_URL}users/${userId}/friends/${friendId}`, {
+        method: "DELETE",
+        headers: {
+            "Content-Type": "application/json",
+        },
+    });
+    if (!response.ok) await handleError(response, "Failed to remove friend");
+    return response.json();
+};
+
+export const getFriendRequests = async (userId, type) => {
+    const response = await fetch(`${API_URL}users/${userId}/friend_requests?type=${type}`, {
+        method: "GET",
+        headers: {
+            "Content-Type": "application/json",
+        },
+    });
+    if (!response.ok) await handleError(response, "Failed to get friend requests");
+    return response.json();
+};
+
+export const handleFriendRequest = async (userId, requestId, action) => {
+    const response = await fetch(`${API_URL}users/${userId}/friend_requests/${requestId}?action=${action}`, {
+        method: "DELETE",
+        headers: {
+            "Content-Type": "application/json",
+        },
+    });
+    if (!response.ok) await handleError(response, "Failed to handle friend request");
+    return response.json();
+};
