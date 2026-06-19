@@ -2,6 +2,8 @@ import Box from "@mui/material/Box"
 import TextField from "@mui/material/TextField"
 import Button from "@mui/material/Button"
 import { useState } from "react"
+import { sendFriendRequest } from "../../redux/friend/friendActions.js"
+import { useSelector } from "react-redux"
 
 const style = {
     position: 'absolute',
@@ -20,12 +22,14 @@ const style = {
 };
 
 const AddFriendForm = ({ handleClose }) => {
+    const userId = useSelector(state => state.user.currentUser._id)
     const [username, setUsername] = useState('')
 
     // TODO: implement actual friend request logic with API endpoint
     const handleSendRequest = () => {
         if (username.trim()) {
             console.log('Sending friend request to:', username)
+            sendFriendRequest(userId, username)
             setUsername('')
         }
         handleClose()
@@ -45,7 +49,8 @@ const AddFriendForm = ({ handleClose }) => {
             <Button
                 fullWidth
                 variant="contained"
-                onClick={handleSendRequest}
+                onClick={() => handleSendRequest()}
+                disabled={!username.trim()}
                 sx={{ mt: 2 }}
             >
                 Send Request

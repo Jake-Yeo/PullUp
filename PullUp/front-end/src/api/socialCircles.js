@@ -20,13 +20,13 @@ export const getSocialCircles = async (userId) => {
     return response.json();
 };
 
-export const createSocialCircle = async (userId, name) => {
+export const createSocialCircle = async (userId, name, circleMembers) => {
     const response = await fetch(`${API_URL}/users/${userId}/social_circles`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
         },
-        body: JSON.stringify({ name }),
+        body: JSON.stringify({ name, circleMembers }),
     });
     if (!response.ok) await handleError(response, "Failed to create social circle");
     return response.json();

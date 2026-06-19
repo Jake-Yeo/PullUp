@@ -17,9 +17,9 @@ export const getSocialCirclesThunk = createAsyncThunk(
 
 export const createSocialCircleThunk = createAsyncThunk(
     "socialCircle/createSocialCircle",
-    async ({ userId, name }, thunkAPI) => {
+    async ({ userId, name, circleMembers }, thunkAPI) => {
         try {
-            const circles = await socialCircleApi.createSocialCircle(userId, name);
+            const circles = await socialCircleApi.createSocialCircle(userId, name, circleMembers);
             thunkAPI.dispatch(setSocialCircles(circles));
             return circles;
         } catch (error) {
