@@ -1,10 +1,10 @@
 import { Outlet } from 'react-router-dom'
 import Sidebar from './Sidebar'
-import CreatePullupModal from '../create/CreatePullupModal'
-import { CreatePullupModalProvider } from '../create/CreatePullupModalContext'
 import './AppLayout.css'
 
 function AppLayout() {
+  // CreatePullupModalProvider is feature-specific for now. When we add more
+  // modals (e.g. create circle), consolidate into a shared ModalProvider.
   return (
       <div className="appLayout">
         <Sidebar />

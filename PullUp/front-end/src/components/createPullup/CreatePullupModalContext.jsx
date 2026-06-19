@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 
+// Per-feature modal context for now. A shared ModalProvider in AppLayout
+// will replace this when we add a second modal (e.g. create circle).
 const CreatePullupModalContext = createContext(null)
 
 export function CreatePullupModalProvider({ children }) {
