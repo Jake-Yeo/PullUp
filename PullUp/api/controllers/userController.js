@@ -121,14 +121,16 @@ export const getUserRsvps = async (req, res) => {
                     "invitees.inviteeId": user_id,
                     "invitees.rsvp": true
                 }
-            ).populate("creator", "name");
+            ).populate("creator", "name")
+                .populate("invitees.inviteeId", "name");
             res.status(200).json(pullups);
         } else {
             const pullups = await Pullup.find(
                 {
                     "invitees.inviteeId": user_id
                 }
-            ).populate("creator", "name");
+            ).populate("creator", "name")
+                .populate("invitees.inviteeId", "name");
             res.status(200).json(pullups);
         }
     } catch (error) {
