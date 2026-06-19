@@ -1,6 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import * as rsvpApi from "../../api/rsvps";
-import pullupSlice from "../pullup/pullupSlice";
+import { setPullups } from "../pullup/pullupSlice";
 
 export const getUserRsvpsThunk = createAsyncThunk(
     "rsvp/getUserRsvps",
@@ -17,7 +17,7 @@ export const getUserRsvpsThunk = createAsyncThunk(
                     pullups.push(fetchedPullup);
                 }
             }
-            thunkAPI.dispatch(pullupSlice.actions.setPullups(pullups));
+            thunkAPI.dispatch(setPullups(pullups));
             return fetchedPullups;
         } catch (error) {
             return thunkAPI.rejectWithValue(error.message);
@@ -31,14 +31,14 @@ export const updateUserRsvpThunk = createAsyncThunk(
         try {
             const pullup = await rsvpApi.updateUserRsvp(userId, pullupId, action);
             const state = thunkAPI.getState();
-            const pullups = state.pullup.pullups;
+            const pullups = [...state.pullup.pullups];
             const index = pullups.findIndex(p => p._id === pullup._id);
             if (index !== -1) {
                 pullups[index] = pullup;
             } else {
                 pullups.push(pullup);
             }
-            thunkAPI.dispatch(pullupSlice.actions.setPullups([...pullups]));
+            thunkAPI.dispatch(setPullups(pullups));
             return pullup;
         } catch (error) {
             return thunkAPI.rejectWithValue(error.message);

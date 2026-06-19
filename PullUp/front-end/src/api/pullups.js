@@ -9,13 +9,14 @@ const handleError = async (response, backupResponse) => {
     }
 };
 
-export const createPullup = async (title, allowPlusOnes, description, location, creator, invitees) => {
+export const createPullup = async (title, pullupDate, allowPlusOnes, description, lat, lng, creator, invitees) => {
+    const location = { lat, lng };
     const response = await fetch(`${API_URL}pullups`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
         },
-        body: JSON.stringify({ title, allowPlusOnes, description, location, creator, invitees }),
+        body: JSON.stringify({ title, pullupDate, allowPlusOnes, description, location, creator, invitees }),
     });
     if (!response.ok) await handleError(response, "Failed to create pullup");
     return response.json();
@@ -32,13 +33,14 @@ export const getPullup = async (pullupId) => {
     return response.json();
 };
 
-export const updatePullup = async (pullupId, title, allowPlusOnes, description, location) => {
+export const updatePullup = async (pullupId, title, pullupDate, allowPlusOnes, description, lat, lng) => {
+    const location = { lat, lng };
     const response = await fetch(`${API_URL}pullups/${pullupId}`, {
         method: "PATCH",
         headers: {
             "Content-Type": "application/json",
         },
-        body: JSON.stringify({ title, allowPlusOnes, description, location }),
+        body: JSON.stringify({ title, pullupDate, allowPlusOnes, description, location }),
     });
     if (!response.ok) await handleError(response, "Failed to update pullup");
     return response.json();
