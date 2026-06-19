@@ -14,8 +14,8 @@ body:
 
         After filing:
         1. Confirm the **severity label** (`P0`–`P5`) matches your selection below.
-        2. Update the **state label** as work progresses: `New` → `Open` → `Closed` or `Won't-Fix`.
-        3. Assign an **owner** when moving to Open.
+        2. Update the **state label** as work progresses: `New` → `Open` → `In Progress` → close (fixed) or `Won't-Fix`.
+        3. Assign an **owner** when moving to `Open` or `In Progress`.
 
   - type: input
     id: created-by

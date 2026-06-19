@@ -17,7 +17,8 @@ $labels = @(
     @{ name = "P4"; color = "C5DEF5"; description = "Annoying, shippable" },
     @{ name = "P5"; color = "D4C5F9"; description = "Future idea / suggestion" },
     @{ name = "New"; color = "0E8A16"; description = "Newly reported, not yet assigned" },
-    @{ name = "Open"; color = "1D76DB"; description = "Acknowledged and assigned (add owner in issue body)" },
+    @{ name = "Open"; color = "1D76DB"; description = "Acknowledged and assigned; fix not started yet" },
+    @{ name = "In Progress"; color = "FBCA04"; description = "Assigned owner is actively working on a fix" },
     @{ name = "Won't-Fix"; color = "666666"; description = "Closed without fixing (document reason in issue body)" },
     @{ name = "bug"; color = "D73A4A"; description = "Something is not working as expected" }
 )

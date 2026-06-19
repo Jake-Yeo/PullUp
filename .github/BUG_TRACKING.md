@@ -26,9 +26,12 @@ All bugs must be filed as [GitHub Issues](https://docs.github.com/en/issues) usi
 | Label | When to use |
 |-------|-------------|
 | `New` | Just reported; no owner yet |
-| `Open` | Acknowledged; assign an owner in the issue and on GitHub |
-| *(close issue)* | Fixed — remove `New`/`Open`, keep severity label |
+| `Open` | Acknowledged and assigned; fix not started yet |
+| `In Progress` | Owner is actively working on a fix |
+| *(close issue)* | Fixed — remove state labels (`New` / `Open` / `In Progress`); keep severity label |
 | `Won't-Fix` | Not fixing — close the issue and document the reason in the issue body |
+
+Typical flow: `New` → `Open` → `In Progress` → close (fixed) or `Won't-Fix` (closed without fix).
 
 ## One-time repo setup
 

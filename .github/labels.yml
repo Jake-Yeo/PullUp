@@ -30,7 +30,11 @@
 
 - name: Open
   color: 1D76DB
-  description: Acknowledged and assigned (add owner in issue body)
+  description: Acknowledged and assigned; fix not started yet
+
+- name: "In Progress"
+  color: FBCA04
+  description: Assigned owner is actively working on a fix
 
 - name: "Won't-Fix"
   color: 666666

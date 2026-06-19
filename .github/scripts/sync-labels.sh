@@ -17,7 +17,8 @@ declare -a labels=(
   "P4|C5DEF5|Annoying, shippable"
   "P5|D4C5F9|Future idea / suggestion"
   "New|0E8A16|Newly reported, not yet assigned"
-  "Open|1D76DB|Acknowledged and assigned (add owner in issue body)"
+  "Open|1D76DB|Acknowledged and assigned; fix not started yet"
+  "In Progress|FBCA04|Assigned owner is actively working on a fix"
   "Won't-Fix|666666|Closed without fixing (document reason in issue body)"
   "bug|D73A4A|Something is not working as expected"
 )
