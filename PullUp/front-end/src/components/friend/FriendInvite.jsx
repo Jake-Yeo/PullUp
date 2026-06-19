@@ -1,7 +1,6 @@
 import './FriendCard.css'
 import './FriendInvite.css'
 
-
 const FriendInvite = ({ name, img }) => {
     return (
         <div className="friendInvite roundedBorder">
