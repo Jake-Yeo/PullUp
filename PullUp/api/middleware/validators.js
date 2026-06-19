@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import {Pullup} from '../models/Pullup.js';
 
 /**
  * Middleware to validate user_id parameter
@@ -42,3 +43,44 @@ export const validateSocialCircleParam = (req, res, next) => {
     req.validatedSocialCircleId = social_circle_id;
     next();
 };
+
+/**
+ * Middleware to check if pullup referenced by req.pullup_id exists. 
+ * If pullupId is valid object id, pass along to next middleware function, otherwise return 400 bad request
+ */
+export const validatePullupId = (req, res, next) => {
+    const pullupId = req.params.pullup_id;
+    if (!mongoose.isObjectIdOrHexString(pullupId)) {
+        return res.status(400).json({ error: "Invalid Pullup ID" });
+    }
+
+    next()
+}
+
+/**
+ * Middleware to check if pullup referenced by req.pullup_id exists. 
+ * If pullupId is valid object id, pass along to next middleware function, otherwise return 400 bad request
+ */
+export const validateInvitationId = (req, res, next) => {
+    const invitationId = req.params.invitation_id;
+    if (!mongoose.isObjectIdOrHexString(invitationId)) {
+        return res.status(400).json({ error: "Invalid Invitation ID" });
+    }
+
+    next()
+}
+
+/**
+ * Middleware to check if pullup referenced by req.pullup_id exists. 
+ * If pullup exists, attach pullup to req.pullup, otherwise return 404 not found response 
+ * Requires: req.params.pullup_id is a valid objectId
+ */
+export const validatePullupExists = async (req, res, next) => {
+    const pullup = await Pullup.findById(req.params.pullup_id);
+    if (!pullup) {
+        return res.status(404).json({ error: "Pullup not found" });
+    } else {
+        req.pullup = pullup
+    }
+    next()
+}

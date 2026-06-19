@@ -44,5 +44,3 @@
 # Retrieve all RSVP'd invitees for a pullup
 
 # Delete the created pullup above (tests deletion of invitees subdocument)
-6a344b35e5643c68bfd30d5c
-
