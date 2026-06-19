@@ -2,7 +2,7 @@ import { useState } from 'react'
 import Box from '@mui/material/Box'
 import TextField from '@mui/material/TextField'
 import Button from '@mui/material/Button'
-import InviteePicker from '../invitee/InviteePicker'
+import FriendSelector from '../circle/FriendSelector.jsx'
 
 const style = {
     position: 'absolute',
@@ -23,6 +23,8 @@ const CreateCircleForm = () => {
 
     const handleSendRequest = () => {
         // TODO: submit circle name and selectedInvitees
+        console.log(`Circle Name: ${circleName}`)
+        console.log(`Selected Invitees: ${selectedInvitees.join(', ')}`)
     }
 
     return (
@@ -39,7 +41,7 @@ const CreateCircleForm = () => {
 
             <Box sx={{ mt: 3 }}>
                 <h2>Invite Members</h2>
-                <InviteePicker
+                <FriendSelector
                     selectedIds={selectedInvitees}
                     onChange={setSelectedInvitees}
                     error={fieldErrors.invitees}
@@ -52,7 +54,7 @@ const CreateCircleForm = () => {
                 onClick={handleSendRequest}
                 sx={{ mt: 2 }}
             >
-                Send Request
+                Create Circle
             </Button>
         </Box>
     )

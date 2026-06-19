@@ -4,7 +4,7 @@ import {
   MOCK_SOCIAL_CIRCLES,
   getFriendInitial,
 } from '../../lib/mockUser'
-import './InviteePicker.css'
+import './FriendSelector.css'
 
 function getInitials(name) {
   return name
