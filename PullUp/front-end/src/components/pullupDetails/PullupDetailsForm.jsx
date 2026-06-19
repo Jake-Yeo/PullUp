@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import './PullupDetailsForm.css';
 import InviteButton from './InviteButton.jsx'
+import { InviteModalProvider } from './InviteModalContext.jsx';
+import InviteModal from './InviteModal.jsx';
 
 const PullupDetailsForm = ({ pullup, onInviteFriend, onEdit, onInvite, isHost }) => {
   const [isEditing, setIsEditing] = useState(false);
@@ -135,16 +137,12 @@ const PullupDetailsForm = ({ pullup, onInviteFriend, onEdit, onInvite, isHost })
           )}
         </div>
       )}
-
-      {isHost ? (
-        <button className="invite-button" style={{ marginTop: 'auto', alignSelf: 'center', width: '100%' }} onClick={onInviteFriend}>
-          Invite Friend
-        </button>
-      ) : (
-        <div className="button-row" style={{ marginTop: 'auto', alignSelf: 'center', width: '100%' }}>
-          <InviteButton pullup={pullup} onInvite={onInvite} isHost={isHost} />
-        </div>
-      )}
+        <InviteModalProvider>
+          <InviteModal/>
+          <div className="button-row" style={{ marginTop: 'auto', alignSelf: 'center', width: '100%' }}>
+            <InviteButton pullup={pullup} onInvite={onInvite} isHost={isHost} />
+          </div>
+        </InviteModalProvider>
     </div>
   );
 };
