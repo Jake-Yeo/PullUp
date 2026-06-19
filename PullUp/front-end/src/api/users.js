@@ -1,0 +1,56 @@
+export const API_URL = import.meta.env.VITE_API_URL;
+
+const handleError = async (response, backupResponse) => {
+    try {
+        const data = await response.json();
+        throw new Error(data.error || backupResponse);
+    } catch (e) {
+        throw new Error(e.message || backupResponse);
+    }
+};
+
+export const createUser = async (name, email, age) => {
+    const response = await fetch(`${API_URL}users`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ name, email, age }),
+    });
+    if (!response.ok) await handleError(response, "Failed to create user");
+    return response.json();
+};
+
+export const updateUser = async (userId, userData) => {
+    const response = await fetch(`${API_URL}users/${userId}`, {
+        method: "PATCH",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify(userData),
+    });
+    if (!response.ok) await handleError(response, "Failed to update user");
+    return response.json();
+};
+
+export const getUser = async (userId) => {
+    const response = await fetch(`${API_URL}users/${userId}`, {
+        method: "GET",
+        headers: {
+            "Content-Type": "application/json",
+        },
+    });
+    if (!response.ok) await handleError(response, "Failed to get user");
+    return response.json();
+};
+
+export const deleteUser = async (userId) => {
+    const response = await fetch(`${API_URL}users/${userId}`, {
+        method: "DELETE",
+        headers: {
+            "Content-Type": "application/json",
+        },
+    });
+    if (!response.ok) await handleError(response, "Failed to delete user");
+    return response.json();
+};
