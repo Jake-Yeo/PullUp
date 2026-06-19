@@ -70,7 +70,11 @@ const userSlice = createSlice({
         loading: false,
         error: null,
     },
-    reducers: {},
+    reducers: {
+        setFriends: (state, action) => {
+            state.currentUser.friends = action.payload;
+        },
+    },
     extraReducers: (builder) => {
         builder
             .addCase(createUserThunk.fulfilled, (state, action) => {
@@ -107,5 +111,7 @@ const userSlice = createSlice({
             );
     },
 });
+
+export const { setFriends } = userSlice.actions;
 
 export default userSlice.reducer;

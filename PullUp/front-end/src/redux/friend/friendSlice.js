@@ -1,11 +1,14 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import * as friendApi from "../../api/friends";
+import { setFriends } from "../user/userSlice";
 
 export const getFriendsThunk = createAsyncThunk(
     "friend/getFriends",
     async (userId, thunkAPI) => {
         try {
-            return await friendApi.getFriends(userId);
+            const friends = await friendApi.getFriends(userId);
+            thunkAPI.dispatch(setFriends(friends));
+            return friends;
         } catch (error) {
             return thunkAPI.rejectWithValue(error.message);
         }
@@ -27,8 +30,9 @@ export const removeFriendThunk = createAsyncThunk(
     "friend/removeFriend",
     async ({ userId, friendId }, thunkAPI) => {
         try {
-            return await friendApi.removeFriend(userId, friendId);
-
+            const friends = await friendApi.removeFriend(userId, friendId);
+            thunkAPI.dispatch(setFriends(friends));
+            return friends;
         } catch (error) {
             return thunkAPI.rejectWithValue(error.message);
         }
@@ -66,7 +70,6 @@ export const handleFriendRequestThunk = createAsyncThunk(
 const friendSlice = createSlice({
     name: "friend",
     initialState: {
-        friends: [],
         incomingRequests: [],
         outgoingRequests: [],
         loading: false,
@@ -75,14 +78,8 @@ const friendSlice = createSlice({
     reducers: {},
     extraReducers: (builder) => {
         builder
-            .addCase(getFriendsThunk.fulfilled, (state, action) => {
-                state.friends = action.payload;
-            })
             .addCase(sendFriendRequestThunk.fulfilled, (state, action) => {
                 state.outgoingRequests.push(action.payload);
-            })
-            .addCase(removeFriendThunk.fulfilled, (state, action) => {
-                state.friends = action.payload;
             })
             .addCase(getFriendRequestsThunk.fulfilled, (state, action) => {
                 if (action.meta.arg.type === "incoming") {
