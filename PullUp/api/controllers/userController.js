@@ -456,13 +456,13 @@ export const getFriendRequests = async (req, res) => {
         if (!userExists) {
             return res.status(404).json({ error: "User not found" });
         }
-
+    
         let friendRequests = null;
 
         if (type === "incoming") {
-            friendRequests = await FriendRequest.find({ requesteeId: user_id });
+            friendRequests = await FriendRequest.find({ requesteeId: user_id }).populate("requesterId", "name");
         } else {
-            friendRequests = await FriendRequest.find({ requesterId: user_id });
+            friendRequests = await FriendRequest.find({ requesterId: user_id }).populate("requesteeId", "name");
         }
 
         res.status(200).json(friendRequests);

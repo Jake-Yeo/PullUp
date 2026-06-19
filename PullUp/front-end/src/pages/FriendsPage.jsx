@@ -1,42 +1,81 @@
 import Circle from '../components/circle/Circle'
+import CreateCircleButton from '../components/circle/CreateCircleButton'
+import AddFriendButton from '../components/friend/AddFriendButton'
 import FriendCard from '../components/friend/FriendCard'
 import FriendInvite from '../components/friend/FriendInvite'
 import './FriendsPage.css'
+import { useState, useEffect } from 'react'
+import { getSocialCircles } from '../api/circles.js'
+import { getFriends, getFriendRequests } from '../api/friends.js'
 
-// Abstracted header + button pattern
-const SectionHeader = ({ title, buttonLabel }) => (
-  <div className="friendsDashboardHeader">
-    <h1>{title}</h1>
-    {/* TODO: add onclick and route prop to make button actually do things */}
-    {buttonLabel && <button className="actionButton">{buttonLabel}</button>}
-  </div>
-)
 
 function FriendsPage() {
+  // TODO: replace with redux state userid
+  const userId = "000000000000000000000001" // stub user id
+  // TODO: should be a redux state that gets applied to friends page and dashboard page
+  const [circles, setCircles] = useState([])
+  // TODO: should be a redux state that gets applied to friends page and dashboard page
+  const [friends, setFriends] = useState([])
+  // TODO: should be a redux state that gets applied to friends page and dashboard page
+  const [friendRequests, setFriendRequests] = useState([])
+  const [suggestedFriends, setSuggestedFriends] = useState([])
+
+  useEffect(() => {
+    const req = getSocialCircles(userId)
+    req
+      .then((data) => setCircles(data))
+      .catch((err) => console.error('Error fetching social circles:', err))
+  }, [userId])
+
+  useEffect(() => {
+    const req = getFriends(userId)
+    req
+      .then((data) => setFriends(data))
+      .catch((err) => console.error('Error fetching friends:', err))
+  }, [userId])
+
+  useEffect(() => {
+    const req = getFriendRequests(userId, 'incoming')
+    req
+      .then((data) => setFriendRequests(data))
+      .catch((err) => console.error('Error fetching friend requests:', err))
+  }, [userId])
+
   return (
     <>
-      {/* TODO: link button to create circle UI */}
-      <SectionHeader title="My Circles" buttonLabel="+ Create Circle" />
+      <div className="friendsDashboardHeader">
+        <h1>My Circles</h1>
+        <CreateCircleButton label="+ Create Circle" />
+      </div>
       {/* TODO: get circles for user from api and dynamically render*/}
       <div className="circlesContainer">
-        <Circle name="Pullup Tech Team" />
-        <Circle name="Besties <3" />
-        <Circle name="Hiking Crew" />
+        {circles.map((circle) => (
+          <Circle key={circle._id} name={circle.name} />
+        ))}
       </div>
-      {/* TODO: link button to add friend UI */}
-      <SectionHeader title="My Friends" buttonLabel="+ Add Friend" />
+      <div className="friendsDashboardHeader">
+        <h1>My Friends</h1>
+        <AddFriendButton label="+ Add Friend" />
+      </div>
       {/* TODO: get friends list for user from api and dynamically render */}
       <div className="friendsGrid">
-        {Array.from({ length: 10 }).map((_, i) => (
-          <FriendCard key={i} name={`Test User ${i}`} />
-        ))}
+        {friends.length === 0 ?
+          <h1>No friends yet</h1>
+          :
+          friends.map((friend) => (
+            <FriendCard key={friend._id} name={friend.name} />
+          ))}
       </div>
       <h1>Friend Requests</h1>
       {/* TODO: get friend requests list for user from api and dynamically render */}
       <div className="friendsGrid">
-        {Array.from({ length: 5 }).map((_, i) => (
-          <FriendInvite key={i} name={`Test User ${i}`} />
-        ))}
+        {console.log(friendRequests)}
+        {friendRequests.length === 0 ?
+          <h1>No friend requests</h1>
+          :
+          friendRequests.map((request) => (
+            <FriendInvite key={request._id} name={request.requesterId.name} />
+          ))}
       </div>
       <h1>Suggested Friends</h1>
       {/* POST-MVP */}
