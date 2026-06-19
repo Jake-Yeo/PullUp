@@ -7,8 +7,8 @@ const PullupDetailsForm = ({ pullup, onInviteFriend, onEdit, onRsvp, isHost }) =
   if (!pullup) return <div className="pullup-details-container">Loading...</div>;
 
   const dateObject = new Date(pullup.pullupDate || Date.now());
-  const dateString = dateObject.toISOString().split('T')[0];
-  const timeString = dateObject.toTimeString().substring(0,5);
+  const dateString = dateObject.toLocaleDateString().split('T')[0];
+  const timeString = dateObject.toLocaleTimeString().substring(0,5);
 
   const formattedDate = dateObject.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
   const formattedTime = dateObject.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });

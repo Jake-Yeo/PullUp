@@ -4,7 +4,7 @@ export const MOCK_PULLUPS = [
   {
     _id: "pullup-1-sunset",
     title: "Sunset Picnic",
-    pullupDate: new Date("2026-07-01T21:00:00Z").toISOString(),
+    pullupDate: new Date("2026-07-01T21:00:00Z").toLocaleDateString(),
     allowPlusOnes: true,
     description: "Bringing snacks and drinks to watch the sunset!",
     location: {
@@ -25,7 +25,7 @@ export const MOCK_PULLUPS = [
   {
     _id: "pullup-2-meeting",
     title: "Weekly Meeting",
-    pullupDate: new Date("2026-06-09T16:30:00Z").toISOString(),
+    pullupDate: new Date("2026-06-09T16:30:00Z").toLocaleDateString(),
     allowPlusOnes: false,
     description: "Team 10 status update and design review.",
     location: {
@@ -47,7 +47,7 @@ export const MOCK_PULLUPS = [
   {
     _id: "pullup-3-hike",
     title: "Hike",
-    pullupDate: new Date("2026-06-13T10:00:00Z").toISOString(),
+    pullupDate: new Date("2026-06-13T10:00:00Z").toLocaleDateString(),
     allowPlusOnes: true,
     description: "Grind!",
     location: {
@@ -69,7 +69,7 @@ export const MOCK_PULLUPS = [
   {
     _id: "pullup-4-game",
     title: "Game Night",
-    pullupDate: new Date("2026-06-14T19:00:00Z").toISOString(),
+    pullupDate: new Date("2026-06-14T19:00:00Z").toLocaleDateString(),
     allowPlusOnes: true,
     description: "Board games and snacks",
     location: {
