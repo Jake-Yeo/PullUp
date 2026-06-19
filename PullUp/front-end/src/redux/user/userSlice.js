@@ -50,7 +50,7 @@ export const deleteUserThunk = createAsyncThunk(
 
 
 export const setupMockCurrentUser = createAsyncThunk(
-    "user/setUpUserTestData",
+    "user/setupMockCurrentUser",
     async (_, thunkAPI) => {
         try {
             return await userApi.getUser('000000000000000000000001');
