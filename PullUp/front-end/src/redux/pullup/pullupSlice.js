@@ -53,9 +53,8 @@ export const getRsvpsThunk = createAsyncThunk(
     "pullup/getRsvps",
     async (pullupId, thunkAPI) => {
         try {
-            await pullupApi.getRsvps(pullupId);
-            const pullup = await pullupApi.getPullup(pullupId);
-            return pullup;
+            const rsvps = await pullupApi.getRsvps(pullupId);
+            return rsvps;
         } catch (error) {
             return thunkAPI.rejectWithValue(error.message);
         }
@@ -66,9 +65,8 @@ export const getInviteesThunk = createAsyncThunk(
     "pullup/getInvitees",
     async (pullupId, thunkAPI) => {
         try {
-            await pullupApi.getInvitees(pullupId);
-            const pullup = await pullupApi.getPullup(pullupId);
-            return pullup;
+            const invitees = await pullupApi.getInvitees(pullupId);
+            return invitees;
         } catch (error) {
             return thunkAPI.rejectWithValue(error.message);
         }
