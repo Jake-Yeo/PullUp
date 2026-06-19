@@ -3,8 +3,8 @@ import AppLayout from './components/layout/AppLayout'
 import DashboardPage from './pages/DashboardPage'
 import FriendsPage from './pages/FriendsPage'
 import PullupsPage from './pages/PullupsPage'
-import CreatePullupModal from './components/create/CreatePullupModal'
-import { CreatePullupModalProvider } from './components/create/CreatePullupModalContext'
+import CreatePullupModal from './components/createPullup/CreatePullupModal'
+import { CreatePullupModalProvider } from './components/createPullup/CreatePullupModalContext'
 
 import './App.css'
 

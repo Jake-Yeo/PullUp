@@ -1,7 +1,5 @@
 import { Outlet } from 'react-router-dom'
 import Sidebar from './Sidebar'
-import CreatePullupModal from '../createPullup/CreatePullupModal'
-import { CreatePullupModalProvider } from '../createPullup/CreatePullupModalContext'
 import './AppLayout.css'
 
 function AppLayout() {
