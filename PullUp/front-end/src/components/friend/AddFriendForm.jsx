@@ -4,18 +4,22 @@ import Button from "@mui/material/Button"
 import { useState } from "react"
 
 const style = {
-  position: 'absolute',
-  top: '50%',
-  left: '50%',
-  transform: 'translate(-50%, -50%)',
-  width: 400,
-  bgcolor: 'background.paper',
-  border: '2px solid #000',
-  boxShadow: 24,
-  p: 4,
+    position: 'absolute',
+    top: '50%',
+    left: '50%',
+    transform: 'translate(-50%, -50%)',
+    width: 760,
+    bgcolor: 'background.paper',
+    borderRadius: '12px',
+    border: 'none',
+    boxShadow: '0px 8px 32px rgba(0, 0, 0, 0.12)',
+    p: 4,
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 2,
 };
 
-const AddFriendForm = () => {
+const AddFriendForm = ({ handleClose }) => {
     const [username, setUsername] = useState('')
 
     // TODO: implement actual friend request logic with API endpoint
@@ -24,6 +28,7 @@ const AddFriendForm = () => {
             console.log('Sending friend request to:', username)
             setUsername('')
         }
+        handleClose()
     }
 
     return (

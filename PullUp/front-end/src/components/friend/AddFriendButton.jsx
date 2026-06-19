@@ -13,7 +13,7 @@ const AddFriendButton = ({ label }) => {
                 {label}
             </button>
             <Modal open={open} onClose={handleClose}>
-                <AddFriendForm />
+                <AddFriendForm handleClose={handleClose} />
             </Modal>
         </div>
     )
