@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { Pullup, Invitee } from '../models/Pullup.js';
 import { moderatePullupFields } from '../utils/moderateContent.js';
 
@@ -71,14 +72,7 @@ export const createPullup = async (req, res) => {
  */
 export const getPullup = async (req, res) => {
     try {
-        const pullupId = req.params.pullup_id;
-        
-        const pullup = await Pullup.findById(pullupId);
-        
-        if (!pullup) {
-            return res.status(404).json({ error: "Pullup not found" });
-        }
-        
+        const pullup = req.pullup;
         return res.status(200).json(pullup);
     } catch (error) {
         return res.status(500).json({ error: error.message });
@@ -89,15 +83,9 @@ export const getPullup = async (req, res) => {
  * Delete a pullup by ID
  */
 export const deletePullup = async (req, res) => {
-    try {
-        const pullupId = req.params.pullup_id;
-        
+    try {    
         // TODO (Post M2): This also needs to delete any subresources (e.g. photos so we don't have a memory leak kinda situation)
-        const pullup = await Pullup.findById(pullupId);
-
-        if (!pullup) {
-            return res.status(404).json({ error: "Pullup not found" });
-        }
+        const pullup = req.pullup;
 
         const promises = [];
         pullup.invitees.forEach(invitee => {
@@ -123,27 +111,16 @@ export const deletePullup = async (req, res) => {
  */
 export const updatePullup = async (req, res) => {
     try {
-        const pullupId = req.params.pullup_id;
+        const pullup = req.pullup;  
         const { title, allowPlusOnes, description, location } = req.body;
         
-        // Build update object with only the fields provided
-        const updateData = {};
-        if (title !== undefined) updateData.title = title;
-        if (allowPlusOnes !== undefined) updateData.allowPlusOnes = allowPlusOnes;
-        if (description !== undefined) updateData.description = description;
-        if (location !== undefined) updateData.location = location;
+        // Update only expected fields
+        if (title !== undefined) pullup.title = title;
+        if (allowPlusOnes !== undefined) pullup.allowPlusOnes = allowPlusOnes;
+        if (description !== undefined) pullup.description = description;
+        if (location !== undefined) pullup.location = location;
         
-        // Check if there are any fields to update
-        if (Object.keys(updateData).length === 0) {
-            return res.status(400).json({ error: "No valid fields to update" });
-        }
-        
-        const updatedPullup = await Pullup.findByIdAndUpdate(pullupId, updateData, { returnDocument: 'after' });
-        
-        if (!updatedPullup) {
-            return res.status(404).json({ error: "Pullup not found" });
-        }
-        
+        const updatedPullup = await pullup.save();     
         return res.status(200).json(updatedPullup);
     } catch (error) {
         return res.status(500).json({ error: error.message });
@@ -155,13 +132,7 @@ export const updatePullup = async (req, res) => {
  */
 export const getRsvps = async (req, res) => {
     try {
-        const pullupId = req.params.pullup_id;
-        
-        const pullup = await Pullup.findById(pullupId);
-        
-        if (!pullup) {
-            return res.status(404).json({ error: "Pullup not found" });
-        }
+        const pullup = req.pullup;
         
         // Filter invitees with rsvp: true and extract user ObjectIds
         const rsvpUserIds = pullup.invitees
@@ -179,13 +150,7 @@ export const getRsvps = async (req, res) => {
  */
 export const getInvitees = async (req, res) => {
     try {
-        const pullupId = req.params.pullup_id;
-        
-        const pullup = await Pullup.findById(pullupId);
-        
-        if (!pullup) {
-            return res.status(404).json({ error: "Pullup not found" });
-        }
+        const pullup = req.pullup;
         
         // Extract all invitee ObjectIds
         const inviteeIds = pullup.invitees.map(invitee => invitee.inviteeId);
@@ -203,18 +168,12 @@ export const getInvitees = async (req, res) => {
  */
 export const createInvitation = async (req, res) => {
     try {
-        const pullupId = req.params.pullup_id;
+        const pullup = req.pullup;
         const { invitee_ids: inviteeIds } = req.body;
         
         // Validate required field
-        if (!inviteeIds || !Array.isArray(inviteeIds) || inviteeIds.length === 0) {
-            return res.status(400).json({ error: "invitee_ids array is required and must not be empty" });
-        }
-        
-        const pullup = await Pullup.findById(pullupId);
-        
-        if (!pullup) {
-            return res.status(404).json({ error: "Pullup not found" });
+        if (!inviteeIds || !Array.isArray(inviteeIds) || inviteeIds.length === 0 || inviteeIds.some(inviteeId => !mongoose.isObjectIdOrHexString(inviteeId))) {
+            return res.status(400).json({ error: "invitee_id's array is required and must not be empty" });
         }
         
         // Get existing invitee IDs for this pullup
@@ -237,7 +196,7 @@ export const createInvitation = async (req, res) => {
         }));
         
         // Push all invitations to invitees array
-        pullup.invitees.push(...newInvitations); // TODO: I am suspicious that this wouldn't work...
+        pullup.invitees.push(...newInvitations);
         
         // Save the pullup
         const updatedPullup = await pullup.save();
@@ -259,18 +218,12 @@ export const createInvitation = async (req, res) => {
  */
 export const removeInvitations = async (req, res) => {
     try {
-        const pullupId = req.params.pullup_id;
+        const pullup = req.pullup;
         const { user_ids: userIds } = req.body;
         
         // Validate required field
-        if (!userIds || !Array.isArray(userIds) || userIds.length === 0) {
+        if (!userIds || !Array.isArray(userIds) || userIds.length === 0 || userIds.some(userId => !mongoose.isObjectIdOrHexString(userId))) {
             return res.status(400).json({ error: "user_ids array is required and must not be empty" });
-        }
-        
-        const pullup = await Pullup.findById(pullupId);
-        
-        if (!pullup) {
-            return res.status(404).json({ error: "Pullup not found" });
         }
         
         // Convert userIds to strings for comparison
@@ -300,19 +253,13 @@ export const removeInvitations = async (req, res) => {
  */
 export const updateInvitationRsvp = async (req, res) => {
     try {
-        const pullupId = req.params.pullup_id;
+        const pullup = req.pullup;
         const invitationId = req.params.invitation_id;
         const { rsvp } = req.body;
         
         // Validate required field
         if (rsvp === undefined || typeof rsvp !== 'boolean') {
             return res.status(400).json({ error: "rsvp field is required" });
-        }
-        
-        const pullup = await Pullup.findById(pullupId);
-        
-        if (!pullup) {
-            return res.status(404).json({ error: "Pullup not found" });
         }
         
         // Find the invitation in the invitees array
