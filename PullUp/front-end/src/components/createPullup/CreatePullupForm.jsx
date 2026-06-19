@@ -45,8 +45,7 @@ function CreatePullupForm({ onCancel, onSuccess }) {
     fieldErrors.dateTime || fieldErrors.date || fieldErrors.time
 
   const selectedDate = date ? dayjs(date) : null
-  const selectedTime =
-    date && time ? dayjs(`${date}T${time}`) : time ? dayjs(`1970-01-01T${time}`) : null
+  const selectedTime = (date && time) ? dayjs(`${date}T${time}`) : null
   const isSelectedDateToday = selectedDate?.isSame(dayjs(), 'day') ?? false
 
   const handleCancel = () => {
