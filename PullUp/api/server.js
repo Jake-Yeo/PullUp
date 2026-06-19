@@ -7,8 +7,6 @@ import useRoutes from './startup/routes.js'
 const app = express()
 const PORT = 4000
 const mongoDBURL = process.env.MONGO_URI
-const MAX_CONNECT_ATTEMPTS = 15
-const CONNECT_RETRY_MS = 2000
 
 app.use(cors())
 app.use(express.json())
@@ -20,24 +18,9 @@ app.use((err, req, res, next) => {
     res.status(500).json({ error: err.message })
 });
 
-async function connectMongo() {
-    for (let attempt = 1; attempt <= MAX_CONNECT_ATTEMPTS; attempt += 1) {
-        try {
-            await mongoose.connect(mongoDBURL);
-            console.log('Connection Successful');
-            return;
-        } catch (err) {
-            console.error(`Mongo connection attempt ${attempt}/${MAX_CONNECT_ATTEMPTS} failed:`, err.message);
-            if (attempt === MAX_CONNECT_ATTEMPTS) {
-                throw err;
-            }
-            await new Promise((resolve) => setTimeout(resolve, CONNECT_RETRY_MS));
-        }
-    }
-}
-
-connectMongo()
+mongoose.connect(mongoDBURL)
     .then(() => {
+        console.log('Connection Successful')
         const server = app.listen(PORT, () => console.log(`Server started at port ${PORT}`))
 
         process.on('SIGTERM', () => {
@@ -48,7 +31,4 @@ connectMongo()
             })
         })
     })
-    .catch((err) => {
-        console.error('Connection Error:', err)
-        process.exit(1)
-    })
+    .catch((err) => console.error('Connection Error:', err))
