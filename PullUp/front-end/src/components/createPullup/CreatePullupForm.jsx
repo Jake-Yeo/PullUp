@@ -9,6 +9,7 @@ import InputAdornment from '@mui/material/InputAdornment'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import { DatePicker } from '@mui/x-date-pickers/DatePicker'
+import { TimePicker } from '@mui/x-date-pickers/TimePicker'
 import dayjs from 'dayjs'
 import { createPullup, CreatePullupError, isMockApiEnabled } from '../../api/createPullup'
 import InviteePicker from '../invitee/InviteePicker'
@@ -42,6 +43,11 @@ function CreatePullupForm({ onCancel, onSuccess }) {
 
   const dateTimeError =
     fieldErrors.dateTime || fieldErrors.date || fieldErrors.time
+
+  const selectedDate = date ? dayjs(date) : null
+  const selectedTime =
+    date && time ? dayjs(`${date}T${time}`) : time ? dayjs(`1970-01-01T${time}`) : null
+  const isSelectedDateToday = selectedDate?.isSame(dayjs(), 'day') ?? false
 
   const handleCancel = () => {
     onCancel?.()
@@ -173,16 +179,25 @@ function CreatePullupForm({ onCancel, onSuccess }) {
           }}
         />
 
-        <TextField
-          id="pullup-time"
+        <TimePicker
           label="Time"
-          type="time"
-          value={time}
-          onChange={(event) => setTime(event.target.value)}
-          disabled={isSubmitting}
-          error={Boolean(fieldErrors.time || fieldErrors.dateTime)}
-          slotProps={{ inputLabel: { shrink: true } }}
-          fullWidth
+          value={selectedTime?.isValid() ? selectedTime : null}
+          onChange={(newValue) =>
+            setTime(newValue ? formatForTimeInput(newValue.toDate()) : '')
+          }
+          disabled={isSubmitting || !date}
+          ampm={false}
+          minTime={isSelectedDateToday ? dayjs().startOf('minute') : undefined}
+          slotProps={{
+            textField: {
+              id: 'pullup-time',
+              fullWidth: true,
+              error: Boolean(fieldErrors.time || fieldErrors.dateTime),
+            },
+            popper: {
+              placement: 'bottom-start',
+            },
+          }}
         />
       </Box>
 
