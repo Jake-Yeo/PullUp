@@ -391,7 +391,7 @@ export const removeFriend = async (req, res) => {
             {
                 $pull: {
                     friends: friend_id,
-                    "socialCircles.$[].members": user_id
+                    "socialCircles.$[].members": friend_id
                 }
             },
             { new: true }

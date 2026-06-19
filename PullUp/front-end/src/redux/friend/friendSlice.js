@@ -28,6 +28,7 @@ export const removeFriendThunk = createAsyncThunk(
     async ({ userId, friendId }, thunkAPI) => {
         try {
             return await friendApi.removeFriend(userId, friendId);
+
         } catch (error) {
             return thunkAPI.rejectWithValue(error.message);
         }
@@ -81,25 +82,18 @@ const friendSlice = createSlice({
                 state.outgoingRequests.push(action.payload);
             })
             .addCase(removeFriendThunk.fulfilled, (state, action) => {
-                state.friends = state.friends.filter(
-                    (friend) => friend._id !== action.payload._id
-                );
+                state.friends = action.payload;
             })
             .addCase(getFriendRequestsThunk.fulfilled, (state, action) => {
-                if (action.payload.type === "incoming") {
-                    state.incomingRequests = action.payload.requests;
-                } else if (action.payload.type === "outgoing") {
-                    state.outgoingRequests = action.payload.requests;
+                if (action.meta.arg.type === "incoming") {
+                    state.incomingRequests = action.payload;
+                } else {
+                    state.outgoingRequests = action.payload;
                 }
             })
             .addCase(handleFriendRequestThunk.fulfilled, (state, action) => {
-                state.incomingRequests = state.incomingRequests.filter(
-                    (req) => req._id !== action.payload._id
-                );
-                state.outgoingRequests = state.outgoingRequests.filter(
-                    (req) => req._id !== action.payload._id
-                );
-
+                state.incomingRequests = state.incomingRequests.filter((req) => req._id !== action.meta.arg.requestId);
+                state.outgoingRequests = state.outgoingRequests.filter((req) => req._id !== action.meta.arg.requestId)
             })
             .addMatcher(
                 (action) => action.type.startsWith('friend/') && action.type.endsWith('/pending'),
