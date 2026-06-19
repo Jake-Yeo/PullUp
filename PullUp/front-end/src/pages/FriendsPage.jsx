@@ -6,7 +6,7 @@ import FriendInvite from '../components/friend/FriendInvite'
 import './FriendsPage.css'
 import { useState, useEffect } from 'react'
 import { getSocialCircles } from '../api/circles.js'
-import { getFriends, getIncomingFriendRequests } from '../api/friends.js'
+import { getFriends, getFriendRequests } from '../api/friends.js'
 
 
 function FriendsPage() {
@@ -25,24 +25,21 @@ function FriendsPage() {
     req
       .then((data) => setCircles(data))
       .catch((err) => console.error('Error fetching social circles:', err))
-  }, [])
+  }, [userId])
 
   useEffect(() => {
     const req = getFriends(userId)
     req
       .then((data) => setFriends(data))
       .catch((err) => console.error('Error fetching friends:', err))
-  }, [])
+  }, [userId])
 
   useEffect(() => {
-    const req = getIncomingFriendRequests(userId)
+    const req = getFriendRequests(userId, 'incoming')
     req
-      .then((data) => {
-        setFriendRequests(data)
-        console.log(`friend requests: ${friendRequests}`)
-      })
+      .then((data) => setFriendRequests(data))
       .catch((err) => console.error('Error fetching friend requests:', err))
-  }, [])
+  }, [userId])
 
   return (
     <>
@@ -66,12 +63,13 @@ function FriendsPage() {
           <h1>No friends yet</h1>
           :
           friends.map((friend) => (
-            <FriendCard key={friend.id} name={friend.name} />
+            <FriendCard key={friend._id} name={friend.name} />
           ))}
       </div>
       <h1>Friend Requests</h1>
       {/* TODO: get friend requests list for user from api and dynamically render */}
       <div className="friendsGrid">
+        {console.log(friendRequests)}
         {friendRequests.length === 0 ?
           <h1>No friend requests</h1>
           :

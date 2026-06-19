@@ -449,7 +449,7 @@ export const getFriendRequests = async (req, res) => {
         if (!userExists) {
             return res.status(404).json({ error: "User not found" });
         }
-
+    
         let friendRequests = null;
 
         if (type === "incoming") {
