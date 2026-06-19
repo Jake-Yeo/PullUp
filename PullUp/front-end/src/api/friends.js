@@ -10,7 +10,7 @@ const handleError = async (response, backupResponse) => {
 };
 
 export const getFriends = async (userId) => {
-    const response = await fetch(`${API_URL}users/${userId}/friends`, {
+    const response = await fetch(`${API_URL}/users/${userId}/friends`, {
         method: "GET",
         headers: {
             "Content-Type": "application/json",
@@ -21,7 +21,7 @@ export const getFriends = async (userId) => {
 };
 
 export const sendFriendRequest = async (userId, friendId) => {
-    const response = await fetch(`${API_URL}users/${userId}/friends/${friendId}`, {
+    const response = await fetch(`${API_URL}/users/${userId}/friends/${friendId}`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -32,7 +32,7 @@ export const sendFriendRequest = async (userId, friendId) => {
 };
 
 export const removeFriend = async (userId, friendId) => {
-    const response = await fetch(`${API_URL}users/${userId}/friends/${friendId}`, {
+    const response = await fetch(`${API_URL}/users/${userId}/friends/${friendId}`, {
         method: "DELETE",
         headers: {
             "Content-Type": "application/json",
@@ -43,7 +43,7 @@ export const removeFriend = async (userId, friendId) => {
 };
 
 export const getFriendRequests = async (userId, type) => {
-    const response = await fetch(`${API_URL}users/${userId}/friend_requests?type=${type}`, {
+    const response = await fetch(`${API_URL}/users/${userId}/friend_requests?type=${type}`, {
         method: "GET",
         headers: {
             "Content-Type": "application/json",
@@ -54,7 +54,7 @@ export const getFriendRequests = async (userId, type) => {
 };
 
 export const handleFriendRequest = async (userId, requestId, action) => {
-    const response = await fetch(`${API_URL}users/${userId}/friend_requests/${requestId}?action=${action}`, {
+    const response = await fetch(`${API_URL}/users/${userId}/friend_requests/${requestId}?action=${action}`, {
         method: "DELETE",
         headers: {
             "Content-Type": "application/json",

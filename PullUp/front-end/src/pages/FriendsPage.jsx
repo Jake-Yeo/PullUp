@@ -5,41 +5,26 @@ import FriendCard from '../components/friend/FriendCard'
 import FriendInvite from '../components/friend/FriendInvite'
 import './FriendsPage.css'
 import { useState, useEffect } from 'react'
-import { getSocialCircles } from '../api/circles.js'
-import { getFriends, getFriendRequests } from '../api/friends.js'
-
+import { useSelector } from 'react-redux'
+import { getFriends, getFriendRequests } from '../redux/friend/friendActions.js'
+import { getSocialCircles } from '../redux/socialcircle/socialCircleActions.js'
 
 function FriendsPage() {
-  // TODO: replace with redux state userid
-  const userId = "000000000000000000000001" // stub user id
-  // TODO: should be a redux state that gets applied to friends page and dashboard page
-  const [circles, setCircles] = useState([])
-  // TODO: should be a redux state that gets applied to friends page and dashboard page
-  const [friends, setFriends] = useState([])
-  // TODO: should be a redux state that gets applied to friends page and dashboard page
-  const [friendRequests, setFriendRequests] = useState([])
+  const { _id: userId, friends, socialCircles: circles } = useSelector(state => state.user.currentUser)
+  const friendRequests = useSelector(state => state.friend.incomingRequests)
+
+  useEffect(() => {
+    if (!userId) {
+      console.log('No user ID found, skipping data fetch')
+      return
+    }
+    getFriends(userId)
+    getSocialCircles(userId)
+    getFriendRequests(userId, 'incoming')
+  }, [userId])
+
+  // TODO: add suggested friends functionality post-MVP
   const [suggestedFriends, setSuggestedFriends] = useState([])
-
-  useEffect(() => {
-    const req = getSocialCircles(userId)
-    req
-      .then((data) => setCircles(data))
-      .catch((err) => console.error('Error fetching social circles:', err))
-  }, [userId])
-
-  useEffect(() => {
-    const req = getFriends(userId)
-    req
-      .then((data) => setFriends(data))
-      .catch((err) => console.error('Error fetching friends:', err))
-  }, [userId])
-
-  useEffect(() => {
-    const req = getFriendRequests(userId, 'incoming')
-    req
-      .then((data) => setFriendRequests(data))
-      .catch((err) => console.error('Error fetching friend requests:', err))
-  }, [userId])
 
   return (
     <>
