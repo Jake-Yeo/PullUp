@@ -42,8 +42,6 @@ export async function fetchSocialCircles(userId) {
   return data.map((circle) => ({
     id: String(circle._id),
     name: circle.name,
-    memberIds: (circle.members ?? []).map((member) =>
-      String(typeof member === 'object' ? member._id : member),
-    ),
+    memberIds: (circle.members ?? []).map((memberId) => String(memberId)),
   }))
 }
