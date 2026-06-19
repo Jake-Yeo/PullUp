@@ -1,8 +1,10 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react'
-import Toast from './Toast'
-import './Toast.css'
+import Alert from '@mui/material/Alert'
+import Snackbar from '@mui/material/Snackbar'
 
 const ToastContext = createContext(null)
+
+const AUTO_DISMISS_MS = 3000
 
 let toastId = 0
 
@@ -32,15 +34,28 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className="toastContainer" aria-live="polite">
-        {toasts.map((toast) => (
-          <Toast
-            key={toast.id}
-            toast={toast}
-            onDismiss={() => dismissToast(toast.id)}
-          />
-        ))}
-      </div>
+      {toasts.map((toast, index) => (
+        <Snackbar
+          key={toast.id}
+          open
+          anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+          autoHideDuration={toast.autoDismiss ? AUTO_DISMISS_MS : null}
+          onClose={(_, reason) => {
+            if (reason === 'clickaway') return
+            dismissToast(toast.id)
+          }}
+          sx={{ bottom: `${24 + index * 72}px !important` }}
+        >
+          <Alert
+            severity={toast.variant === 'error' ? 'error' : 'success'}
+            variant="filled"
+            onClose={() => dismissToast(toast.id)}
+            sx={{ width: '100%' }}
+          >
+            {toast.message}
+          </Alert>
+        </Snackbar>
+      ))}
     </ToastContext.Provider>
   )
 }

@@ -1,5 +1,6 @@
 import SidebarNavItem from './SidebarNavItem'
 import { useCreatePullupModal } from '../createPullup/CreatePullupModalContext'
+import { MOCK_USER } from '../../lib/mockUser'
 import './Sidebar.css'
 
 import homeIcon from '../../assets/icons/home.svg'
@@ -68,7 +69,7 @@ function Sidebar() {
 
         <div className="sidebarUser">
           <img className="sidebarUserAvatar" src={avatarIcon} alt="" />
-          <span className="sidebarUserName">455 Student</span>
+          <span className="sidebarUserName">{MOCK_USER.name}</span>
         </div>
       </div>
     </aside>

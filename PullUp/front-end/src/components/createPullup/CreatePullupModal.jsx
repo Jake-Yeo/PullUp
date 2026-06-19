@@ -1,19 +1,25 @@
+import Dialog from '@mui/material/Dialog'
+import DialogContent from '@mui/material/DialogContent'
+import DialogTitle from '@mui/material/DialogTitle'
 import { useCreatePullupModal } from './CreatePullupModalContext'
 import CreatePullupForm from './CreatePullupForm'
-import Modal from '../ui/Modal'
 
 function CreatePullupModal() {
   const { isOpen, closeCreateModal } = useCreatePullupModal()
 
   return (
-    <Modal
-      isOpen={isOpen}
+    <Dialog
+      open={isOpen}
       onClose={closeCreateModal}
-      title="Create Event"
-      titleId="create-event-title"
+      maxWidth="md"
+      fullWidth
+      aria-labelledby="create-event-title"
     >
-      <CreatePullupForm onCancel={closeCreateModal} onSuccess={closeCreateModal} />
-    </Modal>
+      <DialogTitle id="create-event-title">Create Event</DialogTitle>
+      <DialogContent dividers>
+        <CreatePullupForm onCancel={closeCreateModal} onSuccess={closeCreateModal} />
+      </DialogContent>
+    </Dialog>
   )
 }
 
