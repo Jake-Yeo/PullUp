@@ -1,4 +1,5 @@
 import Dialog from '@mui/material/Dialog'
+import { IconButton } from '@mui/material'
 import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
 import { useInviteModal } from './InviteModalContext'
@@ -16,12 +17,23 @@ function InviteModal() {
   return (
     <Dialog
       open={isOpen}
-      onClose={closeInviteModal}
       maxWidth="md"
       fullWidth
       aria-labelledby="invite-modal"
     >
       <DialogTitle id="invite-modal">Invite to Pullup</DialogTitle>
+      <IconButton
+          aria-label="close"
+          onClick={closeInviteModal}
+          sx={(theme) => ({
+            position: 'absolute',
+            right: 8,
+            top: 8,
+            color: theme.palette.grey[500],
+          })}
+        >
+            x
+        </IconButton>
       <DialogContent dividers>
         <InviteePicker
             selectedIds={inviteeIds}
