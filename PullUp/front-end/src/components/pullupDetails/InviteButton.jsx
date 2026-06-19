@@ -5,14 +5,20 @@ import { useState } from 'react';
 import { useInviteModal } from './InviteModalContext';
 
 export default function InviteButton({pullup, onInvite, isHost}) {
-    const  {openInviteModal} = useInviteModal();
+    const {openInviteModal} = useInviteModal();
+    const disableButton = !pullup.allowPlusOnes && !isHost;
     
     const handleOnClick = () => {
         openInviteModal()
     }
     const label = isHost ? "Invite Friends" : "Invite Plus Ones";
     return (
-        <button className="invite-button" onClick={handleOnClick}>
+        <button
+            className="invite-button"
+            onClick={handleOnClick}
+            disabled={disableButton}
+            title={disableButton ? 'Host has disabled inviting plus ones for this pullup' : undefined}
+        >
             {label}
         </button>
     );
