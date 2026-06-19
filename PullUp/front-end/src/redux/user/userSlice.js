@@ -49,7 +49,7 @@ export const deleteUserThunk = createAsyncThunk(
 );
 
 
-export const setUpUserTestDataThunk = createAsyncThunk(
+export const setupMockCurrentUser = createAsyncThunk(
     "user/setUpUserTestData",
     async (_, thunkAPI) => {
         try {
@@ -87,7 +87,7 @@ const userSlice = createSlice({
             .addCase(deleteUserThunk.fulfilled, (state) => {
                 state.currentUser = null;
             })
-            .addCase(setUpUserTestDataThunk.fulfilled, (state, action) => {
+            .addCase(setupMockCurrentUser.fulfilled, (state, action) => {
                 state.currentUser = action.payload
             })
             .addMatcher(
