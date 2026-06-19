@@ -11,7 +11,7 @@ const handleError = async (response, backupResponse) => {
 
 export const createPullup = async (title, pullupDate, allowPlusOnes, description, lat, lng, creator, invitees) => {
     const location = { lat, lng };
-    const response = await fetch(`${API_URL}pullups`, {
+    const response = await fetch(`${API_URL}/pullups`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -23,7 +23,7 @@ export const createPullup = async (title, pullupDate, allowPlusOnes, description
 };
 
 export const getPullup = async (pullupId) => {
-    const response = await fetch(`${API_URL}pullups/${pullupId}`, {
+    const response = await fetch(`${API_URL}/pullups/${pullupId}`, {
         method: "GET",
         headers: {
             "Content-Type": "application/json",
@@ -35,7 +35,7 @@ export const getPullup = async (pullupId) => {
 
 export const updatePullup = async (pullupId, title, pullupDate, allowPlusOnes, description, lat, lng) => {
     const location = { lat, lng };
-    const response = await fetch(`${API_URL}pullups/${pullupId}`, {
+    const response = await fetch(`${API_URL}/pullups/${pullupId}`, {
         method: "PATCH",
         headers: {
             "Content-Type": "application/json",
@@ -47,7 +47,7 @@ export const updatePullup = async (pullupId, title, pullupDate, allowPlusOnes, d
 };
 
 export const deletePullup = async (pullupId) => {
-    const response = await fetch(`${API_URL}pullups/${pullupId}`, {
+    const response = await fetch(`${API_URL}/pullups/${pullupId}`, {
         method: "DELETE",
         headers: {
             "Content-Type": "application/json",
@@ -58,7 +58,7 @@ export const deletePullup = async (pullupId) => {
 };
 
 export const getRsvps = async (pullupId) => {
-    const response = await fetch(`${API_URL}pullups/${pullupId}/rsvps`, {
+    const response = await fetch(`${API_URL}/pullups/${pullupId}/rsvps`, {
         method: "GET",
         headers: {
             "Content-Type": "application/json",
@@ -69,7 +69,7 @@ export const getRsvps = async (pullupId) => {
 };
 
 export const getInvitees = async (pullupId) => {
-    const response = await fetch(`${API_URL}pullups/${pullupId}/invitations`, {
+    const response = await fetch(`${API_URL}/pullups/${pullupId}/invitations`, {
         method: "GET",
         headers: {
             "Content-Type": "application/json",
@@ -80,7 +80,7 @@ export const getInvitees = async (pullupId) => {
 };
 
 export const createInvitation = async (pullupId, inviteeIds) => {
-    const response = await fetch(`${API_URL}pullups/${pullupId}/invitations`, {
+    const response = await fetch(`${API_URL}/pullups/${pullupId}/invitations`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -92,7 +92,7 @@ export const createInvitation = async (pullupId, inviteeIds) => {
 };
 
 export const removeInvitations = async (pullupId, userIds) => {
-    const response = await fetch(`${API_URL}pullups/${pullupId}/invitations`, {
+    const response = await fetch(`${API_URL}/pullups/${pullupId}/invitations`, {
         method: "PATCH",
         headers: {
             "Content-Type": "application/json",
@@ -104,7 +104,7 @@ export const removeInvitations = async (pullupId, userIds) => {
 };
 
 export const updateInvitationRsvp = async (pullupId, invitationId, rsvp) => {
-    const response = await fetch(`${API_URL}pullups/${pullupId}/invitations/${invitationId}`, {
+    const response = await fetch(`${API_URL}/pullups/${pullupId}/invitations/${invitationId}`, {
         method: "PATCH",
         headers: {
             "Content-Type": "application/json",

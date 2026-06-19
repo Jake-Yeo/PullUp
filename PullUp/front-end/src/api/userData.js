@@ -11,7 +11,7 @@ async function parseJsonResponse(response) {
 async function requestUserResource(path, resourceLabel) {
   let response
   try {
-    response = await fetch(`${API_BASE_URL}${path}`)
+    response = await fetch(`${API_BASE_URL}/${path}`)
   } catch {
     throw new Error(
       'Could not reach the API. Make sure the backend is running.',
