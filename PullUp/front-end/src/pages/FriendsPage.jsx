@@ -12,8 +12,11 @@ import { getFriends, getIncomingFriendRequests } from '../api/friends.js'
 function FriendsPage() {
   // TODO: replace with redux state userid
   const userId = "000000000000000000000001" // stub user id
+  // TODO: should be a redux state that gets applied to friends page and dashboard page
   const [circles, setCircles] = useState([])
+  // TODO: should be a redux state that gets applied to friends page and dashboard page
   const [friends, setFriends] = useState([])
+  // TODO: should be a redux state that gets applied to friends page and dashboard page
   const [friendRequests, setFriendRequests] = useState([])
   const [suggestedFriends, setSuggestedFriends] = useState([])
 
