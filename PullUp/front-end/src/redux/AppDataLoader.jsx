@@ -5,7 +5,7 @@ const AppDataLoader = ({ children }) => {
 
     useEffect(() => {
         const helper = async () => {
-            await getUser()
+            await getUser("000000000000000000000001")
         }
         helper();
     }, [])

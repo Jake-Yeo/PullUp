@@ -171,6 +171,6 @@ const pullupSlice = createSlice({
     },
 });
 
-export const { setPullups } = userSlice.actions;
+export const { setPullups } = pullupSlice.actions;
 
 export default pullupSlice.reducer;

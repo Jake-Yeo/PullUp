@@ -3,8 +3,7 @@ import {
     createUserThunk,
     updateUserThunk,
     getUserThunk,
-    deleteUserThunk,
-    setupMockCurrentUserThunk,
+    deleteUserThunk
 } from "./userSlice";
 
 export const createUser = async (name, email, age) => {
