@@ -64,7 +64,14 @@ export const setUpUserTestDataThunk = createAsyncThunk(
 const userSlice = createSlice({
     name: "user",
     initialState: {
-        currentUser: null,
+        currentUser: {
+            _id: "",
+            name: "",
+            email: "",
+            age: null,
+            friends: [],
+            socialCircles: [],
+        },
         loading: false,
         error: null,
     },
