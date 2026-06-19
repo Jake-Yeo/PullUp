@@ -79,7 +79,7 @@ const userSlice = createSlice({
                 state.currentUser = action.payload;
             })
             .addCase(deleteUserThunk.fulfilled, (state) => {
-                state.currentUser = null;
+                state.currentUser = {};
             })
             .addMatcher(
                 (action) => action.type.startsWith('user/') && action.type.endsWith('/pending'),

@@ -46,10 +46,10 @@ export const updateSocialCircleThunk = createAsyncThunk(
     "socialCircle/updateSocialCircle",
     async ({ userId, socialCircleId, action, memberId }, thunkAPI) => {
         try {
-            const updatedCircle = await socialCircleApi.updateSocialCircle(userId, socialCircleId, action, memberId);
+            await socialCircleApi.updateSocialCircle(userId, socialCircleId, action, memberId);
             const circles = await socialCircleApi.getSocialCircles(userId);
-            thunkAPI.dispatch(setSocialCircles(updatedCircle));
-            return updatedCircle;
+            thunkAPI.dispatch(setSocialCircles(circles));
+            return circles;
         } catch (error) {
             return thunkAPI.rejectWithValue(error.message);
         }

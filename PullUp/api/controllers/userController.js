@@ -121,12 +121,8 @@ export const getUserRsvps = async (req, res) => {
 
         if (type === "rsvp") {
             const pullups = await Pullup.find(
-                {
-                    "invitees.inviteeId": user_id,
-                    "invitees.rsvp": true
-                }
-            ).populate("creator", "name")
-                .populate("invitees.inviteeId", "name");
+                { invitees: { $elemMatch: { inviteeId: user_id, rsvp: true } } }
+            ).populate("creator", "name").populate("invitees.inviteeId", "name");
             res.status(200).json(pullups);
         } else {
             const pullups = await Pullup.find(
@@ -456,7 +452,7 @@ export const getFriendRequests = async (req, res) => {
         if (!userExists) {
             return res.status(404).json({ error: "User not found" });
         }
-    
+
         let friendRequests = null;
 
         if (type === "incoming") {
