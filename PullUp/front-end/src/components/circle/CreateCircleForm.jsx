@@ -9,11 +9,15 @@ const style = {
     top: '50%',
     left: '50%',
     transform: 'translate(-50%, -50%)',
-    width: 400,
+    width: 760,
     bgcolor: 'background.paper',
-    border: '2px solid #000',
-    boxShadow: 24,
+    borderRadius: '12px',
+    border: 'none',
+    boxShadow: '0px 8px 32px rgba(0, 0, 0, 0.12)',
     p: 4,
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 2,
 };
 
 const CreateCircleForm = () => {
