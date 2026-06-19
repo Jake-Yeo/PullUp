@@ -1,5 +1,5 @@
 import SidebarNavItem from './SidebarNavItem'
-import { useCreatePullupModal } from '../create/CreatePullupModalContext'
+import { useCreatePullupModal } from '../createPullup/CreatePullupModalContext'
 import './Sidebar.css'
 
 import homeIcon from '../../assets/icons/home.svg'

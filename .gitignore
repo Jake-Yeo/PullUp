@@ -1,9 +1,11 @@
-# Don't commit env files 
-.env-*
-.env 
+# Don't commit local environment files.
+**/.env
+**/.env-*
+**/.env.*
 
 # Don't commit node_modules; users should install packages themselves
 node_modules/
 
 # Named volume from docker 
 mongodb_data
+.cursor/mcp.json
