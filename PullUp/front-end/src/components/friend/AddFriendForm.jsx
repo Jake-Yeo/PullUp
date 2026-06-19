@@ -19,7 +19,7 @@ const style = {
     gap: 2,
 };
 
-const AddFriendForm = () => {
+const AddFriendForm = ({ handleClose }) => {
     const [username, setUsername] = useState('')
 
     // TODO: implement actual friend request logic with API endpoint
@@ -28,6 +28,7 @@ const AddFriendForm = () => {
             console.log('Sending friend request to:', username)
             setUsername('')
         }
+        handleClose()
     }
 
     return (

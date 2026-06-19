@@ -20,7 +20,7 @@ const style = {
     gap: 2,
 };
 
-const CreateCircleForm = () => {
+const CreateCircleForm = ({ handleClose }) => {
     const [circleName, setCircleName] = useState('')
     const [selectedInvitees, setSelectedInvitees] = useState([])
     const [fieldErrors, setFieldErrors] = useState({})
@@ -29,6 +29,7 @@ const CreateCircleForm = () => {
         // TODO: submit circle name and selectedInvitees
         console.log(`Circle Name: ${circleName}`)
         console.log(`Selected Invitees: ${selectedInvitees.join(', ')}`)
+        handleClose()
     }
 
     return (

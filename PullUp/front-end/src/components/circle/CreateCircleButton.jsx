@@ -11,7 +11,7 @@ const CreateCircleButton = ({label}) => {
         <div>
             <button className="actionButton" onClick={handleOpen}>{label}</button>
             <Modal open={open} onClose={handleClose}>
-                <CreateCircleForm />
+                <CreateCircleForm handleClose={handleClose} />
             </Modal>
         </div>
     )
