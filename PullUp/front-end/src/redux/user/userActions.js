@@ -4,7 +4,7 @@ import {
     updateUserThunk,
     getUserThunk,
     deleteUserThunk,
-    setUpUserTestDataThunk,
+    setupMockCurrentUserThunk,
 } from "./userSlice";
 
 export const createUser = async (name, email, age) => {
@@ -23,6 +23,6 @@ export const deleteUser = async (userId) => {
     return await store.dispatch(deleteUserThunk(userId)).unwrap();
 };
 
-export const setUpUserTestData = async () => {
-    return await store.dispatch(setUpUserTestDataThunk()).unwrap();
+export const setupMockCurrentUser = async () => {
+    return await store.dispatch(setupMockCurrentUserThunk()).unwrap();
 };
