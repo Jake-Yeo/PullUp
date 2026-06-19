@@ -4,9 +4,39 @@ import AlbumCard from '../components/AlbumCard'
 import './DashboardPage.css'
 import Circle from '../components/circle/Circle'
 import FriendCard from '../components/friend/FriendCard'
+import { MOCK_PULLUPS } from '../lib/mockPullup'
+import { MOCK_USER } from '../lib/mockUser'
+import { usePullupDetailsModal } from '../components/pullupDetails/PullupDetailsModalContext'
 import CreateCircleButton from '../components/circle/CreateCircleButton'
 
+
 function DashboardPage() {
+  const { openDetailsModal } = usePullupDetailsModal();
+
+  const formatDate = (isoString) => {
+    const d = new Date(isoString);
+    return `${d.toLocaleString('default', { month: 'short' })} ${d.getDate()}`;
+  };
+
+  const formatTime = (isoString) => {
+    const d = new Date(isoString);
+    return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  };
+
+  const upcomingPullupCards = MOCK_PULLUPS
+    .filter(pullup => pullup.creator._id !== MOCK_USER.id)
+    .map(pullup => (
+      <PullupCard 
+        key={pullup._id}
+        title={pullup.title} 
+        location={pullup.locationName} 
+        date={formatDate(pullup.pullupDate)} 
+        time={formatTime(pullup.pullupDate)} 
+        pullupId={pullup._id} 
+        onClick={() => openDetailsModal(pullup._id)}
+      />
+    ));
+
   return (
     <>
       <div className="pageLayout">
@@ -18,12 +48,7 @@ function DashboardPage() {
             <div className='box' style={{ gridArea: 'box-1' }}>
               <h1>Upcoming Pullups</h1>
               <div className='pullupResults'>
-                <PullupCard title="TITLE-1" location="location" date="date" time="time" />
-                <PullupCard title="TITLE-2" location="location" date="date" time="time" />
-                <PullupCard title="TITLE-3" location="location" date="date" time="time" />
-                <PullupCard title="TITLE-4" location="location" date="date" time="time" />
-                <PullupCard title="TITLE-5" location="location" date="date" time="time" />
-                <PullupCard title="TITLE-6" location="location" date="date" time="time" />
+                {upcomingPullupCards}
               </div>
             </div>
 

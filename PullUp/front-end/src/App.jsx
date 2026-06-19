@@ -5,6 +5,8 @@ import FriendsPage from './pages/FriendsPage'
 import PullupsPage from './pages/PullupsPage'
 import CreatePullupModal from './components/createPullup/CreatePullupModal'
 import { CreatePullupModalProvider } from './components/createPullup/CreatePullupModalContext'
+import PullupDetailsModal from './components/pullupDetails/PullupDetailsModal'
+import { PullupDetailsModalProvider } from './components/pullupDetails/PullupDetailsModalContext'
 import AppDataLoader from './redux/AppDataLoader'
 
 import './App.css'
@@ -13,15 +15,18 @@ function App() {
   return (
     <AppDataLoader>
       <CreatePullupModalProvider>
-        <Routes>
-          <Route path='/' element={<DashboardPage />} />
+        <PullupDetailsModalProvider>
+          <Routes>
+            <Route path='/' element={<DashboardPage />} />
 
-          <Route element={<AppLayout />}>
-            <Route path="friends" element={<FriendsPage />} />
-            <Route path="pullups" element={<PullupsPage />} />
-          </Route>
-        </Routes>
-        <CreatePullupModal />
+            <Route element={<AppLayout />}>
+              <Route path="friends" element={<FriendsPage />} />
+              <Route path="pullups" element={<PullupsPage />} />
+            </Route>
+          </Routes>
+          <CreatePullupModal />
+          <PullupDetailsModal />
+        </PullupDetailsModalProvider>
       </CreatePullupModalProvider>
     </AppDataLoader>
   )
