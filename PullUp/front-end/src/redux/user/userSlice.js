@@ -45,17 +45,6 @@ export const deleteUserThunk = createAsyncThunk(
     }
 );
 
-export const setupMockCurrentUserThunk = createAsyncThunk(
-    "user/setupMockCurrentUser",
-    async (_, thunkAPI) => {
-        try {
-            return await userApi.getUser('000000000000000000000001');
-        } catch (error) {
-            return thunkAPI.rejectWithValue(error.message);
-        }
-    }
-);
-
 const userSlice = createSlice({
     name: "user",
     initialState: {
@@ -83,14 +72,14 @@ const userSlice = createSlice({
             .addCase(createUserThunk.fulfilled, (state, action) => {
                 state.currentUser = action.payload;
             })
+            .addCase(getUserThunk.fulfilled, (state, action) => {
+                state.currentUser = action.payload;
+            })
             .addCase(updateUserThunk.fulfilled, (state, action) => {
                 state.currentUser = action.payload;
             })
             .addCase(deleteUserThunk.fulfilled, (state) => {
                 state.currentUser = null;
-            })
-            .addCase(setupMockCurrentUserThunk.fulfilled, (state, action) => {
-                state.currentUser = action.payload
             })
             .addMatcher(
                 (action) => action.type.startsWith('user/') && action.type.endsWith('/pending'),

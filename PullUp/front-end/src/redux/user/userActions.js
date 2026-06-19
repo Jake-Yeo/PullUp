@@ -22,7 +22,3 @@ export const getUser = async (userId) => {
 export const deleteUser = async (userId) => {
     return await store.dispatch(deleteUserThunk(userId)).unwrap();
 };
-
-export const setupMockCurrentUser = async () => {
-    return await store.dispatch(setupMockCurrentUserThunk()).unwrap();
-};
