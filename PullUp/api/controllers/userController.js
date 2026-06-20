@@ -175,7 +175,9 @@ export const updateUserRsvp = async (req, res) => {
             {
                 new: true
             }
-        );
+        )
+            .populate("creator", "name")
+            .populate("invitees.inviteeId", "name");
 
         if (!pullup) {
             return res.status(404).json({ error: "Pullup or invitee not found" });

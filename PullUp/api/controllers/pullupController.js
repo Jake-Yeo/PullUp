@@ -73,6 +73,8 @@ export const createPullup = async (req, res) => {
 export const getPullup = async (req, res) => {
     try {
         const pullup = req.pullup;
+        await pullup.populate("creator", "name");
+        await pullup.populate("invitees.inviteeId", "name");
         return res.status(200).json(pullup);
     } catch (error) {
         return res.status(500).json({ error: error.message });
@@ -120,7 +122,9 @@ export const updatePullup = async (req, res) => {
         if (description !== undefined) pullup.description = description;
         if (location !== undefined) pullup.location = location;
         
-        const updatedPullup = await pullup.save();     
+        const updatedPullup = await pullup.save();
+        await updatedPullup.populate("creator", "name");
+        await updatedPullup.populate("invitees.inviteeId", "name");
         return res.status(200).json(updatedPullup);
     } catch (error) {
         return res.status(500).json({ error: error.message });
