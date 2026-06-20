@@ -114,13 +114,14 @@ export const deletePullup = async (req, res) => {
 export const updatePullup = async (req, res) => {
     try {
         const pullup = req.pullup;  
-        const { title, allowPlusOnes, description, location } = req.body;
+        const { title, allowPlusOnes, description, location, pullupDate} = req.body;
         
         // Update only expected fields
         if (title !== undefined) pullup.title = title;
         if (allowPlusOnes !== undefined) pullup.allowPlusOnes = allowPlusOnes;
         if (description !== undefined) pullup.description = description;
         if (location !== undefined) pullup.location = location;
+        if (pullupDate !== undefined) pullup.pullupDate = pullupDate;
         
         const updatedPullup = await pullup.save();
         await updatedPullup.populate("creator", "name");
