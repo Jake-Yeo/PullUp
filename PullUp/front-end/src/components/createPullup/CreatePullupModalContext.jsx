@@ -6,6 +6,7 @@ const CreatePullupModalContext = createContext(null)
 
 export function CreatePullupModalProvider({ children }) {
   const [isOpen, setIsOpen] = useState(false)
+  const [pullupsRefreshKey, setPullupsRefreshKey] = useState(0)
 
   const openCreateModal = useCallback(() => {
     setIsOpen(true)
@@ -15,9 +16,19 @@ export function CreatePullupModalProvider({ children }) {
     setIsOpen(false)
   }, [])
 
+  const notifyPullupCreated = useCallback(() => {
+    setPullupsRefreshKey((key) => key + 1)
+  }, [])
+
   const value = useMemo(
-    () => ({ isOpen, openCreateModal, closeCreateModal }),
-    [isOpen, openCreateModal, closeCreateModal],
+    () => ({
+      isOpen,
+      openCreateModal,
+      closeCreateModal,
+      pullupsRefreshKey,
+      notifyPullupCreated,
+    }),
+    [isOpen, openCreateModal, closeCreateModal, pullupsRefreshKey, notifyPullupCreated],
   )
 
   return (
