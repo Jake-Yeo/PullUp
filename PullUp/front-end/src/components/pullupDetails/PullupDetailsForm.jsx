@@ -145,20 +145,16 @@ const PullupDetailsForm = ({
           )}
         </div>
       )}
-      {isHost ? (
-        <InviteModalProvider>
-          <InviteModal />
-          <div className="button-row" style={{ marginTop: 'auto', alignSelf: 'center', width: '100%' }}>
-            <InviteButton pullup={pullup} onInvite={onInvite} isHost={isHost} />
-          </div>
-        </InviteModalProvider>
-      ) : (
         <div className="button-row" style={{ marginTop: 'auto', alignSelf: 'center', width: '100%' }}>
+          <InviteModalProvider>
+            <InviteModal />
+              <InviteButton pullup={pullup} onInvite={onInvite} isHost={isHost} />
+        </InviteModalProvider>
           <button className={`rsvp-button ${isGoing ? 'going' : ''}`} onClick={onRsvp}>
             {isGoing ? "I'm Going" : 'RSVP'}
           </button>
         </div>
-      )}
+
     </div>
   );
 };
