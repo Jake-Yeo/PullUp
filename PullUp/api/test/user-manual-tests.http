@@ -87,3 +87,12 @@ Content-Type: application/json
 ### 19. Get Accepted RSVPs (Bob) -- Will now show the run here instead of in invitations
 GET http://localhost:4000/users/000000000000000000000002/rsvps?type=rsvp
 
+### 20. Get Upcoming Pullups (Alice) -- Will show Morning Run because Alice is the host
+GET http://localhost:4000/users/000000000000000000000001/rsvps?type=upcoming
+
+### 21. Get Hosted Pullups (Alice) -- Will show Morning Run
+GET http://localhost:4000/users/000000000000000000000001/rsvps?type=hosted
+
+### 22. Get Upcoming Pullups (Bob) -- Will show Morning Run because Bob is invited
+GET http://localhost:4000/users/000000000000000000000002/rsvps?type=upcoming
+

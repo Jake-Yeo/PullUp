@@ -5,7 +5,12 @@ import { useCreatePullupModal } from './CreatePullupModalContext'
 import CreatePullupForm from './CreatePullupForm'
 
 function CreatePullupModal() {
-  const { isOpen, closeCreateModal } = useCreatePullupModal()
+  const { isOpen, closeCreateModal, notifyPullupCreated } = useCreatePullupModal()
+
+  const handleSuccess = () => {
+    notifyPullupCreated()
+    closeCreateModal()
+  }
 
   return (
     <Dialog
@@ -17,7 +22,7 @@ function CreatePullupModal() {
     >
       <DialogTitle id="create-event-title">Create Event</DialogTitle>
       <DialogContent dividers>
-        <CreatePullupForm onCancel={closeCreateModal} onSuccess={closeCreateModal} />
+        <CreatePullupForm onCancel={closeCreateModal} onSuccess={handleSuccess} />
       </DialogContent>
     </Dialog>
   )

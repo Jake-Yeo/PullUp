@@ -1,15 +1,17 @@
+import { useSelector } from 'react-redux'
 import { usePullupDetailsModal } from './PullupDetailsModalContext'
 import PullupDetailsForm from './PullupDetailsForm'
 import Modal from '../ui/Modal'
-import { MOCK_PULLUPS } from '../../lib/mockPullup'
-import { MOCK_USER } from '../../lib/mockUser'
+import { DEV_USER_ID } from '../../lib/mockUser'
 
 function PullupDetailsModal() {
   const { isOpen, activePullupId, closeDetailsModal } = usePullupDetailsModal()
-  
-  const pullup = MOCK_PULLUPS.find(p => p._id === activePullupId);
+  const pullups = useSelector((state) => state.pullup.pullups)
 
-  const isHost = pullup?.creator?._id === MOCK_USER.id || pullup?.creator?.id === MOCK_USER.id;
+  const pullup = pullups.find((entry) => String(entry._id) === String(activePullupId))
+
+  const creatorId = String(pullup?.creator?._id ?? pullup?.creator ?? '')
+  const isHost = creatorId === DEV_USER_ID
 
   const handleInviteFriend = () => {
     // TODO: Connect this to the invite friend modal
@@ -29,12 +31,12 @@ function PullupDetailsModal() {
       onClose={closeDetailsModal}
       titleId="event-details-title"
     >
-      <PullupDetailsForm 
-        pullup={pullup} 
-        onInviteFriend={handleInviteFriend} 
+      <PullupDetailsForm
+        pullup={pullup}
+        onInviteFriend={handleInviteFriend}
         onEdit={handleEdit}
         onInvite={handleInvite}
-        isHost={isHost} 
+        isHost={isHost}
       />
     </Modal>
   )

@@ -1,47 +1,89 @@
-import React from 'react'
-import { useState } from 'react'
-
+import { useEffect, useState } from 'react'
+import { updateUserRsvp } from '../redux/rsvp/rsvpActions'
 import './PullupCard.css'
 import './Button.css'
-
-// TODO: update image with actual photos
 import placeholder from '../assets/placeholder.png'
-
 import AttendeeIcons from './AttendeeIcons'
 
-const PullupCard = (props) => {
-  const [isClicked, setIsClicked] = useState(false);
+function PullupCard({
+  id,
+  title,
+  date,
+  time,
+  locationLabel,
+  isHost = false,
+  hasRsvpd = false,
+  userId,
+  onRsvpChange,
+  onClick,
+}) {
+  const [isGoing, setIsGoing] = useState(hasRsvpd)
+  const [isUpdating, setIsUpdating] = useState(false)
 
-  const handleCardClick = (e) => {
-    if (props.onClick) {
-      props.onClick(e);
+  useEffect(() => {
+    setIsGoing(hasRsvpd)
+  }, [hasRsvpd])
+
+  const handleCardClick = () => {
+    onClick?.(id)
+  }
+
+  const handleRsvpClick = async (event) => {
+    event.stopPropagation()
+    if (isHost || isUpdating || !userId) return
+
+    const nextRsvpd = !isGoing
+    setIsGoing(nextRsvpd)
+    setIsUpdating(true)
+
+    try {
+      await updateUserRsvp(userId, id, nextRsvpd ? 'accept' : 'reject')
+      onRsvpChange?.(id, nextRsvpd)
+    } catch (err) {
+      console.error('Error updating RSVP:', err)
+      setIsGoing(!nextRsvpd)
+    } finally {
+      setIsUpdating(false)
     }
-  };
-
-  const handleRsvpClick = (e) => {
-    e.stopPropagation();
-    setIsClicked(!isClicked);
-  };
+  }
 
   return (
-    <div className='pullupCard' onClick={handleCardClick}>
-      <img className='pullupImg' src={placeholder} />
+    <div
+      className="pullupCard"
+      onClick={handleCardClick}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          handleCardClick()
+        }
+      }}
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+    >
+      <img className="pullupImg" src={placeholder} alt="" />
 
-      <div className='pullupDetails'>
-        <h2>{props.title}</h2>
-        <p>{props.location}</p>
-        <p>{props.date}  •  {props.time}</p>
+      <div className="pullupDetails">
+        <h2>{title}</h2>
+        <p>{locationLabel}</p>
+        <p>{date}  •  {time}</p>
 
-        <div className='attendees'>
+        <div className="attendees">
           <AttendeeIcons />
         </div>
       </div>
 
-      <div className='attendeeStatus'>
-        <button className={isClicked ? 'goingBtn' : 'rsvpBtn'} onClick={handleRsvpClick}>
-          {isClicked ? "I'm Going" : "RSVP"}
-        </button>
-      </div>
+      {!isHost && (
+        <div className="attendeeStatus">
+          <button
+            type="button"
+            className={isGoing ? 'goingBtn' : 'rsvpBtn'}
+            onClick={handleRsvpClick}
+            disabled={isUpdating}
+          >
+            {isGoing ? "I'm Going" : 'RSVP'}
+          </button>
+        </div>
+      )}
     </div>
   )
 }

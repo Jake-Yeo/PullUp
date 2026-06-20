@@ -1,455 +1,232 @@
-import { useEffect, useState } from 'react'
-
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useSelector } from 'react-redux'
 import Box from '@mui/material/Box'
-
 import CircularProgress from '@mui/material/CircularProgress'
-
 import Typography from '@mui/material/Typography'
-
 import { isMockApiEnabled } from '../../api/createPullup'
-
-import { fetchFriends, fetchSocialCircles } from '../../api/userData'
-
+import { getFriends } from '../../redux/friend/friendActions'
+import { getSocialCircles } from '../../redux/socialcircle/socialCircleActions'
 import {
-
   MOCK_FRIENDS,
-
   MOCK_SOCIAL_CIRCLES,
-
   MOCK_USER,
-
   getFriendInitial,
-
 } from '../../lib/mockUser'
-
 import './InviteePicker.css'
 
-
-
 function getInitials(name) {
-
   return name
-
     .split(' ')
-
     .map((part) => part[0])
-
     .join('')
-
     .slice(0, 2)
-
     .toUpperCase()
-
 }
 
+function normalizeFriends(users) {
+  return (users ?? []).map((user) => ({
+    id: String(user._id ?? user.id),
+    name: user.name,
+  }))
+}
 
+function normalizeSocialCircles(circles) {
+  return (circles ?? []).map((circle) => ({
+    id: String(circle._id ?? circle.id),
+    name: circle.name,
+    memberIds: (circle.members ?? []).map((member) =>
+      String(member._id ?? member.id ?? member),
+    ),
+  }))
+}
 
 function InviteePicker({ selectedIds, onChange, error }) {
-
   const [isExpanded, setIsExpanded] = useState(false)
+  const hasAutoSelectedRef = useRef(false)
 
-  const [friends, setFriends] = useState(isMockApiEnabled() ? MOCK_FRIENDS : [])
+  const userId = useSelector((state) => state.user.currentUser._id) || MOCK_USER.id
+  const rawFriends = useSelector((state) => state.user.currentUser.friends)
+  const rawCircles = useSelector((state) => state.user.currentUser.socialCircles)
+  const friendLoading = useSelector((state) => state.friend.loading)
+  const circleLoading = useSelector((state) => state.socialCircle.loading)
+  const friendError = useSelector((state) => state.friend.error)
+  const circleError = useSelector((state) => state.socialCircle.error)
 
-  const [socialCircles, setSocialCircles] = useState(
-
-    isMockApiEnabled() ? MOCK_SOCIAL_CIRCLES : [],
-
+  const friends = useMemo(
+    () => (isMockApiEnabled() ? MOCK_FRIENDS : normalizeFriends(rawFriends)),
+    [rawFriends],
   )
 
-  const [isLoading, setIsLoading] = useState(!isMockApiEnabled())
+  const socialCircles = useMemo(
+    () =>
+      isMockApiEnabled()
+        ? MOCK_SOCIAL_CIRCLES
+        : normalizeSocialCircles(rawCircles),
+    [rawCircles],
+  )
 
-  const [loadWarnings, setLoadWarnings] = useState([])
+  const isLoading =
+    !isMockApiEnabled() &&
+    (friendLoading || circleLoading) &&
+    friends.length === 0 &&
+    socialCircles.length === 0
 
-
+  const loadWarnings = [
+    friendError ? String(friendError) : null,
+    circleError ? String(circleError) : null,
+  ].filter(Boolean)
 
   useEffect(() => {
-
-    if (isMockApiEnabled()) {
-
-      setFriends(MOCK_FRIENDS)
-
-      setSocialCircles(MOCK_SOCIAL_CIRCLES)
-
-      setIsLoading(false)
-
-      return undefined
-
-    }
-
-
-
-    let cancelled = false
-
-
-
-    async function loadInviteeData() {
-
-      setIsLoading(true)
-
-      setLoadWarnings([])
-
-
-
-      const [friendsResult, circlesResult] = await Promise.allSettled([
-
-        fetchFriends(MOCK_USER.id),
-
-        fetchSocialCircles(MOCK_USER.id),
-
-      ])
-
-
-
-      if (cancelled) return
-
-
-
-      const warnings = []
-
-      let loadedFriends = []
-
-
-
-      if (friendsResult.status === 'fulfilled') {
-
-        loadedFriends = friendsResult.value
-
-        setFriends(loadedFriends)
-
-      } else {
-
-        warnings.push(friendsResult.reason?.message ?? 'Failed to load friends.')
-
-        setFriends([])
-
-      }
-
-
-
-      if (circlesResult.status === 'fulfilled') {
-
-        setSocialCircles(circlesResult.value)
-
-      } else {
-
-        warnings.push(circlesResult.reason?.message ?? 'Failed to load social circles.')
-
-        setSocialCircles([])
-
-      }
-
-
-
-      if (loadedFriends.length > 0) {
-
-        onChange(loadedFriends.map((friend) => friend.id))
-
-      } else if (warnings.length > 0) {
-
-        onChange([])
-
-      }
-
-
-
-      setLoadWarnings(warnings)
-
-      setIsLoading(false)
-
-    }
-
-
-
-    loadInviteeData()
-
-
-
-    return () => {
-
-      cancelled = true
-
-    }
-
-  }, [onChange])
-
-
+    if (isMockApiEnabled() || !userId) return
+
+    getFriends(userId)
+    getSocialCircles(userId)
+  }, [userId])
+
+  useEffect(() => {
+    if (isMockApiEnabled() || hasAutoSelectedRef.current) return
+    if (friends.length === 0) return
+
+    onChange(friends.map((friend) => friend.id))
+    hasAutoSelectedRef.current = true
+  }, [friends, onChange])
 
   const selectedSet = new Set(selectedIds)
-
   const selectedFriends = friends.filter((friend) => selectedSet.has(friend.id))
 
-
-
   const toggleFriend = (friendId) => {
-
     const next = new Set(selectedSet)
-
     if (next.has(friendId)) {
-
       next.delete(friendId)
-
     } else {
-
       next.add(friendId)
-
     }
-
     onChange([...next])
-
   }
-
-
 
   const removeFriend = (friendId) => {
-
     onChange(selectedIds.filter((id) => id !== friendId))
-
   }
-
-
 
   const isCircleFullySelected = (circle) =>
-
     circle.memberIds.length > 0 && circle.memberIds.every((id) => selectedSet.has(id))
 
-
-
   const toggleCircle = (circle) => {
-
     const next = new Set(selectedSet)
-
     const fullySelected = isCircleFullySelected(circle)
 
-
-
     if (fullySelected) {
-
       circle.memberIds.forEach((id) => next.delete(id))
-
     } else {
-
       circle.memberIds.forEach((id) => next.add(id))
-
     }
 
-
-
     onChange([...next])
-
   }
-
-
 
   if (isLoading) {
-
     return (
-
       <Box className="inviteePickerLoading" sx={{ display: 'flex', alignItems: 'center', gap: 1.5, py: 1 }}>
-
         <CircularProgress size={20} />
-
         <Typography variant="body2" color="text.secondary">
-
           Loading attendees…
-
         </Typography>
-
       </Box>
-
     )
-
   }
 
-
-
   return (
-
     <div className={`inviteePicker${error ? ' inviteePickerError' : ''}`}>
-
       {loadWarnings.map((warning) => (
-
         <Typography key={warning} variant="body2" color="warning.main" sx={{ mb: 1 }}>
-
           {warning}
-
         </Typography>
-
       ))}
 
-
-
       {!isMockApiEnabled() && friends.length === 0 && loadWarnings.length === 0 && (
-
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-
           No friends found. Add friends before creating a pull-up.
-
         </Typography>
-
       )}
-
-
 
       <div className="inviteeCompactRow">
-
         <div className="inviteeSelectedList">
-
           {selectedFriends.map((friend) => (
-
             <div key={friend.id} className="inviteeChipWrap">
-
               <span className="inviteeChip" title={friend.name}>
-
                 {getInitials(friend.name)}
-
               </span>
-
               <button
-
                 type="button"
-
                 className="inviteeChipRemove"
-
                 aria-label={`Remove ${friend.name}`}
-
                 onClick={() => removeFriend(friend.id)}
-
               >
-
                 ×
-
               </button>
-
             </div>
-
           ))}
-
           <button
-
             type="button"
-
             className="inviteeAddBtn"
-
             onClick={() => setIsExpanded((open) => !open)}
-
             aria-expanded={isExpanded}
-
             aria-label={isExpanded ? 'Hide attendee picker' : 'Add attendees'}
-
           >
-
             <span className="inviteeAddBtnPlus" aria-hidden="true">+</span>
-
           </button>
-
         </div>
-
       </div>
 
-
-
       {isExpanded && (
-
         <div className="inviteeExpandedPanel">
-
           {socialCircles.length > 0 && (
-
             <div className="inviteeCircleSection">
-
               <span className="inviteeSectionLabel">Social circles</span>
-
               <div className="inviteeCircleList">
-
                 {socialCircles.map((circle) => {
-
                   const active = isCircleFullySelected(circle)
-
                   return (
-
                     <button
-
                       key={circle.id}
-
                       type="button"
-
                       className={`inviteeCircleChip${active ? ' inviteeCircleChipActive' : ''}`}
-
                       onClick={() => toggleCircle(circle)}
-
                     >
-
                       {circle.name}
-
                     </button>
-
                   )
-
                 })}
-
               </div>
-
             </div>
-
           )}
 
-
-
           <div className="inviteeFriendGrid" role="listbox" aria-multiselectable="true">
-
             {friends.map((friend) => {
-
               const isSelected = selectedSet.has(friend.id)
-
               return (
-
                 <button
-
                   key={friend.id}
-
                   type="button"
-
                   role="option"
-
                   aria-selected={isSelected}
-
                   className={`inviteeFriendCard${isSelected ? ' inviteeFriendCardSelected' : ''}`}
-
                   onClick={() => toggleFriend(friend.id)}
-
                 >
-
                   <span className="inviteeFriendAvatar" aria-hidden="true">
-
                     {getFriendInitial(friend.name)}
-
                   </span>
-
                   <span className="inviteeFriendName">{friend.name}</span>
-
                 </button>
-
               )
-
             })}
-
           </div>
-
         </div>
-
       )}
 
-
-
       {error && <p className="inviteeError">{error}</p>}
-
     </div>
-
   )
-
 }
 
-
-
 export default InviteePicker
-
-

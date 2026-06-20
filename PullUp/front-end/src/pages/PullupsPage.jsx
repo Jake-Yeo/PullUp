@@ -1,72 +1,40 @@
-import PullupCard from '../components/PullupCard'
-import { MOCK_PULLUPS } from '../lib/mockPullup'
-import { MOCK_USER } from '../lib/mockUser'
+import PullupList from '../components/PullupList'
+import { useUserPullups } from '../hooks/useUserPullups'
+import { DEV_USER_ID } from '../lib/mockUser'
 import { usePullupDetailsModal } from '../components/pullupDetails/PullupDetailsModalContext'
-
 import './PullupsPage.css'
 
 function PullupsPage() {
-  const { openDetailsModal } = usePullupDetailsModal();
-
-  const formatDate = (isoString) => {
-    const d = new Date(isoString);
-    return `${d.toLocaleString('default', { month: 'short' })} ${d.getDate()}`;
-  };
-
-  const formatTime = (isoString) => {
-    const d = new Date(isoString);
-    return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-  };
-
-  const myPullupCards = MOCK_PULLUPS
-    .filter(pullup => pullup.creator._id === MOCK_USER.id)
-    .map(pullup => (
-      <PullupCard 
-        key={pullup._id}
-        title={pullup.title} 
-        location={pullup.locationName} 
-        date={formatDate(pullup.pullupDate)} 
-        time={formatTime(pullup.pullupDate)} 
-        pullupId={pullup._id} 
-        onClick={() => openDetailsModal(pullup._id)}
-      />
-    ));
-
-  const upcomingPullupCards = MOCK_PULLUPS
-    .filter(pullup => pullup.creator._id !== MOCK_USER.id)
-    .map(pullup => (
-      <PullupCard 
-        key={pullup._id}
-        title={pullup.title} 
-        location={pullup.locationName} 
-        date={formatDate(pullup.pullupDate)} 
-        time={formatTime(pullup.pullupDate)} 
-        pullupId={pullup._id} 
-        onClick={() => openDetailsModal(pullup._id)}
-      />
-    ));
+  const { openDetailsModal } = usePullupDetailsModal()
+  const { upcoming, hosted, loading, error } = useUserPullups(DEV_USER_ID)
 
   return (
     <>
       <div className='myPullups'>
         <h1>My Pullups</h1>
-        <div className='pullups'>
-          {myPullupCards}
-        </div>
+        <PullupList
+          pullups={hosted}
+          loading={loading}
+          error={error}
+          emptyMessage="No hosted pullups yet"
+          userId={DEV_USER_ID}
+          onPullupClick={openDetailsModal}
+          className="pullups"
+        />
       </div>
 
       <div className='upcomingPullups'>
         <h1>Upcoming Pullups</h1>
-        <div className='pullups'>
-          {upcomingPullupCards}
-        </div>
+        <PullupList
+          pullups={upcoming}
+          loading={loading}
+          error={error}
+          emptyMessage="No upcoming pullups"
+          userId={DEV_USER_ID}
+          onPullupClick={openDetailsModal}
+          className="pullups"
+        />
       </div>
-
-
-      {/* <h1>My Pullups Placeholder page</h1>
-      <p className="pullupsPlaceholder">
-        A placeholder page for the pullups page.
-      </p> */}
     </>
   )
 }
