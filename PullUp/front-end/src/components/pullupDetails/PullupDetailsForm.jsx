@@ -148,7 +148,7 @@ const PullupDetailsForm = ({
         <div className="button-row" style={{ marginTop: 'auto', alignSelf: 'center', width: '100%' }}>
           <InviteModalProvider>
             <InviteModal />
-              <InviteButton pullup={pullup} onInvite={onInvite} isHost={isHost} />
+              <InviteButton pullup={pullup} onInvite={onInvite} isHost={isHost} isGoing={isGoing}/>
         </InviteModalProvider>
           <button className={`rsvp-button ${isGoing ? 'going' : ''}`} onClick={onRsvp}>
             {isGoing ? "I'm Going" : 'RSVP'}
