@@ -25,11 +25,11 @@ Stop: `docker compose down [-v --remove-orphans]`
 - api: http://localhost:4000/
 
 ## .env Files
-- [ ] env files uploaded to Canvas
-- PullUp/front-end/.env
-- PullUp/api/.env
-- PullUp/mongo/.env-mongo
-- PullUp/mongo/.env-mongo-express
+- [ ] env files emailed to TA via zip-file
+- Please move the `.env` file located in `frontend env` in the e-mail zip to `PullUp/front-end/.env`
+- Please move the `.env` file located in the root of the e-mail zip to `PullUp/api/.env`
+- Please move the `.env-mongo` file located in the root of the e-mail zip to `PullUp/mongo/.env-mongo`
+- Please move the `.env-mongo-express` file located in the root of the e-mail zip to `PullUp/mongo/.env-mongo-express`
 
 ## Milestone 2 Functionality
 #### Create Pullup Flow – Core functionality
