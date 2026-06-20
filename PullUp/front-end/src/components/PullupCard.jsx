@@ -2,42 +2,50 @@ import { useEffect, useState } from 'react'
 import { updateUserRsvp } from '../redux/rsvp/rsvpActions'
 import './PullupCard.css'
 import './Button.css'
-import { useSelector } from 'react-redux'
-import { updateUserRsvp } from '../redux/rsvp/rsvpActions'
-
-// TODO: update image with actual photos
 import placeholder from '../assets/placeholder.png'
 import AttendeeIcons from './AttendeeIcons'
 
-const PullupCard = ({ title, location, date, pullupId, onClick, time }) => {
-  const pullups = useSelector((state) => state.pullup.pullups);
-  const currentUser = useSelector((state) => state.user.currentUser);
-  const currentPullup = pullups.find((pullup) => pullup._id === pullupId);
-  const rsvpdToCurrentPullup = currentPullup?.invitees.find(
-    (invitee) => invitee.inviteeId._id === currentUser._id
-  )?.rsvp ?? false;
+function PullupCard({
+  id,
+  title,
+  date,
+  time,
+  locationLabel,
+  isHost = false,
+  hasRsvpd = false,
+  userId,
+  onRsvpChange,
+  onClick,
+}) {
+  const [isGoing, setIsGoing] = useState(hasRsvpd)
+  const [isUpdating, setIsUpdating] = useState(false)
+
+  useEffect(() => {
+    setIsGoing(hasRsvpd)
+  }, [hasRsvpd])
 
   const handleCardClick = () => {
     onClick?.(id)
   }
 
-  const handleRsvpClick = (e) => {
-    e.stopPropagation();
-    const helper = async () => {
-      try {
-        if (rsvpdToCurrentPullup) {
-          console.log("Rejecting RSVP for", pullupId);
-          await updateUserRsvp(currentUser._id, pullupId, 'reject');
-        } else {
-          console.log("Accepting RSVP for", pullupId);
-          await updateUserRsvp(currentUser._id, pullupId, 'accept');
-        }
-      } catch (error) {
-        console.error("Failed to update RSVP:", error);
-      }
+  const handleRsvpClick = async (event) => {
+    event.stopPropagation()
+    if (isHost || isUpdating || !userId) return
+
+    const nextRsvpd = !isGoing
+    setIsGoing(nextRsvpd)
+    setIsUpdating(true)
+
+    try {
+      await updateUserRsvp(userId, id, nextRsvpd ? 'accept' : 'reject')
+      onRsvpChange?.(id, nextRsvpd)
+    } catch (err) {
+      console.error('Error updating RSVP:', err)
+      setIsGoing(!nextRsvpd)
+    } finally {
+      setIsUpdating(false)
     }
-    helper();
-  };
+  }
 
   return (
     <div
@@ -64,11 +72,18 @@ const PullupCard = ({ title, location, date, pullupId, onClick, time }) => {
         </div>
       </div>
 
-      <div className='attendeeStatus'>
-        <button className={rsvpdToCurrentPullup ? 'goingBtn' : 'rsvpBtn'} onClick={handleRsvpClick}>
-          {rsvpdToCurrentPullup ? "I'm Going" : "RSVP"}
-        </button>
-      </div>
+      {!isHost && (
+        <div className="attendeeStatus">
+          <button
+            type="button"
+            className={isGoing ? 'goingBtn' : 'rsvpBtn'}
+            onClick={handleRsvpClick}
+            disabled={isUpdating}
+          >
+            {isGoing ? "I'm Going" : 'RSVP'}
+          </button>
+        </div>
+      )}
     </div>
   )
 }
