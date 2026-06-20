@@ -171,36 +171,31 @@ const PullupDetailsForm = ({
                 </div>
             </div>
 
-            {(pullup.description || isEditing) && (
-                <div className="pullup-section description-section">
-                    {isEditing ? (
-                        <textarea
-                            value={editDescription}
-                            onChange={(e) => setEditDescription(e.target.value)}
-                            style={{ width: '100%', minHeight: '60px', fontFamily: 'inherit', resize: 'vertical', padding: '8px', border: '1px solid #ccc', borderRadius: '4px', boxSizing: 'border-box', backgroundColor: 'white', color: 'black' }}
-                            placeholder="Description"
-                        />
-                    ) : (
-                        <p>{pullup.description}</p>
-                    )}
-                </div>
-            )}
-            {isHost ? (
-                <InviteModalProvider>
-          <InviteModal />
-          <div className="button-row" style={{ marginTop: 'auto', alignSelf: 'center', width: '100%' }}>
-            <InviteButton pullup={pullup} onInvite={onInvite} isHost={isHost} />
-                    </div>
-                </InviteModalProvider>
+      {(pullup.description || isEditing) && (
+        <div className="pullup-section description-section">
+            {isEditing ? (
+                <textarea
+                    value={editDescription}
+                    onChange={(e) => setEditDescription(e.target.value)}
+                    style={{ width: '100%', minHeight: '60px', fontFamily: 'inherit', resize: 'vertical', padding: '8px', border: '1px solid #ccc', borderRadius: '4px', boxSizing: 'border-box', backgroundColor: 'white', color: 'black' }}
+                    placeholder="Description"
+                />
             ) : (
-                <div className="button-row" style={{ marginTop: 'auto', alignSelf: 'center', width: '100%' }}>
-                    <button className={`rsvp-button ${isGoing ? 'going' : ''}`} onClick={onRsvp}>
-                        {isGoing ? "I'm Going" : 'RSVP'}
-                    </button>
-                </div>
+                <p>{pullup.description}</p>
             )}
         </div>
-    );
+      )}
+      <div className="button-row" style={{ marginTop: 'auto', alignSelf: 'center', width: '100%' }}>
+          <InviteModalProvider>
+            <InviteModal />
+              <InviteButton pullup={pullup} onInvite={onInvite} isHost={isHost} isGoing={isGoing}/>
+        </InviteModalProvider>
+          <button className={`rsvp-button ${isGoing ? 'going' : ''}`} onClick={onRsvp}>
+            {isGoing ? "I'm Going" : 'RSVP'}
+          </button>
+        </div>
+    </div>
+  );
 };
 
 export default PullupDetailsForm;
