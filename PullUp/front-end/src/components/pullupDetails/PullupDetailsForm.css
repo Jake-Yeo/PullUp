@@ -163,13 +163,12 @@
 .invite-button {
   background-color: #555555;
   color: white;
-  border: none;
+  border: var(--btn-border);
   border-radius: 12px;
   padding: 16px 32px;
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
-  margin-top: auto;
   align-self: center;
   transition: background-color 0.2s;
   flex: 1;
