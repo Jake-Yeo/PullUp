@@ -3,6 +3,7 @@ import './PullupDetailsForm.css';
 import InviteButton from './InviteButton.jsx'
 import { InviteModalProvider } from './InviteModalContext.jsx';
 import InviteModal from './InviteModal.jsx';
+import { updatePullup } from '../../redux/pullup/pullupActions.js';
 
 const PullupDetailsForm = ({
   pullup,
@@ -15,7 +16,28 @@ const PullupDetailsForm = ({
 }) => {
   const [isEditing, setIsEditing] = useState(false);
 
-    if (!pullup) return <div className="pullup-details-container">Loading...</div>;
+  const [editTitle, setEditTitle] = useState('');
+  const [editDate, setEditDate] = useState('');
+  const [editTime, setEditTime] = useState('');
+  const [editLocation, setEditLocation] = useState('');
+  const [editDescription, setEditDescription] = useState('');
+
+  useEffect(() => {
+      if (pullup) {
+          const dateObj = new Date(pullup.pullupDate || Date.now());
+          setEditTitle(pullup.title || '');
+          setEditDate(dateObj.toISOString().split('T')[0]);
+          const timeStr = dateObj.toTimeString().substring(0, 5);
+          setEditTime(timeStr);
+          setEditLocation(typeof pullup.location === 'string' 
+              ? pullup.location 
+              : pullup.location?.lat ? `${pullup.location.lat}, ${pullup.location.lng}` 
+              : '');
+          setEditDescription(pullup.description || '');
+      }
+  }, [pullup]);
+
+  if (!pullup) return <div className="pullup-details-container">Loading...</div>;
 
     const dateObject = new Date(pullup.pullupDate || Date.now());
     const formattedDate = dateObject.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
