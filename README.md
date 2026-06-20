@@ -25,7 +25,7 @@ Stop: `docker compose down [-v --remove-orphans]`
 - api: http://localhost:4000/
 
 ## .env Files
-- [ ] env files emailed to TA via zip-file
+- [] env files emailed to TA via zip-file
 - Please move the `.env` file located in `frontend env` in the e-mail zip to `PullUp/front-end/.env`
 - Please move the `.env` file located in the root of the e-mail zip to `PullUp/api/.env`
 - Please move the `.env-mongo` file located in the root of the e-mail zip to `PullUp/mongo/.env-mongo`
@@ -65,6 +65,10 @@ Stop: `docker compose down [-v --remove-orphans]`
 - Not implemented yet
 
 ## Test Plan
+[See test plan here](/doc/test-plan.md)
+
+## M2 MVP Scope
+[See M2 mvp scope here](/doc/m2-mvp-scope.md)
 
 ## Bug List 
 See issues page
