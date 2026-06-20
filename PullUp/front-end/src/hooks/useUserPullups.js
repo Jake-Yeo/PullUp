@@ -6,9 +6,10 @@ import { useCreatePullupModal } from '../components/createPullup/CreatePullupMod
 
 export function useUserPullups(userId) {
   const { pullupsRefreshKey } = useCreatePullupModal()
+  const allPullups = useSelector((state) => state.pullup.pullups)
   const upcomingRaw = useSelector((state) => state.rsvp.listsByType.upcoming)
   const hostedRaw = useSelector((state) => state.rsvp.listsByType.hosted)
-  const loading = useSelector((state) => state.rsvp.loading)
+  const listsLoading = useSelector((state) => state.rsvp.listsLoading)
   const error = useSelector((state) => state.rsvp.error)
 
   const loadPullups = useCallback(async () => {
@@ -30,19 +31,25 @@ export function useUserPullups(userId) {
   }, [userId, pullupsRefreshKey, loadPullups])
 
   const upcoming = useMemo(
-    () => upcomingRaw.map((pullup) => formatPullupForCard(pullup, userId)),
-    [upcomingRaw, userId],
+    () => upcomingRaw.map((rawPullup) => {
+      const latest = allPullups.find(p => p._id === rawPullup._id) || rawPullup;
+      return formatPullupForCard(latest, userId);
+    }),
+    [upcomingRaw, allPullups, userId],
   )
 
   const hosted = useMemo(
-    () => hostedRaw.map((pullup) => formatPullupForCard(pullup, userId)),
-    [hostedRaw, userId],
+    () => hostedRaw.map((rawPullup) => {
+      const latest = allPullups.find(p => p._id === rawPullup._id) || rawPullup;
+      return formatPullupForCard(latest, userId);
+    }),
+    [hostedRaw, allPullups, userId],
   )
 
   return {
     upcoming,
     hosted,
-    loading,
+    loading: listsLoading,
     error,
     refetch: loadPullups,
   }
