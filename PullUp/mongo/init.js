@@ -25,6 +25,8 @@ const circle1Id = ObjectId("000000000000000000000011");
 const request1Id = ObjectId("000000000000000000000021");
 const request2Id = ObjectId("000000000000000000000022");
 const pullup1Id = ObjectId("000000000000000000000031");
+const pullup2Id = ObjectId("000000000000000000000032");
+const pullup3Id = ObjectId("000000000000000000000033");
 
 db.users.insertMany([
     { _id: user1Id, name: "Alice", email: "alice@example.com", age: 25, friends: [user3Id], socialCircles: [{ _id: circle1Id, name: "Alice's Run Club", members: [user3Id] }] },
@@ -38,7 +40,7 @@ db.friendrequests.insertMany([
     { _id: request2Id, requesterId: user4Id, requesteeId: user1Id }
 ]);
 
-db.pullups.insertOne({
+db.pullups.insertMany([{
     _id: pullup1Id,
     title: "Morning Run",
     pullupDate: new Date("2026-06-25T10:00:00Z"),
@@ -49,6 +51,31 @@ db.pullups.insertOne({
         { inviteeId: user3Id, rsvp: true }
     ],
     album: {}
-});
+},
+{
+    _id: pullup2Id,
+    title: "Movie Night",
+    pullupDate: new Date("2026-08-23T10:20:00Z"),
+    allowPlusOnes: true,
+    creator: user2Id,
+    invitees: [
+        { inviteeId: user1Id, rsvp: false },
+        { inviteeId: user3Id, rsvp: true }
+    ],
+    album: {}
+},
+{
+    _id: pullup3Id,
+    title: "Study Session",
+    pullupDate: new Date("2026-09-23T10:21:00Z"),
+    allowPlusOnes: true,
+    creator: user3Id,
+    invitees: [
+        { inviteeId: user1Id, rsvp: true },
+        { inviteeId: user2Id, rsvp: false }
+    ],
+    album: {}
+}
+]);
 
 print("Seed data successfully inserted!");
