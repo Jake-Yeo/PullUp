@@ -8,7 +8,7 @@ export function useUserPullups(userId) {
   const { pullupsRefreshKey } = useCreatePullupModal()
   const upcomingRaw = useSelector((state) => state.rsvp.listsByType.upcoming)
   const hostedRaw = useSelector((state) => state.rsvp.listsByType.hosted)
-  const loading = useSelector((state) => state.rsvp.loading)
+  const listsLoading = useSelector((state) => state.rsvp.listsLoading)
   const error = useSelector((state) => state.rsvp.error)
 
   const loadPullups = useCallback(async () => {
@@ -42,7 +42,7 @@ export function useUserPullups(userId) {
   return {
     upcoming,
     hosted,
-    loading,
+    loading: listsLoading,
     error,
     refetch: loadPullups,
   }
