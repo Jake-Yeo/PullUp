@@ -73,40 +73,29 @@ export const updateUserRsvpThunk = createAsyncThunk(
 const rsvpSlice = createSlice({
     name: "rsvp",
     initialState: {
-        loading: false,
+        listsLoading: false,
         error: null,
         listsByType: emptyListsByType(),
     },
     reducers: {},
     extraReducers: (builder) => {
         builder
+            .addCase(getUserRsvpsThunk.pending, (state) => {
+                state.listsLoading = true;
+                state.error = null;
+            })
             .addCase(getUserRsvpsThunk.fulfilled, (state, action) => {
                 const { type } = action.meta.arg;
                 state.listsByType[type] = action.payload;
+                state.listsLoading = false;
+            })
+            .addCase(getUserRsvpsThunk.rejected, (state, action) => {
+                state.listsLoading = false;
+                state.error = action.payload;
             })
             .addCase(updateUserRsvpThunk.fulfilled, (state, action) => {
                 updatePullupInLists(state.listsByType, action.payload);
-            })
-            .addMatcher(
-                (action) => action.type.startsWith('rsvp/') && action.type.endsWith('/pending'),
-                (state) => {
-                    state.loading = true;
-                    state.error = null;
-                }
-            )
-            .addMatcher(
-                (action) => action.type.startsWith('rsvp/') && action.type.endsWith('/rejected'),
-                (state, action) => {
-                    state.loading = false;
-                    state.error = action.payload;
-                }
-            )
-            .addMatcher(
-                (action) => action.type.startsWith('rsvp/') && action.type.endsWith('/fulfilled'),
-                (state) => {
-                    state.loading = false;
-                }
-            );
+            });
     },
 });
 

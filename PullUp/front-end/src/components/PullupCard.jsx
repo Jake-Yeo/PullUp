@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { memo, useEffect, useState } from 'react'
 import { updateUserRsvp } from '../redux/rsvp/rsvpActions'
 import './PullupCard.css'
 import './Button.css'
@@ -88,4 +88,4 @@ function PullupCard({
   )
 }
 
-export default PullupCard
+export default memo(PullupCard)
