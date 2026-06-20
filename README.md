@@ -26,7 +26,18 @@ PullUp/mongo/.env-mongo
 PullUp/mongo/.env-mongo-express
 
 ## Milestone 2 Functionality
+### Documentation
 
+### Docker
+
+### MVP
+
+### Standard Features
+
+### Test Plan 
+
+### Bug List as Github Issues
+Rate each issue from P5-0
 
 
 
