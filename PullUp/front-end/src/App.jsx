@@ -1,12 +1,16 @@
 import { Routes, Route } from 'react-router-dom'
 import AppLayout from './components/layout/AppLayout'
+
 import DashboardPage from './pages/DashboardPage'
 import FriendsPage from './pages/FriendsPage'
 import PullupsPage from './pages/PullupsPage'
+import MapsPage from './pages/MapsPage'
+
 import CreatePullupModal from './components/createPullup/CreatePullupModal'
 import { CreatePullupModalProvider } from './components/createPullup/CreatePullupModalContext'
 import PullupDetailsModal from './components/pullupDetails/PullupDetailsModal'
 import { PullupDetailsModalProvider } from './components/pullupDetails/PullupDetailsModalContext'
+
 import AppDataLoader from './redux/AppDataLoader'
 
 import './App.css'
@@ -22,6 +26,7 @@ function App() {
             <Route element={<AppLayout />}>
               <Route path="friends" element={<FriendsPage />} />
               <Route path="pullups" element={<PullupsPage />} />
+              <Route path="map" element={<MapsPage />} />
             </Route>
           </Routes>
           <CreatePullupModal />

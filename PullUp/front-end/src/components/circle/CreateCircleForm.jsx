@@ -3,6 +3,8 @@ import Box from '@mui/material/Box'
 import TextField from '@mui/material/TextField'
 import Button from '@mui/material/Button'
 import FriendSelector from '../circle/FriendSelector.jsx'
+import { createSocialCircle, updateSocialCircle } from '../../redux/socialcircle/socialCircleActions.js'
+import { useSelector } from 'react-redux'
 
 const style = {
     position: 'absolute',
@@ -21,14 +23,16 @@ const style = {
 };
 
 const CreateCircleForm = ({ handleClose }) => {
+    const userId = useSelector(state => state.user.currentUser._id)
     const [circleName, setCircleName] = useState('')
     const [selectedInvitees, setSelectedInvitees] = useState([])
     const [fieldErrors, setFieldErrors] = useState({})
+    const isCreateDisabled = !circleName.trim() || selectedInvitees.length === 0
 
     const handleSendRequest = () => {
-        // TODO: submit circle name and selectedInvitees
-        console.log(`Circle Name: ${circleName}`)
-        console.log(`Selected Invitees: ${selectedInvitees.join(', ')}`)
+        console.log(`Selected Invitees: ${selectedInvitees}`)
+        if (isCreateDisabled) return
+        createSocialCircle(userId, circleName, selectedInvitees)
         handleClose()
     }
 
@@ -56,7 +60,8 @@ const CreateCircleForm = ({ handleClose }) => {
             <Button
                 fullWidth
                 variant="contained"
-                onClick={handleSendRequest}
+                disabled={isCreateDisabled}
+                onClick={() => handleSendRequest()}
                 sx={{ mt: 2 }}
             >
                 Create Circle

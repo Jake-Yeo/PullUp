@@ -231,7 +231,7 @@ export const createSocialCircle = async (req, res) => {
     try {
         const user_id = req.validatedUserId;
 
-        const { name } = req.body;
+        const { name, circleMembers } = req.body;
 
         if (!name) {
             return res.status(400).json({ error: "Social circle name is required" });
@@ -244,7 +244,7 @@ export const createSocialCircle = async (req, res) => {
 
         const newCircle = {
             name: name.trim(),
-            members: []
+            members: circleMembers || []
         };
 
         user.socialCircles.push(newCircle);
