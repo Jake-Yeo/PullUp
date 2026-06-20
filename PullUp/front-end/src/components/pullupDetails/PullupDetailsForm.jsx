@@ -4,7 +4,15 @@ import InviteButton from './InviteButton.jsx'
 import { InviteModalProvider } from './InviteModalContext.jsx';
 import InviteModal from './InviteModal.jsx';
 
-const PullupDetailsForm = ({ pullup, onInviteFriend, onEdit, onInvite, isHost }) => {
+const PullupDetailsForm = ({
+  pullup,
+  onInviteFriend,
+  onEdit,
+  onInvite,
+  onRsvp,
+  isHost,
+  isGoing,
+}) => {
   const [isEditing, setIsEditing] = useState(false);
 
   if (!pullup) return <div className="pullup-details-container">Loading...</div>;
@@ -137,12 +145,20 @@ const PullupDetailsForm = ({ pullup, onInviteFriend, onEdit, onInvite, isHost })
           )}
         </div>
       )}
+      {isHost ? (
         <InviteModalProvider>
-          <InviteModal/>
+          <InviteModal />
           <div className="button-row" style={{ marginTop: 'auto', alignSelf: 'center', width: '100%' }}>
             <InviteButton pullup={pullup} onInvite={onInvite} isHost={isHost} />
           </div>
         </InviteModalProvider>
+      ) : (
+        <div className="button-row" style={{ marginTop: 'auto', alignSelf: 'center', width: '100%' }}>
+          <button className={`rsvp-button ${isGoing ? 'going' : ''}`} onClick={onRsvp}>
+            {isGoing ? "I'm Going" : 'RSVP'}
+          </button>
+        </div>
+      )}
     </div>
   );
 };
