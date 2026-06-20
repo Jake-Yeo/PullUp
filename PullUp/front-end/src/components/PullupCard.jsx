@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { memo, useEffect, useState } from 'react'
 import { updateUserRsvp } from '../redux/rsvp/rsvpActions'
 import './PullupCard.css'
 import './Button.css'
@@ -13,6 +13,7 @@ function PullupCard({
   locationLabel,
   isHost = false,
   hasRsvpd = false,
+  attendees = [],
   userId,
   onRsvpChange,
   onClick,
@@ -68,7 +69,7 @@ function PullupCard({
         <p>{date}  •  {time}</p>
 
         <div className="attendees">
-          <AttendeeIcons />
+          <AttendeeIcons attendees={attendees} />
         </div>
       </div>
 
@@ -88,4 +89,4 @@ function PullupCard({
   )
 }
 
-export default PullupCard
+export default memo(PullupCard)

@@ -2,8 +2,9 @@ import { useState } from 'react'
 import Box from '@mui/material/Box'
 import TextField from '@mui/material/TextField'
 import Button from '@mui/material/Button'
-import FriendSelector from '../circle/FriendSelector.jsx'
-import { createSocialCircle, updateSocialCircle } from '../../redux/socialcircle/socialCircleActions.js'
+import Typography from '@mui/material/Typography'
+import InviteePicker from '../invitee/InviteePicker'
+import { createSocialCircle } from '../../redux/socialcircle/socialCircleActions.js'
 import { useSelector } from 'react-redux'
 
 const style = {
@@ -27,13 +28,21 @@ const CreateCircleForm = ({ handleClose }) => {
     const [circleName, setCircleName] = useState('')
     const [selectedInvitees, setSelectedInvitees] = useState([])
     const [fieldErrors, setFieldErrors] = useState({})
-    const isCreateDisabled = !circleName.trim() || selectedInvitees.length === 0
+    const [submitting, setSubmitting] = useState(false)
+    const isCreateDisabled = submitting || !circleName.trim() || selectedInvitees.length === 0
 
-    const handleSendRequest = () => {
-        console.log(`Selected Invitees: ${selectedInvitees}`)
+    const handleSendRequest = async () => {
         if (isCreateDisabled) return
-        createSocialCircle(userId, circleName, selectedInvitees)
-        handleClose()
+        setSubmitting(true)
+        setFieldErrors({})
+        try {
+            await createSocialCircle(userId, circleName, selectedInvitees)
+            handleClose()
+        } catch (error) {
+            setFieldErrors({ submit: error.message || 'Failed to create circle' })
+        } finally {
+            setSubmitting(false)
+        }
     }
 
     return (
@@ -50,12 +59,21 @@ const CreateCircleForm = ({ handleClose }) => {
 
             <Box sx={{ mt: 3 }}>
                 <h2>Invite Members</h2>
-                <FriendSelector
+                <InviteePicker
                     selectedIds={selectedInvitees}
                     onChange={setSelectedInvitees}
                     error={fieldErrors.invitees}
+                    autoSelectAll={false}
+                    showSocialCircles={false}
+                    emptyMessage="No friends found. Add friends before creating a circle."
                 />
             </Box>
+
+            {fieldErrors.submit && (
+                <Typography variant="body2" color="error">
+                    {fieldErrors.submit}
+                </Typography>
+            )}
 
             <Button
                 fullWidth
@@ -64,7 +82,7 @@ const CreateCircleForm = ({ handleClose }) => {
                 onClick={() => handleSendRequest()}
                 sx={{ mt: 2 }}
             >
-                Create Circle
+                {submitting ? 'Creating…' : 'Create Circle'}
             </Button>
         </Box>
     )
