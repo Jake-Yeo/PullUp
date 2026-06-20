@@ -1,25 +1,49 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import './PullupDetailsForm.css';
 import { updatePullup } from '../../redux/pullup/pullupActions';
 
 const PullupDetailsForm = ({ pullup, onInviteFriend, onEdit, onRsvp, isHost, isGoing }) => {
     const [isEditing, setIsEditing] = useState(false);
 
+    const [editTitle, setEditTitle] = useState('');
+    const [editDate, setEditDate] = useState('');
+    const [editTime, setEditTime] = useState('');
+    const [editLocation, setEditLocation] = useState('');
+    const [editDescription, setEditDescription] = useState('');
+
+    useEffect(() => {
+        if (pullup) {
+            const dateObj = new Date(pullup.pullupDate || Date.now());
+            setEditTitle(pullup.title || '');
+            setEditDate(dateObj.toISOString().split('T')[0]);
+            const timeStr = dateObj.toTimeString().substring(0, 5);
+            setEditTime(timeStr);
+            setEditLocation(typeof pullup.location === 'string' 
+                ? pullup.location 
+                : pullup.location?.lat ? `${pullup.location.lat}, ${pullup.location.lng}` 
+                : '');
+            setEditDescription(pullup.description || '');
+        }
+    }, [pullup]);
+
     if (!pullup) return <div className="pullup-details-container">Loading...</div>;
 
     const dateObject = new Date(pullup.pullupDate || Date.now());
-    const dateString = dateObject.toLocaleDateString().split('T')[0];
-    const timeString = dateObject.toLocaleTimeString().substring(0, 5);
-
     const formattedDate = dateObject.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
     const formattedTime = dateObject.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 
     const onEditClick = () => {
         const helper = async () => {
             if (isEditing) {
-                //updatePullup = async (pullupId, title, pullupDate, allowPlusOnes, description, lat, lng)
+                try {
+                    const combinedDateTime = new Date(`${editDate}T${editTime}`).toISOString();
 
-                setIsEditing(false);
+                    await updatePullup(pullup._id, editTitle, combinedDateTime, pullup.allowPlusOnes, editDescription, undefined, undefined);
+
+                    setIsEditing(false);
+                } catch (error) {
+                    console.error("Failed to update pullup:", error);
+                }
             } else {
                 setIsEditing(true);
             }
@@ -44,7 +68,8 @@ const PullupDetailsForm = ({ pullup, onInviteFriend, onEdit, onRsvp, isHost, isG
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                     {isEditing ? (
                         <input
-                            defaultValue={pullup.title}
+                            value={editTitle}
+                            onChange={(e) => setEditTitle(e.target.value)}
                             style={{ fontSize: '20px', fontWeight: 700, width: '100%', marginBottom: '8px', padding: '4px', border: '1px solid #ccc', borderRadius: '4px', backgroundColor: 'white', color: 'black' }}
                         />
                     ) : (
@@ -109,8 +134,8 @@ const PullupDetailsForm = ({ pullup, onInviteFriend, onEdit, onRsvp, isHost, isG
                     <div className="info-text">
                         {isEditing ? (
                             <>
-                                <input type="date" defaultValue={dateString} style={{ marginBottom: '4px', padding: '2px', border: '1px solid #ccc', borderRadius: '4px', backgroundColor: 'white', color: 'black' }} />
-                                <input type="time" defaultValue={timeString} style={{ padding: '2px', border: '1px solid #ccc', borderRadius: '4px', backgroundColor: 'white', color: 'black' }} />
+                                <input type="date" value={editDate} onChange={(e) => setEditDate(e.target.value)} style={{ marginBottom: '4px', padding: '2px', border: '1px solid #ccc', borderRadius: '4px', backgroundColor: 'white', color: 'black' }} />
+                                <input type="time" value={editTime} onChange={(e) => setEditTime(e.target.value)} style={{ padding: '2px', border: '1px solid #ccc', borderRadius: '4px', backgroundColor: 'white', color: 'black' }} />
                             </>
                         ) : (
                             <>
@@ -127,7 +152,7 @@ const PullupDetailsForm = ({ pullup, onInviteFriend, onEdit, onRsvp, isHost, isG
                     </div>
                     <div className="info-text" style={{ flex: 1 }}>
                         {isEditing ? (
-                            <input defaultValue={locationString} style={{ width: '100%', padding: '4px', border: '1px solid #ccc', borderRadius: '4px', boxSizing: 'border-box', backgroundColor: 'white', color: 'black' }} />
+                            <input value={editLocation} onChange={(e) => setEditLocation(e.target.value)} style={{ width: '100%', padding: '4px', border: '1px solid #ccc', borderRadius: '4px', boxSizing: 'border-box', backgroundColor: 'white', color: 'black' }} />
                         ) : (
                             <span>{locationString}</span>
                         )}
@@ -139,7 +164,8 @@ const PullupDetailsForm = ({ pullup, onInviteFriend, onEdit, onRsvp, isHost, isG
                 <div className="pullup-section description-section">
                     {isEditing ? (
                         <textarea
-                            defaultValue={pullup.description}
+                            value={editDescription}
+                            onChange={(e) => setEditDescription(e.target.value)}
                             style={{ width: '100%', minHeight: '60px', fontFamily: 'inherit', resize: 'vertical', padding: '8px', border: '1px solid #ccc', borderRadius: '4px', boxSizing: 'border-box', backgroundColor: 'white', color: 'black' }}
                             placeholder="Description"
                         />
