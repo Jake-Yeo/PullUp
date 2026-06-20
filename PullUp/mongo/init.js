@@ -48,6 +48,7 @@ db.pullups.insertMany([{
     creator: user1Id,
     invitees: [
         { inviteeId: user2Id, rsvp: false },
+        { inviteeId: user1Id, rsvp: false },
         { inviteeId: user3Id, rsvp: true }
     ],
     album: {}
@@ -60,7 +61,8 @@ db.pullups.insertMany([{
     creator: user2Id,
     invitees: [
         { inviteeId: user1Id, rsvp: false },
-        { inviteeId: user3Id, rsvp: true }
+        { inviteeId: user3Id, rsvp: true },
+        { inviteeId: user2Id, rsvp: true }
     ],
     album: {}
 },
@@ -72,6 +74,7 @@ db.pullups.insertMany([{
     creator: user3Id,
     invitees: [
         { inviteeId: user1Id, rsvp: true },
+        { inviteeId: user3Id, rsvp: true },
         { inviteeId: user2Id, rsvp: false }
     ],
     album: {}

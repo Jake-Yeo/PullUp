@@ -136,19 +136,11 @@
   width: 100%;
 }
 
-.invite-button-row {
-  display: flex;
-  gap: 12px;
-  margin-top: auto;
-  align-self: center;
-  width: 50%;
-  padding: 4px;
-}
-
-.invite-button {
-  background-color: #007bff;
-  color: white;
-  border: none;
+.rsvp-button {
+  width: 100%;
+  color: var(--text-secondary);
+  background-color: var(--btn-fill);
+  border: var(--btn-border);
   border-radius: 12px;
   padding: 16px 32px;
   font-size: 15px;
@@ -158,8 +150,33 @@
   transition: background-color 0.2s;
 }
 
+.rsvp-button.going {
+  color: white;
+  background-color: var(--accent);
+  border: 2px solid var(--accent);
+}
+
+.rsvp-button:hover {
+  opacity: 0.9;
+}
+
+.invite-button {
+  background-color: #555555;
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 16px 32px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: auto;
+  align-self: center;
+  transition: background-color 0.2s;
+  flex: 1;
+}
+
 .invite-button:hover {
-  background-color: #0056b3;
+  background-color: #333333;
 }
 
 .invite-button:disabled {

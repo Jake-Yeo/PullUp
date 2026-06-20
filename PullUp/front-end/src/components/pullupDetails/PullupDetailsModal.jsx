@@ -3,14 +3,24 @@ import { usePullupDetailsModal } from './PullupDetailsModalContext'
 import PullupDetailsForm from './PullupDetailsForm'
 import Modal from '../ui/Modal'
 import { DEV_USER_ID } from '../../lib/mockUser'
+import { updateUserRsvp } from '../../redux/rsvp/rsvpActions'
 
 function PullupDetailsModal() {
   const { isOpen, activePullupId, closeDetailsModal } = usePullupDetailsModal()
   const pullups = useSelector((state) => state.pullup.pullups)
+  const currentUser = useSelector((state) => state.user.currentUser)
 
-  const pullup = pullups.find((entry) => String(entry._id) === String(activePullupId))
+  const currentPullup = pullups.find(
+    (pullup) => String(pullup._id) === String(activePullupId),
+  )
 
-  const creatorId = String(pullup?.creator?._id ?? pullup?.creator ?? '')
+  const rsvpdToCurrentPullup =
+    currentPullup?.invitees?.find(
+      (invitee) =>
+        String(invitee.inviteeId?._id ?? invitee.inviteeId) === String(currentUser._id),
+    )?.rsvp ?? false
+
+  const creatorId = String(currentPullup?.creator?._id ?? currentPullup?.creator ?? '')
   const isHost = creatorId === DEV_USER_ID
 
   const handleInviteFriend = () => {
@@ -25,6 +35,23 @@ function PullupDetailsModal() {
 
   }
 
+  const handleRsvp = () => {
+    const helper = async () => {
+      if (!currentPullup || !currentUser._id) return
+
+      try {
+        if (rsvpdToCurrentPullup) {
+          await updateUserRsvp(currentUser._id, currentPullup._id, 'reject')
+        } else {
+          await updateUserRsvp(currentUser._id, currentPullup._id, 'accept')
+        }
+      } catch (error) {
+        console.error('Failed to update RSVP:', error)
+      }
+    }
+    helper()
+  }
+
   return (
     <Modal
       isOpen={isOpen}
@@ -32,11 +59,13 @@ function PullupDetailsModal() {
       titleId="event-details-title"
     >
       <PullupDetailsForm
-        pullup={pullup}
+        pullup={currentPullup}
         onInviteFriend={handleInviteFriend}
         onEdit={handleEdit}
         onInvite={handleInvite}
+        onRsvp={handleRsvp}
         isHost={isHost}
+        isGoing={rsvpdToCurrentPullup}
       />
     </Modal>
   )
