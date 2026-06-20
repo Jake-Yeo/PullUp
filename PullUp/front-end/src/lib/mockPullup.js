@@ -37,8 +37,8 @@ export const MOCK_PULLUPS = [
       _id: MOCK_FRIENDS[1].id,
       name: MOCK_FRIENDS[1].name, // Hosted by Jake
     },
-    invitees: [
-      { inviteeId: { _id: MOCK_USER.id, name: MOCK_USER.name }, rsvp: false }, // User invited but hasn't RSVP'd
+    invitees: [ // fyi: This mock isn't right inviteeId returned from backend is an ObjectId not an object
+      { inviteeId: { id: MOCK_USER.id, name: MOCK_USER.name }, rsvp: false }, // User invited but hasn't RSVP'd
       { inviteeId: MOCK_FRIENDS[3], rsvp: true }, // David
       { inviteeId: MOCK_FRIENDS[4], rsvp: true }, // Daniel
       { inviteeId: MOCK_FRIENDS[0], rsvp: false } // Molly
@@ -60,7 +60,7 @@ export const MOCK_PULLUPS = [
       name: MOCK_FRIENDS[2].name, // Hosted by Heaton
     },
     invitees: [
-      { inviteeId: { _id: MOCK_USER.id, name: MOCK_USER.name }, rsvp: true }, // User is going
+      { inviteeId: { id: MOCK_USER.id, name: MOCK_USER.name }, rsvp: true }, // User is going
       { inviteeId: MOCK_FRIENDS[0], rsvp: true },
       { inviteeId: MOCK_FRIENDS[5], rsvp: true },
       { inviteeId: MOCK_FRIENDS[6], rsvp: false }
@@ -82,7 +82,7 @@ export const MOCK_PULLUPS = [
       name: "John Doe", // Host from the screenshot
     },
     invitees: [
-      { inviteeId: { _id: MOCK_USER.id, name: MOCK_USER.name }, rsvp: false },
+      { inviteeId: { id: MOCK_USER.id, name: MOCK_USER.name }, rsvp: false },
       { inviteeId: MOCK_FRIENDS[5], rsvp: true },  // Friend A
       { inviteeId: MOCK_FRIENDS[6], rsvp: true },  // Friend B
       { inviteeId: MOCK_FRIENDS[7], rsvp: true },  // Friend C
