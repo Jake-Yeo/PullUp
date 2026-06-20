@@ -25,7 +25,6 @@ const AddFriendForm = ({ handleClose }) => {
     const userId = useSelector(state => state.user.currentUser._id)
     const [username, setUsername] = useState('')
 
-    // TODO: implement actual friend request logic with API endpoint
     const handleSendRequest = () => {
         if (username.trim()) {
             console.log('Sending friend request to:', username)
