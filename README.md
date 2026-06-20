@@ -21,7 +21,7 @@ Start: `docker compose up --build`\
 Stop: `docker compose down [-v --remove-orphans]`
 
 - front-end: http://localhost:5173/
-- mongo-express: http://localhost:8081/
+- mongo-express: http://localhost:8081/ (GUI for verifying backend + database. Please use credentials: `username`: user, `password`: password)
 - api: http://localhost:4000/
 
 ## .env Files
