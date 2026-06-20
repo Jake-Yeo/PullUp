@@ -102,8 +102,8 @@ Scoped from [CPS-20](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-20/
 | Issue | Feature | API | UI | Manual tests |
 | --- | --- | --- | --- | --- |
 | [CPS-21](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-21/pull-up-creation-flow) | Pull-up creation | ✓ | ✓ | §5.4, §5.6–§5.7, §6.2–§6.3 |
-| [CPS-22](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-22/pull-up-detail-view-host-attendee) | Detail view (host / attendee) | ✓ | Partial | §5.4, §6.5 — modal wired; edit save not fully wired |
-| [CPS-23](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-23/plus-ones-invite-and-approval-flow) | Plus-ones (toggle + button) | Partial | Partial | §6.2 #UI-7, §6.6 — **no** host approval in M2 |
+| [CPS-22](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-22/pull-up-detail-view-host-attendee) | Detail view (host / attendee) | ✓ | Partial | §5.4, §6.5 — modal wired; edit saves title/date/description; location + invite Confirm not wired |
+| [CPS-23](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-23/plus-ones-invite-and-approval-flow) | Plus-ones (toggle + button) | ✓ | Partial | §6.2 #UI-7, §6.6 — button state/tooltip wired; invite Confirm does not POST; **no** host approval in M2 |
 | [CPS-24](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-24/my-pullup-dashboard) | Dashboard sorted by date | ✓ | ✓ | §5.5 #29–32, §6.7 |
 | [CPS-25](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-25/social-circles-management) | Social circles | ✓ | Partial | §5.2, §6.4 — list + create wired; edit/delete UI pending |
 | [CPS-26](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-26/friends-management) | Friends management | ✓ | Partial | §5.3, §6.4 — list + send request wired; accept/decline UI pending |
@@ -113,7 +113,7 @@ Scoped from [CPS-20](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-20/
 | ID | Feature | API | UI | Manual tests |
 | --- | --- | --- | --- | --- |
 | SF-1 | Friend requests & friends list | ✓ | Partial | §5.3, §6.4 |
-| SF-2 | Pull-up CRUD | ✓ | Partial | §5.4, §6.2 — create + read wired; update/delete via API |
+| SF-2 | Pull-up CRUD | ✓ | Partial | §5.4, §6.2, §6.5 — create + read wired; partial update via detail edit; delete via API only |
 | SF-3 | Dashboard view of pullups | ✓ | ✓ | §5.5 #29–32, §6.7 |
 
 ### Out of M2 scope (do not grade as missing)
@@ -246,7 +246,7 @@ Detailed steps mirror `PullUp/api/test/*.http`. Each case lists **action**, **ex
 
 | # | Action | Expected |
 | --- | --- | --- |
-| 10 | `GET /users/000000000000000000000001/friends` | 200; includes Charlie |
+| 10 | `GET /users/000000000000000000000001/friends` | 200; includes Charlie, Diana, and Eve |
 | 11 | `POST /users/000000000000000000000003/friends/000000000000000000000002` | 201; Charlie → Bob request |
 | 12 | `GET .../friend_requests?type=incoming` (Alice) | 200; includes Joe's request |
 | 13 | `GET .../friend_requests?type=outgoing` (Alice) | 200; includes request to Bob |
@@ -274,7 +274,7 @@ Use a future `pullupDate` (ISO 8601). Example body for create:
 | --- | --- | --- |
 | 17 | `POST /pullups` (body above) | 201; `{ "id": "<newId>" }` |
 | 18 | `GET /pullups/<newId>` | 200; matches created fields |
-| 19 | `PATCH /pullups/<newId>` (update title, `allowPlusOnes: true`) | 200; fields updated |
+| 19 | `PATCH /pullups/<newId>` (update title, `pullupDate`, `allowPlusOnes: true`) | 200; fields updated |
 | 20 | `GET /pullups/000000000000000000000031/invitations` | 200; Bob and Charlie ids |
 | 21 | `POST /pullups/<newId>/invitations` with `{ "invitee_ids": ["000000000000000000000004"] }` | 201; Joe invited |
 | 22 | `PATCH .../invitations/<invitationId>` with `{ "rsvp": true }` | 200; RSVP updated |
@@ -360,8 +360,9 @@ The Friends page and dashboard load **live data** from Redux (`AppDataLoader` + 
 | UI-14 | Open `/friends` as Alice | Charlie, Diana, Eve in friends list; Alice's Run Club, Study Buddies, Weekend Crew render from API |
 | UI-15 | Click **+ Create Circle**, name circle, select members, submit | Circle appears in list (verify via `GET .../social_circles` §5.2 #4) |
 | UI-16 | Click **+ Add Friend**, enter a username, submit | Request sent (verify via outgoing friend requests API §5.3 #13) |
-| UI-17 | View incoming friend requests (e.g. Joe → Alice) | Accept/decline buttons visible |
+| UI-17 | View incoming friend requests (e.g. Joe → Alice) | Accept/decline buttons visible on Joe's request |
 | UI-18 | Click **Accept** or **Reject** on a request | **Not yet wired** — use API §5.3 #14–15 to validate SF-1 until CPS-26 lands |
+| UI-18a | Scroll to **Suggested Friends** | Placeholder cards only (mock UI; not API-backed) |
 
 Until CPS-26 UI lands, **API tests §5.3 satisfy SF-1** for TA validation.
 
@@ -372,10 +373,10 @@ Click any pullup card on the dashboard or Pullups page to open the detail modal.
 | # | Steps | Expected |
 | --- | --- | --- |
 | UI-19 | Click **Morning Run** as Alice (host) | Modal shows all invitees with RSVP status |
-| UI-20 | Host clicks **Edit** (pencil) | Inline title edit toggles (save to API not fully wired) |
-| UI-21 | Host uses **Invite friends** | Invite modal opens; new invitations sent (verify via API §5.4 #21) |
+| UI-20 | Host clicks **Edit** (pencil), change title/date/description, click checkmark | `PATCH /pullups/:id` saves title, `pullupDate`, and description; location field is shown but not sent |
+| UI-21 | Host or RSVP'd attendee clicks **Invite Friends** / **Invite Plus Ones** | Invite modal opens with `InviteePicker`; **Confirm closes modal only** — does not POST invitations yet (verify send via API §5.4 #21) |
 | UI-22 | Open **Study Session** as Alice (RSVP'd attendee) | Attendees section shows RSVP'd users only |
-| UI-23 | Non-host uses **Going** / RSVP in modal | RSVP updates without closing modal |
+| UI-23 | Non-host uses **I'm Going** / RSVP in modal | RSVP toggles without closing modal |
 | UI-24 | Shared album section in modal | Placeholder or empty until CPS-27 |
 
 **API fallback:** `GET /pullups/000000000000000000000031` — verify `invitees` array and `rsvp` flags match seed data.
@@ -384,9 +385,11 @@ Click any pullup card on the dashboard or Pullups page to open the detail modal.
 
 | # | Steps | Expected |
 | --- | --- | --- |
-| UI-25 | Create pullup with **Allow plus-ones** off | Attendee plus-one button disabled in detail modal |
-| UI-26 | Hover disabled plus-one button | Tooltip: host disabled plus-ones message ([elaboration](./pullup-elaboration.md)) |
-| UI-27 | Create with plus-ones **on** | Button appears active (click behavior post-M2 if approval cut) |
+| UI-25 | Open detail for pullup with **Allow plus-ones** off as non-host who has **not** RSVP'd | **Invite Plus Ones** disabled |
+| UI-26 | Hover disabled plus-one button | Tooltip: `The host has disabled inviting plus ones for this pullup` |
+| UI-27 | Open **Study Session** as Alice (RSVP'd, plus-ones on) | **Invite Plus Ones** enabled; modal opens on click |
+| UI-27a | Open detail as invitee who has **not** RSVP'd (e.g. Movie Night for Alice) | Invite button disabled; tooltip: `You must RSVP before you can invite plus ones` |
+| UI-27b | Open **Morning Run** as Alice (host, seed RSVP `false`) | **Invite Friends** disabled until host RSVPs (current behavior) |
 
 **Out of M2:** host approve/reject notification — do not fail testing if absent.
 
@@ -408,7 +411,7 @@ Dashboard (`/`) and Pullups (`/pullups`) load **live** upcoming and hosted lists
 
 | # | Steps | Expected |
 | --- | --- | --- |
-| UI-33 | On an invited pullup (e.g. Movie Night for Alice), click **Going** on the card | Button toggles to **Going ✓**; list does **not** flash a full-page loading state |
+| UI-33 | On an invited pullup (e.g. Movie Night for Alice), click **RSVP** on the card | Button toggles to **I'm Going**; list does **not** flash a full-page loading state |
 | UI-34 | Refresh or revisit `/pullups` | RSVP state persists (matches `GET .../rsvps?type=upcoming`) |
 | UI-35 | On a hosted pullup (Morning Run for Alice) | **Going** button hidden (host view) |
 
@@ -431,11 +434,11 @@ Use this for WS4 demo and TA walkthrough. Matches [m2-mvp-scope.md § WS4 demo s
 | --- | --- | --- | --- | --- | --- |
 | 1 | Docker `compose up` → app loads | Deliverable | §2 | — | ✓ |
 | 2 | Create pullup (valid + validation + moderation) | MVP [CPS-21](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-21/pull-up-creation-flow) | §5.4, §6.2–§6.3 | ✓ | ✓ |
-| 3 | Pullup detail host vs attendee view | MVP [CPS-22](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-22/pull-up-detail-view-host-attendee) | §6.5 | ✓ | Partial |
+| 3 | Pullup detail host vs attendee view | MVP [CPS-22](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-22/pull-up-detail-view-host-attendee) | §6.5 | ✓ | Partial (edit partial; invite Confirm not wired) |
 | 4 | Dashboard pullups by date | MVP [CPS-24](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-24/my-pullup-dashboard) + SF-3 | §6.7 | ✓ | ✓ |
 | 5 | Friend requests (send/accept/remove) | Standard SF-1 | §5.3, §6.4 | ✓ | Partial |
-| 6 | Pullup CRUD (create/read/update/delete) | Standard SF-2 | §5.4, §6.2 | ✓ | Partial |
-| 7 | Plus-ones toggle + button state | MVP [CPS-23](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-23/plus-ones-invite-and-approval-flow) | §6.6 | Partial | Partial |
+| 6 | Pullup CRUD (create/read/update/delete) | Standard SF-2 | §5.4, §6.2, §6.5 | ✓ | Partial (UI update via edit; delete API-only) |
+| 7 | Plus-ones toggle + button state | MVP [CPS-23](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-23/plus-ones-invite-and-approval-flow) | §6.6 | ✓ | Partial (state/tooltip; invite Confirm not wired) |
 | 8 | Social circles CRUD | MVP [CPS-25](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-25/social-circles-management) | §5.2, §6.4 | ✓ | Partial |
 | 9 | RSVP accept / toggle on card | MVP / SF-2 | §5.5, §6.8 | ✓ | ✓ |
 | 10 | Invitee avatars on pullup cards | MVP [CPS-24](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-24/my-pullup-dashboard) | §6.7 #UI-32 | ✓ | ✓ |
@@ -461,3 +464,4 @@ See [`.github/BUG_TRACKING.md`](../.github/BUG_TRACKING.md) for the full workflo
 | 2026-06-18 | Team 10 (David) | Aligned to [CPS-20 M2 MVP scope](./m2-mvp-scope.md); MVP/standard matrices, CPS-22/23/24 UI tests |
 | 2026-06-19 | Team 10 (David) | Updated for live dashboard/pullup lists, Redux friends/circles, detail modal, card RSVP, attendee icons, `upcoming`/`hosted` API tests |
 | 2026-06-19 | Team 10 (David) | Expanded Alice seed: Diana, Eve friends; Study Buddies and Weekend Crew circles |
+| 2026-06-19 | Team 10 (David) | Accuracy pass: edit/invite gaps, RSVP-before-invite, friends seed, button labels |
