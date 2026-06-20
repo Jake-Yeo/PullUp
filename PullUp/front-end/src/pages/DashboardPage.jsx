@@ -8,9 +8,14 @@ import { MOCK_PULLUPS } from '../lib/mockPullup'
 import { MOCK_USER } from '../lib/mockUser'
 import { usePullupDetailsModal } from '../components/pullupDetails/PullupDetailsModalContext'
 import CreateCircleButton from '../components/circle/CreateCircleButton'
-
+import { useSelector } from 'react-redux'
+import { getFriends } from '../redux/friend/friendActions.js'
+import { getSocialCircles } from '../redux/socialcircle/socialCircleActions.js'
+import { useEffect } from 'react'
 
 function DashboardPage() {
+  const { _id: userId, friends, socialCircles: circles } = useSelector(state => state.user.currentUser)
+
   const { openDetailsModal } = usePullupDetailsModal();
 
   const formatDate = (isoString) => {
@@ -26,16 +31,25 @@ function DashboardPage() {
   const upcomingPullupCards = MOCK_PULLUPS
     .filter(pullup => pullup.creator._id !== MOCK_USER.id)
     .map(pullup => (
-      <PullupCard 
+      <PullupCard
         key={pullup._id}
-        title={pullup.title} 
-        location={pullup.locationName} 
-        date={formatDate(pullup.pullupDate)} 
-        time={formatTime(pullup.pullupDate)} 
-        pullupId={pullup._id} 
+        title={pullup.title}
+        location={pullup.locationName}
+        date={formatDate(pullup.pullupDate)}
+        time={formatTime(pullup.pullupDate)}
+        pullupId={pullup._id}
         onClick={() => openDetailsModal(pullup._id)}
       />
     ));
+
+  useEffect(() => {
+    if (!userId) {
+      console.log('No user ID found, skipping data fetch')
+      return
+    }
+    getFriends(userId)
+    getSocialCircles(userId)
+  }, [userId])
 
   return (
     <>
@@ -69,24 +83,25 @@ function DashboardPage() {
               <h1>Friends</h1>
               <div className="friendsDashboardHeader">
                 <h2>My Circles</h2>
-                {/* TODO: add onclick and route prop to make button actually do things */}
                 <CreateCircleButton label="Create" />
               </div>
               <div className="circlesContainerDashboard">
-                <Circle name="Pullup Tech Team" />
-                <Circle name="Besties <3" />
-                <Circle name="Hiking Crew" />
+                {circles.map((circle) => (
+                  <Circle key={circle._id} name={circle.name} />
+                ))}
               </div>
               <h2>My Friends</h2>
               <div className="friendsContainerDashboard">
                 <div className="friendsGridDashboard">
-                  {Array.from({ length: 10 }).map((_, i) => (
-                    <FriendCard key={i} name={`Test User ${i}`} />
-                  ))}
+                  {friends.length === 0 ?
+                    <h1>No friends yet</h1>
+                    :
+                    friends.map((friend) => (
+                      <FriendCard key={friend._id} name={friend.name} />
+                    ))}
                 </div>
               </div>
             </div>
-
           </div>
         </main>
       </div>
