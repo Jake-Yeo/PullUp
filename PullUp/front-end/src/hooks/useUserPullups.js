@@ -1,0 +1,49 @@
+import { useCallback, useEffect, useMemo } from 'react'
+import { useSelector } from 'react-redux'
+import { getUserRsvps } from '../redux/rsvp/rsvpActions'
+import { formatPullupForCard } from '../lib/formatPullup'
+import { useCreatePullupModal } from '../components/createPullup/CreatePullupModalContext'
+
+export function useUserPullups(userId) {
+  const { pullupsRefreshKey } = useCreatePullupModal()
+  const upcomingRaw = useSelector((state) => state.rsvp.listsByType.upcoming)
+  const hostedRaw = useSelector((state) => state.rsvp.listsByType.hosted)
+  const loading = useSelector((state) => state.rsvp.loading)
+  const error = useSelector((state) => state.rsvp.error)
+
+  const loadPullups = useCallback(async () => {
+    if (!userId) return
+
+    try {
+      await Promise.all([
+        getUserRsvps(userId, 'upcoming'),
+        getUserRsvps(userId, 'hosted'),
+      ])
+    } catch (err) {
+      console.error('Error fetching pullups:', err)
+    }
+  }, [userId])
+
+  useEffect(() => {
+    if (!userId || pullupsRefreshKey === 0) return
+    loadPullups()
+  }, [userId, pullupsRefreshKey, loadPullups])
+
+  const upcoming = useMemo(
+    () => upcomingRaw.map((pullup) => formatPullupForCard(pullup, userId)),
+    [upcomingRaw, userId],
+  )
+
+  const hosted = useMemo(
+    () => hostedRaw.map((pullup) => formatPullupForCard(pullup, userId)),
+    [hostedRaw, userId],
+  )
+
+  return {
+    upcoming,
+    hosted,
+    loading,
+    error,
+    refetch: loadPullups,
+  }
+}

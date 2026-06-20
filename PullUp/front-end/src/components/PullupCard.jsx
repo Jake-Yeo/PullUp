@@ -1,6 +1,5 @@
-import React from 'react'
-import { useState } from 'react'
-
+import { useEffect, useState } from 'react'
+import { updateUserRsvp } from '../redux/rsvp/rsvpActions'
 import './PullupCard.css'
 import './Button.css'
 import { useSelector } from 'react-redux'
@@ -8,7 +7,6 @@ import { updateUserRsvp } from '../redux/rsvp/rsvpActions'
 
 // TODO: update image with actual photos
 import placeholder from '../assets/placeholder.png'
-
 import AttendeeIcons from './AttendeeIcons'
 
 const PullupCard = ({ title, location, date, pullupId, onClick, time }) => {
@@ -19,11 +17,9 @@ const PullupCard = ({ title, location, date, pullupId, onClick, time }) => {
     (invitee) => invitee.inviteeId._id === currentUser._id
   )?.rsvp ?? false;
 
-  const handleCardClick = (e) => {
-    if (onClick) {
-      onClick(e);
-    }
-  };
+  const handleCardClick = () => {
+    onClick?.(id)
+  }
 
   const handleRsvpClick = (e) => {
     e.stopPropagation();
@@ -44,15 +40,26 @@ const PullupCard = ({ title, location, date, pullupId, onClick, time }) => {
   };
 
   return (
-    <div className='pullupCard' onClick={handleCardClick}>
-      <img className='pullupImg' src={placeholder} />
+    <div
+      className="pullupCard"
+      onClick={handleCardClick}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          handleCardClick()
+        }
+      }}
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+    >
+      <img className="pullupImg" src={placeholder} alt="" />
 
-      <div className='pullupDetails'>
+      <div className="pullupDetails">
         <h2>{title}</h2>
-        <p>{location}</p>
+        <p>{locationLabel}</p>
         <p>{date}  •  {time}</p>
 
-        <div className='attendees'>
+        <div className="attendees">
           <AttendeeIcons />
         </div>
       </div>

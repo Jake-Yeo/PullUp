@@ -7,7 +7,9 @@ import {
 
 // type:
 // "invitation" (Get all pullups you were invited to)
-// "rsvp" (Get all all pullups you rsvped to)
+// "rsvp" (Get all pullups you rsvped to)
+// "upcoming" (Get future pullups you host or are invited to)
+// "hosted" (Get pullups you created)
 export const getUserRsvps = async (userId, type) => {
     return await store.dispatch(getUserRsvpsThunk({ userId, type })).unwrap();
 };

@@ -102,13 +102,15 @@ export const deleteUser = async (req, res) => {
     }
 };
 
+const RSVP_TYPES = ["invitation", "rsvp", "upcoming", "hosted"];
+
 export const getUserRsvps = async (req, res) => {
     try {
 
         const { type } = req.query;
 
-        if (!type || !["invitation", "rsvp"].includes(type)) {
-            return res.status(400).json({ error: "type query parameter must be either 'invitation' or 'rsvp'" });
+        if (!type || !RSVP_TYPES.includes(type)) {
+            return res.status(400).json({ error: "type query parameter must be one of 'invitation', 'rsvp', 'upcoming', or 'hosted'" });
         }
 
         const user_id = req.validatedUserId;
@@ -117,6 +119,26 @@ export const getUserRsvps = async (req, res) => {
 
         if (!userExist) {
             return res.status(404).json({ error: "User not found" });
+        }
+
+        if (type === "upcoming") {
+            const pullups = await Pullup.find({
+                pullupDate: { $gte: new Date() },
+                $or: [
+                    { creator: user_id },
+                    { "invitees.inviteeId": user_id },
+                ],
+            })
+                .sort({ pullupDate: 1 })
+                .populate("creator", "name");
+            return res.status(200).json(pullups);
+        }
+
+        if (type === "hosted") {
+            const pullups = await Pullup.find({ creator: user_id })
+                .sort({ pullupDate: 1 })
+                .populate("creator", "name");
+            return res.status(200).json(pullups);
         }
 
         if (type === "rsvp") {
@@ -128,18 +150,18 @@ export const getUserRsvps = async (req, res) => {
             })
                 .populate("creator", "name")
                 .populate("invitees.inviteeId", "name");
-            res.status(200).json(pullups);
-        } else {
-            const pullups = await Pullup.find({
-                $or: [
-                    { creator: user_id },
-                    { "invitees.inviteeId": user_id }
-                ]
-            })
-                .populate("creator", "name")
-                .populate("invitees.inviteeId", "name");
-            res.status(200).json(pullups);
+            return res.status(200).json(pullups);
         }
+
+        const pullups = await Pullup.find({
+            $or: [
+                { creator: user_id },
+                { "invitees.inviteeId": user_id }
+            ]
+        })
+            .populate("creator", "name")
+            .populate("invitees.inviteeId", "name");
+        return res.status(200).json(pullups);
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
