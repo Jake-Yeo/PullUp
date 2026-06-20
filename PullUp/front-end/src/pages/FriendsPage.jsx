@@ -54,7 +54,6 @@ function FriendsPage() {
       <h1>Friend Requests</h1>
       {/* TODO: get friend requests list for user from api and dynamically render */}
       <div className="friendsGrid">
-        {console.log(friendRequests)}
         {friendRequests.length === 0 ?
           <h1>No friend requests</h1>
           :

@@ -1,3 +1,5 @@
+import { useEffect } from 'react'
+import { useSelector } from 'react-redux'
 import Sidebar from '../components/layout/Sidebar'
 import AlbumCard from '../components/AlbumCard'
 import './DashboardPage.css'
@@ -8,10 +10,21 @@ import PullupList from '../components/PullupList'
 import { useUserPullups } from '../hooks/useUserPullups'
 import { DEV_USER_ID } from '../lib/mockUser'
 import { usePullupDetailsModal } from '../components/pullupDetails/PullupDetailsModalContext'
+import { getFriends } from '../redux/friend/friendActions.js'
+import { getSocialCircles } from '../redux/socialcircle/socialCircleActions.js'
 
 function DashboardPage() {
+  const { _id: userId, friends, socialCircles: circles } = useSelector(
+    (state) => state.user.currentUser,
+  )
   const { openDetailsModal } = usePullupDetailsModal()
   const { upcoming, loading, error } = useUserPullups(DEV_USER_ID)
+
+  useEffect(() => {
+    if (!userId) return
+    getFriends(userId)
+    getSocialCircles(userId)
+  }, [userId])
 
   return (
     <>
@@ -54,20 +67,22 @@ function DashboardPage() {
                 <CreateCircleButton label="Create" />
               </div>
               <div className="circlesContainerDashboard">
-                <Circle name="Pullup Tech Team" />
-                <Circle name="Besties <3" />
-                <Circle name="Hiking Crew" />
+                {circles.map((circle) => (
+                  <Circle key={circle._id} name={circle.name} />
+                ))}
               </div>
               <h2>My Friends</h2>
               <div className="friendsContainerDashboard">
                 <div className="friendsGridDashboard">
-                  {Array.from({ length: 10 }).map((_, i) => (
-                    <FriendCard key={i} name={`Test User ${i}`} />
-                  ))}
+                  {friends.length === 0 ?
+                    <h1>No friends yet</h1>
+                    :
+                    friends.map((friend) => (
+                      <FriendCard key={friend._id} name={friend.name} />
+                    ))}
                 </div>
               </div>
             </div>
-
           </div>
         </main>
       </div>

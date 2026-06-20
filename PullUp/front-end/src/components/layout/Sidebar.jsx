@@ -40,9 +40,9 @@ function Sidebar() {
           icon={eventsIcon}
         />
         <SidebarNavItem
+          to="/map"
           label="Map"
           icon={mapIcon}
-          disabled
         />
         <SidebarNavItem
           label="Notifications"
