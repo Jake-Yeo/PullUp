@@ -9,6 +9,28 @@ function formatLocationLabel(location) {
   return 'No location'
 }
 
+function formatInviteeName(inviteeId) {
+  if (typeof inviteeId === 'object' && inviteeId?.name) {
+    return inviteeId.name
+  }
+  return 'Guest'
+}
+
+function formatAttendeesForCard(invitees) {
+  return (invitees ?? [])
+    .map((entry) => {
+      const inviteeId = entry.inviteeId?._id ?? entry.inviteeId
+      if (!inviteeId) return null
+
+      return {
+        id: String(inviteeId),
+        name: formatInviteeName(entry.inviteeId),
+        hasRsvpd: Boolean(entry.rsvp),
+      }
+    })
+    .filter(Boolean)
+}
+
 export function formatPullupForCard(pullup, currentUserId) {
   const pullupDate = dayjs(pullup.pullupDate)
   const creatorId = String(pullup.creator?._id ?? pullup.creator)
@@ -25,5 +47,6 @@ export function formatPullupForCard(pullup, currentUserId) {
     locationLabel: formatLocationLabel(pullup.location),
     isHost: creatorId === userId,
     hasRsvpd: Boolean(invitee?.rsvp),
+    attendees: formatAttendeesForCard(pullup.invitees),
   }
 }

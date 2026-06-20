@@ -13,6 +13,7 @@ function PullupCard({
   locationLabel,
   isHost = false,
   hasRsvpd = false,
+  attendees = [],
   userId,
   onRsvpChange,
   onClick,
@@ -68,7 +69,7 @@ function PullupCard({
         <p>{date}  •  {time}</p>
 
         <div className="attendees">
-          <AttendeeIcons />
+          <AttendeeIcons attendees={attendees} />
         </div>
       </div>
 
