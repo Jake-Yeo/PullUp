@@ -130,14 +130,16 @@ export const getUserRsvps = async (req, res) => {
                 ],
             })
                 .sort({ pullupDate: 1 })
-                .populate("creator", "name");
+                .populate("creator", "name")
+                .populate("invitees.inviteeId", "name");
             return res.status(200).json(pullups);
         }
 
         if (type === "hosted") {
             const pullups = await Pullup.find({ creator: user_id })
                 .sort({ pullupDate: 1 })
-                .populate("creator", "name");
+                .populate("creator", "name")
+                .populate("invitees.inviteeId", "name");
             return res.status(200).json(pullups);
         }
 
