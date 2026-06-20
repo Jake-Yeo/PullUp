@@ -62,11 +62,15 @@ MongoDB is seeded on first startup (`PullUp/mongo/init.js`). Use these IDs in AP
 
 | Entity | ID | Notes |
 | --- | --- | --- |
-| Alice | `000000000000000000000001` | Has Charlie as friend; hosts "Morning Run" |
+| Alice | `000000000000000000000001` | Friends: Charlie, Diana, Eve; 3 circles; hosts "Morning Run" |
 | Bob | `000000000000000000000002` | Invited to Morning Run (not RSVP'd) |
 | Charlie | `000000000000000000000003` | Friend of Alice; RSVP'd to Morning Run |
 | Joe | `000000000000000000000004` | Sent friend request to Alice |
+| Diana | `000000000000000000000005` | Friend of Alice |
+| Eve | `000000000000000000000006` | Friend of Alice |
 | Alice's Run Club | `000000000000000000000011` | Circle with Charlie |
+| Study Buddies | `000000000000000000000012` | Circle with Charlie and Diana |
+| Weekend Crew | `000000000000000000000013` | Circle with Charlie and Eve |
 | Friend req. Alice → Bob | `000000000000000000000021` | Outgoing for Alice |
 | Friend req. Joe → Alice | `000000000000000000000022` | Incoming for Alice |
 | Pullup "Morning Run" | `000000000000000000000031` | Alice hosts; Charlie RSVP'd |
@@ -353,11 +357,13 @@ The Friends page and dashboard load **live data** from Redux (`AppDataLoader` + 
 
 | # | Steps | Expected |
 | --- | --- | --- |
-| UI-14 | Open `/friends` | Seed circle "Alice's Run Club" and friend Charlie render from API |
+| UI-14 | Open `/friends` as Alice | Charlie, Diana, Eve in friends list; Alice's Run Club, Study Buddies, Weekend Crew render from API |
 | UI-15 | Click **+ Create Circle**, name circle, select members, submit | Circle appears in list (verify via `GET .../social_circles` §5.2 #4) |
 | UI-16 | Click **+ Add Friend**, enter a username, submit | Request sent (verify via outgoing friend requests API §5.3 #13) |
 | UI-17 | View incoming friend requests (e.g. Joe → Alice) | Accept/decline buttons visible |
 | UI-18 | Click **Accept** or **Reject** on a request | **Not yet wired** — use API §5.3 #14–15 to validate SF-1 until CPS-26 lands |
+
+Until CPS-26 UI lands, **API tests §5.3 satisfy SF-1** for TA validation.
 
 ### 6.5 Pull-up detail view — CPS-22
 
@@ -454,3 +460,4 @@ See [`.github/BUG_TRACKING.md`](../.github/BUG_TRACKING.md) for the full workflo
 | 2026-06-18 | Team 10 (David) | Cross-linked [technical-design.md](./technical-design.md); expanded E2E and planned backend coverage |
 | 2026-06-18 | Team 10 (David) | Aligned to [CPS-20 M2 MVP scope](./m2-mvp-scope.md); MVP/standard matrices, CPS-22/23/24 UI tests |
 | 2026-06-19 | Team 10 (David) | Updated for live dashboard/pullup lists, Redux friends/circles, detail modal, card RSVP, attendee icons, `upcoming`/`hosted` API tests |
+| 2026-06-19 | Team 10 (David) | Expanded Alice seed: Diana, Eve friends; Study Buddies and Weekend Crew circles |
