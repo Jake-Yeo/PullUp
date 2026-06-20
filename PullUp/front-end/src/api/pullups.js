@@ -34,7 +34,10 @@ export const getPullup = async (pullupId) => {
 };
 
 export const updatePullup = async (pullupId, title, pullupDate, allowPlusOnes, description, lat, lng) => {
-    const location = { lat, lng };
+    let location = { lat, lng };
+    if (lat === undefined && lng === undefined) {
+        location = undefined;
+    }
     const response = await fetch(`${API_URL}/pullups/${pullupId}`, {
         method: "PATCH",
         headers: {
