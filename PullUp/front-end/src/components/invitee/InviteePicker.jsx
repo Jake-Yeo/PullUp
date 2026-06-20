@@ -40,7 +40,14 @@ function normalizeSocialCircles(circles) {
   }))
 }
 
-function InviteePicker({ selectedIds, onChange, error }) {
+function InviteePicker({
+  selectedIds,
+  onChange,
+  error,
+  autoSelectAll = true,
+  showSocialCircles = true,
+  emptyMessage = 'No friends found. Add friends before creating a pull-up.',
+}) {
   const [isExpanded, setIsExpanded] = useState(false)
   const hasAutoSelectedRef = useRef(false)
 
@@ -67,29 +74,31 @@ function InviteePicker({ selectedIds, onChange, error }) {
 
   const isLoading =
     !isMockApiEnabled() &&
-    (friendLoading || circleLoading) &&
-    friends.length === 0 &&
-    socialCircles.length === 0
+    (showSocialCircles
+      ? (friendLoading || circleLoading) && friends.length === 0 && socialCircles.length === 0
+      : friendLoading && friends.length === 0)
 
   const loadWarnings = [
     friendError ? String(friendError) : null,
-    circleError ? String(circleError) : null,
+    showSocialCircles && circleError ? String(circleError) : null,
   ].filter(Boolean)
 
   useEffect(() => {
     if (isMockApiEnabled() || !userId) return
 
     getFriends(userId)
-    getSocialCircles(userId)
-  }, [userId])
+    if (showSocialCircles) {
+      getSocialCircles(userId)
+    }
+  }, [userId, showSocialCircles])
 
   useEffect(() => {
-    if (isMockApiEnabled() || hasAutoSelectedRef.current) return
+    if (!autoSelectAll || isMockApiEnabled() || hasAutoSelectedRef.current) return
     if (friends.length === 0) return
 
     onChange(friends.map((friend) => friend.id))
     hasAutoSelectedRef.current = true
-  }, [friends, onChange])
+  }, [autoSelectAll, friends, onChange])
 
   const selectedSet = new Set(selectedIds)
   const selectedFriends = friends.filter((friend) => selectedSet.has(friend.id))
@@ -145,7 +154,7 @@ function InviteePicker({ selectedIds, onChange, error }) {
 
       {!isMockApiEnabled() && friends.length === 0 && loadWarnings.length === 0 && (
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-          No friends found. Add friends before creating a pull-up.
+          {emptyMessage}
         </Typography>
       )}
 
@@ -180,7 +189,7 @@ function InviteePicker({ selectedIds, onChange, error }) {
 
       {isExpanded && (
         <div className="inviteeExpandedPanel">
-          {socialCircles.length > 0 && (
+          {showSocialCircles && socialCircles.length > 0 && (
             <div className="inviteeCircleSection">
               <span className="inviteeSectionLabel">Social circles</span>
               <div className="inviteeCircleList">
