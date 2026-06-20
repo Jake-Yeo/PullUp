@@ -1,30 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import './PullupDetailsForm.css';
-import { updatePullup } from '../../redux/pullup/pullupActions';
+import InviteButton from './InviteButton.jsx'
+import { InviteModalProvider } from './InviteModalContext.jsx';
+import InviteModal from './InviteModal.jsx';
 
-const PullupDetailsForm = ({ pullup, onInviteFriend, onEdit, onRsvp, isHost, isGoing }) => {
-    const [isEditing, setIsEditing] = useState(false);
-
-    const [editTitle, setEditTitle] = useState('');
-    const [editDate, setEditDate] = useState('');
-    const [editTime, setEditTime] = useState('');
-    const [editLocation, setEditLocation] = useState('');
-    const [editDescription, setEditDescription] = useState('');
-
-    useEffect(() => {
-        if (pullup) {
-            const dateObj = new Date(pullup.pullupDate || Date.now());
-            setEditTitle(pullup.title || '');
-            setEditDate(dateObj.toISOString().split('T')[0]);
-            const timeStr = dateObj.toTimeString().substring(0, 5);
-            setEditTime(timeStr);
-            setEditLocation(typeof pullup.location === 'string' 
-                ? pullup.location 
-                : pullup.location?.lat ? `${pullup.location.lat}, ${pullup.location.lng}` 
-                : '');
-            setEditDescription(pullup.description || '');
-        }
-    }, [pullup]);
+const PullupDetailsForm = ({
+  pullup,
+  onInviteFriend,
+  onEdit,
+  onInvite,
+  onRsvp,
+  isHost,
+  isGoing,
+}) => {
+  const [isEditing, setIsEditing] = useState(false);
 
     if (!pullup) return <div className="pullup-details-container">Loading...</div>;
 
@@ -174,15 +163,17 @@ const PullupDetailsForm = ({ pullup, onInviteFriend, onEdit, onRsvp, isHost, isG
                     )}
                 </div>
             )}
-
             {isHost ? (
-                <button className="invite-button" style={{ marginTop: 'auto', alignSelf: 'center', width: '100%' }} onClick={onInviteFriend}>
-                    Invite Friend
-                </button>
+                <InviteModalProvider>
+          <InviteModal />
+          <div className="button-row" style={{ marginTop: 'auto', alignSelf: 'center', width: '100%' }}>
+            <InviteButton pullup={pullup} onInvite={onInvite} isHost={isHost} />
+                    </div>
+                </InviteModalProvider>
             ) : (
                 <div className="button-row" style={{ marginTop: 'auto', alignSelf: 'center', width: '100%' }}>
                     <button className={`rsvp-button ${isGoing ? 'going' : ''}`} onClick={onRsvp}>
-                        {isGoing ? "I'm Going" : "RSVP"}
+                        {isGoing ? "I'm Going" : 'RSVP'}
                     </button>
                 </div>
             )}
