@@ -1,0 +1,89 @@
+name: Bug Report
+description: Report a bug for PullUp (required for QA / grading)
+title: "[Bug]: "
+labels:
+  - bug
+  - New
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Record all bugs using this template so nothing is undocumented (CPS-31).
+
+        **Date created** is recorded automatically when you submit this issue.
+
+        After filing:
+        1. Confirm the **severity label** (`P0`–`P5`) matches your selection below.
+        2. Update the **state label** as work progresses: `New` → `Open` → `In Progress` → close (fixed) or `Won't-Fix`.
+        3. Assign an **owner** when moving to `Open` or `In Progress`.
+
+  - type: input
+    id: created-by
+    attributes:
+      label: Created By
+      description: Name of the person who found or reported this bug
+      placeholder: e.g. Jane Doe
+    validations:
+      required: true
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      description: Apply the matching P0–P5 label to this issue after submitting
+      options:
+        - P0 — Crash, must fix
+        - P1 — Sometimes crash / glitch
+        - P2 — Reproducible, should fix
+        - P3 — Should fix, shippable / patch later
+        - P4 — Annoying, shippable
+        - P5 — Future idea / suggestion
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: What should happen?
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual Behavior
+      description: What actually happens?
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: Numbered steps to reproduce the bug
+      placeholder: |
+        1. Go to '...'
+        2. Click on '...'
+        3. See error
+    validations:
+      required: true
+
+  - type: input
+    id: owner
+    attributes:
+      label: Owner
+      description: Who is working on this bug? Required when state is Open
+      placeholder: Leave blank while state is New
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes During Fixing
+      description: Investigation notes, root cause, and fix approach (update as work progresses)
+
+  - type: textarea
+    id: wont-fix-reason
+    attributes:
+      label: Won't-Fix Reason
+      description: Required when closing with the Won't-Fix label instead of fixing the bug
