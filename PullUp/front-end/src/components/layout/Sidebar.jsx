@@ -1,6 +1,6 @@
+// This is the componenet for the side navigation bar
+
 import SidebarNavItem from './SidebarNavItem'
-import { useCreatePullupModal } from '../createPullup/CreatePullupModalContext'
-import { MOCK_USER } from '../../lib/mockUser'
 import './Sidebar.css'
 
 import logo from '../../assets/icons/PullUp.svg'
@@ -17,12 +17,14 @@ import notificationIconFilled from '../../assets/icons/notification-filled.svg'
 import profileIcon from '../../assets/icons/profile.svg'
 import profileIconFilled from '../../assets/icons/profile-filled.svg'
 
-import addIcon from '../../assets/icons/add.svg'
+// TODOs:
+// Replace with user's name
+import { MOCK_USER } from '../../lib/mockUser'
+
+// Replace with user's profile picture
 import avatarIcon from '../../assets/icons/avatar.svg'
 
 function Sidebar() {
-  const { openCreateModal } = useCreatePullupModal()
-
   return (
     <aside className="sidebar">
       <img className="logo" src={logo}/>
