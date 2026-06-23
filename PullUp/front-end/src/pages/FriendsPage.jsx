@@ -67,6 +67,14 @@ function FriendsPage() {
             friends.map((friend) => (
               <FriendCard key={friend._id} name={friend.name} />
             ))}
+
+          {/* TODO: remove when done */}
+          {/* <FriendCard name="friend_1" />
+          <FriendCard name="friend_2" />
+          <FriendCard name="friend_3" />
+          <FriendCard name="friend_long_name last_name" />
+          <FriendCard name="friend_5" />
+          <FriendCard name="friend_6" /> */}
         </div>
       </div>
 
