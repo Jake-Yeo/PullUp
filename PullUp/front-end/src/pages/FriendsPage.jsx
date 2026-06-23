@@ -33,17 +33,23 @@ function FriendsPage() {
       <div className='newSection myCircles'>
         <div className='header'>
           <h1>My Circles</h1>
-          <CreateCircleButton label="Create Circle" />
+          {friends.length > 1 &&
+            <CreateCircleButton label="Create Circle" />
+          }
         </div>
 
         {/* TODO: get circles for user from api and dynamically render*/}
         <div className="circlesContainer">
           {circles.length === 0 ?
-            <p>No circles created</p>
+            <p className='emptyMsg'>No circles created</p>
             :
             circles.map((circle) => (
               <Circle key={circle._id} name={circle.name} />
           ))}
+
+          {/* TODO: remove when done */}
+          {/* <Circle name="(tester) what if the name is suuuuper long" />
+          <Circle name="support" /> */}
         </div>
       </div>
 
@@ -56,7 +62,7 @@ function FriendsPage() {
         {/* TODO: get friends list for user from api and dynamically render */}
         <div className="friendsGrid">
           {friends.length === 0 ?
-            <p>No friends added</p>
+            <p className='emptyMsg'>No friends added</p>
             :
             friends.map((friend) => (
               <FriendCard key={friend._id} name={friend.name} />

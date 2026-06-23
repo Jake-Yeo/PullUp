@@ -1,7 +1,17 @@
+.newSection {
+  padding-bottom: 12px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .circlesContainer {
   display: flex;
   flex-direction: row;
-  gap: 24px;
+  gap: 32px;
   justify-content: flex-start;
   flex-wrap: wrap;
 }
@@ -36,4 +46,8 @@
 
 .actionButton:hover {
   opacity: 0.85;
+}
+
+.emptyMsg {
+  color: var(--text-secondary);
 }

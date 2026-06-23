@@ -4,9 +4,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
+  gap: 8px;
   flex: 1;
-  max-width: 120px;
+  max-width: 100px;
 }
 
 .circle img {
@@ -22,7 +22,7 @@
 .circle p {
   font-size: 14px;
   font-weight: 500;
-  color: var(--text-h);
+  color: var(--text-primary);
   text-align: center;
   line-height: 1.3;
   margin: 0;
