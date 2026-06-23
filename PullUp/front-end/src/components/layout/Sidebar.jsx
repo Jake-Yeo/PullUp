@@ -52,6 +52,7 @@ function Sidebar() {
           icon={mapIcon}
           activeIcon={mapIconFilled}
         />
+        {/* TODO: update badge with actual notification count */}
         <SidebarNavItem
           to="notifications"
           label="Notifications"
@@ -68,15 +69,6 @@ function Sidebar() {
       </nav>
 
       <div className="sidebarFooter">
-        {/* <button
-          type="button"
-          className="sidebarCreateBtn"
-          onClick={openCreateModal}
-        >
-          <img className="sidebarCreateBtnIcon" src={addIcon} alt="" />
-          <span>Create Pullup</span>
-        </button> */}
-
         <div className="sidebarUser">
           <img className="sidebarUserAvatar" src={avatarIcon} alt="" />
           <span className="sidebarUserName">{MOCK_USER.name}</span>
