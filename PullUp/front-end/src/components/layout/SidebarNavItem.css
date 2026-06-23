@@ -49,14 +49,6 @@
   color: var(--accent);
 }
 
-.sidebarNavItemDisabled {
-  cursor: default;
-}
-
-.sidebarNavItemDisabled .sidebarNavItemLabel {
-  color: var(--text-secondary);
-}
-
 .sidebarNavItemBadge {
   margin-left: 4px;
   min-width: 15px;
