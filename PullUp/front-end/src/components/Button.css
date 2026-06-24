@@ -26,6 +26,7 @@ button:hover {
   .smallBtn {
     font-size: 10px;
     padding: 6px 10px;
+    border-radius: 7px;
     margin-left: 4px;
   }
 }
