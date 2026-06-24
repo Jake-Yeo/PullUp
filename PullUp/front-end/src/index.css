@@ -71,3 +71,17 @@ p {
   font-size: 12px;
   line-height: 4px;
 }
+
+@media (max-width: 600px) {
+  h1 {
+    font-size: 18px;
+  }
+  
+  h2 {
+    font-size: 14px;
+  }
+
+  p {
+    font-size: 10px;
+  }
+}

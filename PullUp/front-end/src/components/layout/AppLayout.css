@@ -17,7 +17,17 @@
   height: 100%;
   background: var(--body-bg);
   border-radius: 8px;
-  padding: 8px 18px 0 18px;
+  padding: 8px 18px 18px 18px;
   overflow-y: auto;
   box-sizing: border-box;
+}
+
+@media (max-width: 600px) {
+  .appLayout {
+    flex-direction: column;
+  }
+
+  .appLayoutMain {
+    padding: 6px 12px 12px 12px;
+  }
 }

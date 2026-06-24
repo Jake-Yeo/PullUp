@@ -1,3 +1,4 @@
+/* Desktop */
 .logo {
   width: 115px;
   padding-bottom: 45px;
@@ -53,4 +54,39 @@
   font-weight: 500;
   color: var(--text-secondary);
   white-space: nowrap;
+}
+
+
+@media (max-width: 600px) {
+  .logo {
+    width: 80px;
+    padding-bottom: 0;
+  }
+
+  .sidebar {
+    width: 100%;
+    min-height: auto;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 12px 0 12px;
+  }
+
+  .sidebarNav {
+    transform: translateX(-8px);
+    flex-direction: row;
+    align-items: center;
+
+    width: auto;
+    max-width: none;
+    gap: 18px;
+  }
+
+  .sidebarNavItemLabel {
+    display: none;
+  }
+
+  .sidebarFooter {
+    display: none;
+  }
 }
