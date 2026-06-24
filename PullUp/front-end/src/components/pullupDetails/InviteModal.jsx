@@ -41,8 +41,8 @@ function InviteModal() {
                 error={undefined}
             />
         </DialogContent>
-        <div className="invite-button-row">
-            <button className="invite-button" onClick={closeInviteModal}>
+        <div className="button-row" style={{width: '40%', padding:'8px'}}>
+            <button className="invite-button" onClick={closeInviteModal} >
                 Confirm
             </button>
         </div>

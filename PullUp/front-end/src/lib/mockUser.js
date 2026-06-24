@@ -7,16 +7,10 @@ export const MOCK_USER = {
 }
 
 export const MOCK_FRIENDS = [
-  { id: 'friend-molly', name: 'Molly Liao' },
-  { id: 'friend-jake', name: 'Jake Yeo' },
-  { id: 'friend-heaton', name: 'Heaton Chan' },
-  { id: 'friend-david', name: 'David Falade' },
-  { id: 'friend-daniel', name: 'Daniel Lee' },
-  { id: 'friend-a', name: 'Friend A' },
-  { id: 'friend-b', name: 'Friend B' },
-  { id: 'friend-c', name: 'Friend C' },
-  { id: 'friend-d', name: 'Friend D' },
-  { id: 'friend-e', name: 'Friend E' },
+  { id: '000000000000000000000001', name: 'Alice' },
+  { id: '000000000000000000000002', name: 'Bob' },
+  { id: '000000000000000000000003', name: 'Charlie' },
+  { id: '000000000000000000000004', name: 'Joe' },
 ]
 
 export const MOCK_SOCIAL_CIRCLES = [

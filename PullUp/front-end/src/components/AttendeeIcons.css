@@ -1,25 +1,36 @@
-.attendees {
-    display: flex;
-    align-items: center;
+.attendeeIcons {
+  display: flex;
+  align-items: center;
 }
 
-.icons {
-    display: flex;
+.attendeeIconsList {
+  display: flex;
 }
 
-.icon {
-    width: 24px;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    margin-left: -12px;
-    transform: translateX(10px);
-    background-color: var(--accent-bg);  /* TODO: replace with actual user profiles */
-    border: 2px solid white;
+.attendeeIcon {
+  width: 24px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  margin-left: -12px;
+  transform: translateX(10px);
+  background-color: var(--accent-bg);
+  border: 2px solid white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.attendeeIconGoing {
+  background-color: var(--accent);
+  color: white;
 }
 
 .attendeesCount {
-    color: var(--text-secondary);
-    font-size: 12px;
-    font-weight: 600;
-    margin-left: 15px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  margin-left: 15px;
 }
