@@ -2,6 +2,8 @@ import Modal from '@mui/material/Modal'
 import { useState } from 'react'
 import CreateCircleForm from './CreateCircleForm.jsx'
 
+import '../Button.css'
+
 const CreateCircleButton = ({label}) => {
     const [open, setOpen] = useState(false)
     const handleOpen = () => setOpen(true)
@@ -9,7 +11,7 @@ const CreateCircleButton = ({label}) => {
 
     return (
         <div>
-            <button className="actionButton" onClick={handleOpen}>{label}</button>
+            <button className="smallBtn" onClick={handleOpen}>{label}</button>
             <Modal open={open} onClose={handleClose}>
                 <CreateCircleForm handleClose={handleClose} />
             </Modal>

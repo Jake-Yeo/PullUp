@@ -1,7 +1,16 @@
 button {
-    border: 2px;
-    padding-top: 8px;
-    padding-bottom: 8px;
-    border-radius: 8px;
-    font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover {
+  opacity: 0.85;
+}
+
+.smallBtn {
+  font-weight: 600;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  border-radius: 8px;
+  border: 2px solid var(--accent);
+  background: var(--accent);
 }
