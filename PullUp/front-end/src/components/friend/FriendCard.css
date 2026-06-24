@@ -1,5 +1,6 @@
 .friendCard {
   width: 100%;
+  min-width: 0px;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -35,4 +36,8 @@
   line-height: 1.4;
   color: var(--text-primary);
   margin: 0;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

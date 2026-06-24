@@ -4,7 +4,7 @@ import '../Button.css'
 
 const FriendInvite = ({ name, img }) => {
     return (
-        <div className="friendInvite roundedBorder">
+        <div className="friendInvite">
             {img
                 ? <img className="friendCardAvatar" src={img} alt="" />
                 : <div className="friendCardAvatar friendCardAvatarDefault">{name.charAt(0)}</div>

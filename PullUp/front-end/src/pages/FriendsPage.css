@@ -26,14 +26,12 @@
 .myFriendsGrid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  /* grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); */
   gap: 12px;
 }
 
 .friendsGrid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  /* grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); */
   gap: 12px;
 }
 
@@ -56,4 +54,28 @@
 
 .emptyMsg {
   color: var(--text-secondary);
+}
+
+@media (max-width: 1250px) {
+  .myFriendsGrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .friendsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 930px) {
+  .myFriendsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .friendsGrid {
+    grid-template-columns: repeat(1, 1fr);
+  }
+}
+
+@media (max-width: 740px) {
+  .myFriendsGrid {
+    grid-template-columns: 1fr;
+  }
 }

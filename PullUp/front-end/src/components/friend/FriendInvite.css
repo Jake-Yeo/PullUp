@@ -30,8 +30,7 @@ button {
   font-weight: 600;
   border-radius: 8px;
   padding: 6px 12px;
-  margin-left: 8px;
-  
+
   flex-shrink: 0;
   cursor: pointer;
 }
@@ -40,6 +39,7 @@ button {
   color: #ffffff;
   background: var(--accent);
   border: 2px solid var(--accent);
+  margin-left: 8px;
 }
 
 .addButton:hover {
