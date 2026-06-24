@@ -48,7 +48,7 @@ button {
 
 .deleteButton {
   color: var(--text-secondary);
-  background: var(--page-bg);
+  background: var(--body-bg);
   border: var(--btn-border);
 }
 

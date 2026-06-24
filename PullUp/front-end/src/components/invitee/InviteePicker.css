@@ -47,7 +47,7 @@
   width: 16px;
   height: 16px;
   padding: 0;
-  border: 1px solid var(--page-bg);
+  border: 1px solid var(--body-bg);
   border-radius: 50%;
   background: var(--text-primary);
   color: #ffffff;
@@ -84,7 +84,7 @@
   height: 40px;
   border-radius: 50%;
   border: var(--btn-border);
-  background: var(--page-bg);
+  background: var(--body-bg);
   cursor: pointer;
   padding: 0;
 }
@@ -107,7 +107,7 @@
   padding: 12px;
   border: var(--item-border);
   border-radius: 12px;
-  background: var(--page-bg);
+  background: var(--body-bg);
 }
 
 .inviteeCircleSection {

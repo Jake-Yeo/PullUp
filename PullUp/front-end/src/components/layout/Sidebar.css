@@ -9,7 +9,7 @@
   flex-shrink: 0;
   width: var(--sidebar-width);
   min-height: 100svh;
-  background: var(--sidebar-bg);
+  background: var(--page-bg);
   box-sizing: border-box;
   padding: 44px 16px 26px 24px;
 }

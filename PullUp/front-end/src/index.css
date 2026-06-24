@@ -4,9 +4,9 @@
 
   --accent: #0072E2;
   --accent-bg: #E7F1FF;
-  --page-bg: #FFFFFF;
+  --page-bg: #F8F8FA;
+  --body-bg: #FFFFFF;
 
-  --sidebar-bg: #F8F8FA;
   --sidebar-width: 182px;
 
   --error: #b42318;
@@ -24,7 +24,7 @@
   font: 18px/145% var(--sans);
   color-scheme: light dark;
   color: var(--text-secondary);
-  background: var(--page-bg);
+  background: var(--body-bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -37,7 +37,7 @@
 
 body {
   margin: 0;
-  background: var(--page-bg);
+  background: var(--body-bg);
 }
 
 #root {
