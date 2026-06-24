@@ -60,7 +60,7 @@ function FriendsPage() {
         </div>
 
         {/* TODO: get friends list for user from api and dynamically render */}
-        <div className="friendsGrid">
+        <div className="myFriendsGrid">
           {friends.length === 0 ?
             <p className='emptyMsg'>No friends added</p>
             :
@@ -87,6 +87,11 @@ function FriendsPage() {
             {friendRequests.map((request) => (
               <FriendInvite key={request._id} name={request.requesterId.name} />
             ))}
+            
+            {/* TODO: remove when done */}
+            {/* {Array.from({ length: 2 }).map((_, i) => (
+              <FriendInvite key={i} name={`Suggested User ${i}`} />
+          ))} */}
           </div>
         </div>
       }

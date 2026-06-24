@@ -1,5 +1,6 @@
 import './FriendCard.css'
 import './FriendInvite.css'
+import '../Button.css'
 
 const FriendInvite = ({ name, img }) => {
     return (
@@ -11,8 +12,8 @@ const FriendInvite = ({ name, img }) => {
             <p className="friendInviteName">{name}</p>
             <div>
                 {/* TODO: Implement friend request actions onClick */}
-                <button className="acceptButton">Accept</button>
-                <button className="rejectButton">Reject</button>
+                <button className="deleteButton">Delete</button>
+                <button className="addButton">Add</button>
             </div>
         </div>
     )
