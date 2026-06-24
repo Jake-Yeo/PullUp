@@ -1,6 +1,5 @@
 .friendCard {
   width: 100%;
-  min-width: 0px;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -31,10 +30,10 @@
 
 .friendCardName {
   font-family: var(--sans);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--friend-card-font-size);
+  font-weight: 500;
   line-height: 1.4;
-  color: var(--text-primary);
+  color: var(--text-secondary);
   margin: 0;
 
   white-space: nowrap;

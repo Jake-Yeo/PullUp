@@ -21,6 +21,8 @@
   --heading: var(--font-brand);
   --mono: ui-monospace, Consolas, monospace;
 
+  --friend-card-font-size: 14px;
+
   font: 18px/145% var(--sans);
   color-scheme: light dark;
   color: var(--text-secondary);
@@ -30,8 +32,8 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
+  @media (max-width: 600px) {
+    --friend-card-font-size: 12px;
   }
 }
 
@@ -66,7 +68,7 @@ h2 {
 p {
   font-family: var(--heading);
   font-weight: 600;
-  /* color: var(--text-primary); */
+  color: var(--text-primary);
 
   font-size: 12px;
   line-height: 4px;

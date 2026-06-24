@@ -10,6 +10,7 @@ import { getFriends, getFriendRequests } from '../redux/friend/friendActions.js'
 import { getSocialCircles } from '../redux/socialcircle/socialCircleActions.js'
 
 import './FriendsPage.css'
+import '../components/Button.css'
 
 function FriendsPage() {
   const { _id: userId, friends, socialCircles: circles } = useSelector(state => state.user.currentUser)
@@ -33,9 +34,7 @@ function FriendsPage() {
       <div className='newSection myCircles'>
         <div className='header'>
           <h1>My Circles</h1>
-          {friends.length > 1 &&
-            <CreateCircleButton label="Create Circle" />
-          }
+          <CreateCircleButton label="Create Circle" />
         </div>
 
         {/* TODO: get circles for user from api and dynamically render*/}
@@ -49,7 +48,8 @@ function FriendsPage() {
 
           {/* TODO: remove when done */}
           {/* <Circle name="(tester) what if the name is suuuuper long" />
-          <Circle name="support" /> */}
+          <Circle name="support" />
+          <Circle name="all friends (default)" /> */}
         </div>
       </div>
 
@@ -72,7 +72,7 @@ function FriendsPage() {
           {/* <FriendCard name="friend_1" />
           <FriendCard name="friend_2" />
           <FriendCard name="friend_3" />
-          <FriendCard name="friend_long_name last_name" />
+          <FriendCard name="firstName lastName" />
           <FriendCard name="friend_5" />
           <FriendCard name="friend_6" /> */}
         </div>
@@ -89,9 +89,9 @@ function FriendsPage() {
             ))}
             
             {/* TODO: remove when done */}
-            {/* {Array.from({ length: 2 }).map((_, i) => (
+            {Array.from({ length: 4 }).map((_, i) => (
               <FriendInvite key={i} name={`Suggested User ${i}`} />
-          ))} */}
+          ))}
           </div>
         </div>
       }

@@ -12,8 +12,8 @@ const FriendInvite = ({ name, img }) => {
             <p className="friendInviteName">{name}</p>
             <div>
                 {/* TODO: Implement friend request actions onClick */}
-                <button className="deleteButton">Delete</button>
-                <button className="addButton">Add</button>
+                <button className="smallBtn btnNoFill">Delete</button>
+                <button className="smallBtn">Add</button>
             </div>
         </div>
     )
