@@ -1,6 +1,5 @@
 .albumCard {
-  min-width: 245px;
-  height: 240px;
+  min-width: 255px;
   border-radius: 16px;
   border: var(--item-border);
   overflow: hidden;
@@ -8,7 +7,7 @@
 
 .albumImg {
   width: 102%;
-  height: 135px;
+  aspect-ratio: 1 / 0.55;
   border-bottom-left-radius: 16px;
   border-bottom-right-radius: 16px;
   border-left: var(--item-border);
@@ -28,15 +27,4 @@
   font-style: italic;
   font-weight: 500;
   line-height: 12px;
-}
-
-@media (max-width: 600px) {
-  .albumCard {
-    min-width: 200px;
-    height: 200px;
-  }
-
-  .albumImg {
-    height: 115px;
-  }
 }
