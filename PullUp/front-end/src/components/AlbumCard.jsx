@@ -12,7 +12,7 @@ const AlbumCard = (props) => {
         <div className='albumDetails'>
           <h2>{props.title}</h2>
           <p>{props.date}  •  Hosted by {props.host}</p>
-          <h3 className='timeRemaining'>7 day(s) remaining</h3>
+          <p className='timeRemaining'>7 day(s) remaining</p>
         </div>
     </div>
   )
