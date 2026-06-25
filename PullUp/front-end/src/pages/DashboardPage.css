@@ -6,7 +6,7 @@
 
 .bodyLayout {
     flex: 1;
-    background: var(--sidebar-bg);
+    background: var(--page-bg);
     padding: 16px 16px 16px 8px;
     overflow: hidden;
 }
@@ -59,7 +59,7 @@
 
 .friendsBox {
   overflow-y: auto;
-  max-height: 600px;
+  /* max-height: 600px; */
 }
 
 /* Circles styling for dashboard */

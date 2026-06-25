@@ -1,7 +1,17 @@
+.newSection {
+  padding-bottom: 12px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .circlesContainer {
   display: flex;
   flex-direction: row;
-  gap: 24px;
+  gap: 32px;
   justify-content: flex-start;
   flex-wrap: wrap;
 }
@@ -13,27 +23,48 @@
   justify-content: space-between;
 }
 
-.friendsGrid {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
+.myFriendsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
   gap: 12px;
 }
 
-.actionButton {
-  color: #FFFFFF;
-  background-color: var(--accent);
-  flex-shrink: 0;
-  /* margin: 5px; */
-  font-family: var(--sans);
-  font-size: 12px;
-  font-weight: 600;
-  border: 2px solid var(--accent);
-  border-radius: 8px;
-  padding: 6px 12px;
-  cursor: pointer;
+.friendsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
 }
 
-.actionButton:hover {
-  opacity: 0.85;
+.emptyMsg {
+  color: var(--text-secondary);
+}
+
+@media (max-width: 1350px) {
+  .myFriendsGrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .friendsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 980px) {
+  .myFriendsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .friendsGrid {
+    grid-template-columns: repeat(1, 1fr);
+  }
+}
+
+@media (max-width: 740px) {
+  .myFriendsGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .circlesContainer {
+    gap: 16px;
+  }
 }

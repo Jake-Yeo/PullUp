@@ -4,9 +4,9 @@
 
   --accent: #0072E2;
   --accent-bg: #E7F1FF;
-  --page-bg: #FFFFFF;
+  --page-bg: #F8F8FA;
+  --body-bg: #FFFFFF;
 
-  --sidebar-bg: #F8F8FA;
   --sidebar-width: 182px;
 
   --error: #b42318;
@@ -21,24 +21,25 @@
   --heading: var(--font-brand);
   --mono: ui-monospace, Consolas, monospace;
 
+  --friend-card-font-size: 14px;
+
   font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
   color-scheme: light dark;
   color: var(--text-secondary);
-  background: var(--page-bg);
+  background: var(--body-bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
+  @media (max-width: 600px) {
+    --friend-card-font-size: 12px;
   }
 }
 
 body {
   margin: 0;
-  background: var(--page-bg);
+  background: var(--body-bg);
 }
 
 #root {
@@ -58,6 +59,7 @@ h2 {
 
 h1 {
   font-size: 24px;
+  line-height: 24px;
 }
 h2 {
   font-size: 16px;
@@ -70,4 +72,18 @@ p {
 
   font-size: 12px;
   line-height: 4px;
+}
+
+@media (max-width: 600px) {
+  h1 {
+    font-size: 16px;
+  }
+  
+  h2 {
+    font-size: 12px;
+  }
+
+  p {
+    font-size: 10px;
+  }
 }

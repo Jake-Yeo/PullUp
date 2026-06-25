@@ -2,24 +2,26 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 0 8px;
+  
+  width: 100%;  
   min-height: 24px;
+  gap: 8px;
+
   text-decoration: none;
-  border-radius: 9px;
-  width: 100%;
   box-sizing: border-box;
 }
 
 .sidebarNavItem::before {
   content: '';
+
   position: absolute;
   left: -8px;
   right: -8px;
   top: 50%;
   transform: translateY(-50%);
-  height: 43px;
-  border-radius: 9px;
+
+  height: 42px;
+  border-radius: 8px;
   z-index: 0;
 }
 
@@ -48,27 +50,55 @@
 }
 
 .sidebarNavItemActive .sidebarNavItemLabel {
-  color: var(--text-primary);
-}
-
-.sidebarNavItemDisabled {
-  cursor: default;
-}
-
-.sidebarNavItemDisabled .sidebarNavItemLabel {
-  color: var(--text-secondary);
+  color: var(--accent);
 }
 
 .sidebarNavItemBadge {
   margin-left: 4px;
+
   min-width: 15px;
   height: 15px;
   padding: 0 4px;
   border-radius: 999px;
-  background: #000;
-  color: #fff;
+
   font-size: 9px;
   font-weight: 700;
-  line-height: 15px;
-  text-align: center;
+
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #FFFFFF;
+  background: var(--text-secondary);
+}
+
+.sidebarNavItemBadgeActive {
+  background: var(--accent);
+}
+
+@media (max-width: 600px) {
+  .sidebarNavItem::before {
+    height: 30px;
+  }
+
+  .sidebarNavItemIcon {
+    width: 14px;
+    height: 14px
+  }
+
+  .sidebarNavItemBadge {
+    position: absolute;
+    top: -1.5px;
+    right: -5.5px;
+
+    font-size: 6px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: none;
+  }
+
+  .sidebarNavItemBadgeActive {
+    color: var(--accent);
+  }
 }

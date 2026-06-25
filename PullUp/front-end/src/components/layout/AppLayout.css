@@ -1,12 +1,12 @@
 .appLayout {
   display: flex;
-  min-height: 100svh;
+  height: 100svh;
   width: 100%;
 }
 
 .appLayoutMain {
   flex: 1;
-  background: var(--sidebar-bg);
+  background: var(--page-bg);
   overflow: auto;
   padding: 16px 16px 16px 8px;
   box-sizing: border-box;
@@ -15,14 +15,19 @@
 .body {
   width: 100%;
   height: 100%;
-  background: var(--page-bg);
+  background: var(--body-bg);
   border-radius: 8px;
-  padding: 8px 18px 0 18px;
+  padding: 8px 18px 18px 18px;
+  overflow-y: auto;
   box-sizing: border-box;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 600px) {
+  .appLayout {
+    flex-direction: column;
+  }
+
   .appLayoutMain {
-    padding: 12px 12px 12px 8px;
+    padding: 6px 12px 12px 12px;
   }
 }

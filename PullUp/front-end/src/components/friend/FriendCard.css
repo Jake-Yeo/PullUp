@@ -1,18 +1,18 @@
 .friendCard {
+  width: 100%;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 16px;
+  padding: 6.5px 8px;
   border-radius: 8px;
   background: var(--btn-fill);
   border: var(--item-border);
-  width: 23%;
   box-sizing: border-box;
 }
 
 .friendCardAvatar {
   width: 36px;
-  height: 36px;
+  aspect-ratio: 1 / 1;
   border-radius: 50%;
   background: #d9d9d9;
   flex-shrink: 0;
@@ -30,9 +30,19 @@
 
 .friendCardName {
   font-family: var(--sans);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--friend-card-font-size);
+  font-weight: 500;
   line-height: 1.4;
-  color: var(--text-primary);
+  color: var(--text-secondary);
   margin: 0;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 600px) {
+  .friendCardAvatar {
+    width: 30px;
+  }
 }

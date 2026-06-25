@@ -1,3 +1,5 @@
+// This is the component for the sidebar items 
+
 import { NavLink } from 'react-router-dom'
 import './SidebarNavItem.css'
 
@@ -6,20 +8,9 @@ function SidebarNavItem({
   label,
   icon,
   activeIcon,
-  disabled = false,
   badge,
 }) {
   const iconSrc = icon
-
-  if (disabled) {
-    return (
-      <span className="sidebarNavItem sidebarNavItemDisabled" aria-disabled="true">
-        <img className="sidebarNavItemIcon" src={iconSrc} alt="" />
-        <span className="sidebarNavItemLabel">{label}</span>
-        {badge != null && <span className="sidebarNavItemBadge">{badge}</span>}
-      </span>
-    )
-  }
 
   return (
     <NavLink
@@ -37,7 +28,10 @@ function SidebarNavItem({
             alt=""
           />
           <span className="sidebarNavItemLabel">{label}</span>
-          {badge != null && <span className="sidebarNavItemBadge">{badge}</span>}
+          {badge != null && (
+            <span
+              className={`sidebarNavItemBadge${isActive ? ' sidebarNavItemBadgeActive' : ''}`}
+            >{badge}</span>)}
         </>
       )}
     </NavLink>

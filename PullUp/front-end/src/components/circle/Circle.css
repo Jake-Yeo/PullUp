@@ -4,28 +4,32 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
+  max-width: 100px;
   flex: 1;
-  max-width: 120px;
 }
 
 .circle img {
   width: 100px;
-  height: 100px;
+  aspect-ratio: 1 / 1;
   border-radius: 50%;
   object-fit: cover;
   flex-shrink: 0;
-  background: #d9d9d9;
+  background: var(--btn-fill);
   display: block;
 }
 
-.circle p {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--text-h);
+.circleName {
+  font-weight: 600;
+  line-height: 1.15;
   text-align: center;
-  line-height: 1.3;
-  margin: 0;
-  padding: 0;
-  width: 100%;
+}
+
+@media (max-width: 600px) {
+  .circle {
+    max-width: 75px;
+  }
+
+  .circle img {
+    width: 75px;
+  }
 }

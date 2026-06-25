@@ -1,72 +1,76 @@
+// This is the componenet for the side navigation bar
+
 import SidebarNavItem from './SidebarNavItem'
-import { useCreatePullupModal } from '../createPullup/CreatePullupModalContext'
-import { MOCK_USER } from '../../lib/mockUser'
 import './Sidebar.css'
 
+import logo from '../../assets/icons/PullUp.svg'
 import homeIcon from '../../assets/icons/home.svg'
-import homeFilledIcon from '../../assets/icons/home-filled.svg'
+import homeIconFilled from '../../assets/icons/home-filled.svg'
 import friendsIcon from '../../assets/icons/friends.svg'
-import friendsFilledIcon from '../../assets/icons/friends-filled.svg'
-import eventsIcon from '../../assets/icons/events.svg'
+import friendsIconFilled from '../../assets/icons/friends-filled.svg'
+import pullupsIcon from '../../assets/icons/pullups.svg'
+import pullupsIconFilled from '../../assets/icons/pullups-filled.svg'
 import mapIcon from '../../assets/icons/map.svg'
+import mapIconFilled from '../../assets/icons/map-filled.svg'
 import notificationIcon from '../../assets/icons/notification.svg'
+import notificationIconFilled from '../../assets/icons/notification-filled.svg'
 import profileIcon from '../../assets/icons/profile.svg'
-import addIcon from '../../assets/icons/add.svg'
+import profileIconFilled from '../../assets/icons/profile-filled.svg'
+
+// TODOs:
+// Replace with user's name
+import { MOCK_USER } from '../../lib/mockUser'
+
+// Replace with user's profile picture
 import avatarIcon from '../../assets/icons/avatar.svg'
 
 function Sidebar() {
-  const { openCreateModal } = useCreatePullupModal()
-
   return (
     <aside className="sidebar">
-      <div className="sidebarBrand">PullUp</div>
+      <img className="logo" src={logo}/>
 
       <nav className="sidebarNav" aria-label="Main navigation">
         <SidebarNavItem
           to="/"
           label="Home"
           icon={homeIcon}
-          activeIcon={homeFilledIcon}
+          activeIcon={homeIconFilled}
         />
         <SidebarNavItem
           to="/friends"
           label="Friends"
           icon={friendsIcon}
-          activeIcon={friendsFilledIcon}
+          activeIcon={friendsIconFilled}
         />
         <SidebarNavItem
           to="/pullups"
           label="Pullups"
-          icon={eventsIcon}
+          icon={pullupsIcon}
+          activeIcon={pullupsIconFilled}
         />
         <SidebarNavItem
           to="/map"
           label="Map"
           icon={mapIcon}
+          activeIcon={mapIconFilled}
         />
+        {/* TODO: update badge with actual notification count */}
         <SidebarNavItem
+          to="notifications"
           label="Notifications"
           icon={notificationIcon}
+          activeIcon={notificationIconFilled}
           badge="6"
-          disabled
         />
         <SidebarNavItem
+          to="profile"
           label="Profile"
           icon={profileIcon}
-          disabled
+          activeIcon={profileIconFilled}
         />
       </nav>
 
       <div className="sidebarFooter">
-        <button
-          type="button"
-          className="sidebarCreateBtn"
-          onClick={openCreateModal}
-        >
-          <img className="sidebarCreateBtnIcon" src={addIcon} alt="" />
-          <span>Create Pullup</span>
-        </button>
-
         <div className="sidebarUser">
           <img className="sidebarUserAvatar" src={avatarIcon} alt="" />
           <span className="sidebarUserName">{MOCK_USER.name}</span>

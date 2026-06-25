@@ -8,7 +8,7 @@ const Circle = ({ name, img }) => {
     return (
         <div className="circle">
             <img src={img}/>
-            <p>{name}</p>
+            <h2 className='circleName'>{name}</h2>
         </div>
     )
 }
