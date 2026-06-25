@@ -48,7 +48,7 @@ function DashboardPage() {
             </div>
 
             <div className='box vertScroll' style={{ gridArea: 'box-2' }}>
-              <h1>Recent Albums</h1>
+              <h1>Pullup Albums</h1>
               <div className='albumResults'>
                 <AlbumCard title="TITLE" date="date" host="Jane Doe" />
                 <AlbumCard title="TITLE" date="date" host="Jane Doe" />
@@ -58,7 +58,6 @@ function DashboardPage() {
                 <AlbumCard title="TITLE" date="date" host="Jane Doe" />
               </div>
             </div>
-
 
             <div className='box friendsBox' style={{ gridArea: 'box-3' }}>
               <h1>Friends</h1>

@@ -16,7 +16,7 @@ function PullupsPage() {
           pullups={hosted}
           loading={loading}
           error={error}
-          emptyMessage="No hosted pullups yet"
+          emptyMessage="No hosted pullups"
           userId={DEV_USER_ID}
           onPullupClick={openDetailsModal}
           className="pullups"

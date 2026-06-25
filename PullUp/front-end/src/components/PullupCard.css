@@ -1,6 +1,6 @@
 .pullupCard {
-    width: 240px;
-    height: 325px;
+    width: 225px;
+    height: 295px;
     border-radius: 16px;
     border: var(--item-border);
 
@@ -11,8 +11,8 @@
 }
 
 .pullupImg {
-    width: 240px;
-    height: 145px;
+    width: 102%;
+    height: 125px;
     border-bottom-left-radius: 16px;
     border-bottom-right-radius: 16px;
     border-left: var(--item-border);
@@ -22,19 +22,22 @@
 }
 
 .pullupDetails {
-    margin-left: 18px;
-    margin-right: 18px;
-}
-
-.attendees {
-    margin-top: 4px;
+    margin-left: 14px;
+    margin-right: 14px;
 }
 
 .attendeeStatus {
-    margin-left: 18px;
-    margin-right: 18px;
-    margin-bottom: 18px;
+    margin-left: 14px;
+    margin-right: 14px;
+    margin-bottom: 14px;
     margin-top: auto;
+}
+
+.attendeeStatus button {
+    padding-top: 7px;
+    padding-bottom: 7px;
+    font-size: 12px;
+    font-weight: 600;
 }
 
 .rsvpBtn {
@@ -49,4 +52,21 @@
     color: white;
     background-color: var(--accent);
     border: 2px solid var(--accent);
+}
+
+@media (max-width: 600px) {
+    .pullupCard {
+        width: 175px;
+        height: 245px;
+    }
+
+    .pullupImg {
+        height: 100px;
+    }
+
+    .attendeeStatus button {
+        font-size: 10px;
+        padding-top: 6px;
+        padding-bottom: 6px;
+    }
 }
