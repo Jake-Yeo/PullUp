@@ -4,7 +4,11 @@ import CreateCircleForm from './CreateCircleForm.jsx'
 
 import '../Button.css'
 
-const CreateCircleButton = ({label}) => {
+interface CreateCircleProps {
+    label: string;
+}
+
+const CreateCircleButton = ({label} : CreateCircleProps) => {
     const [open, setOpen] = useState(false)
     const handleOpen = () => setOpen(true)
     const handleClose = () => setOpen(false)
