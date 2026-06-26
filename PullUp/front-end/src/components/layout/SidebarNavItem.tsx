@@ -3,13 +3,21 @@
 import { NavLink } from 'react-router-dom'
 import './SidebarNavItem.css'
 
+interface SideBarNavItemProps {
+  to: string;
+  label: string;
+  icon: string;
+  activeIcon: string;
+  badge?: string;
+}
+
 function SidebarNavItem({
   to,
   label,
   icon,
   activeIcon,
   badge,
-}) {
+} : SideBarNavItemProps) {
   const iconSrc = icon
 
   return (
