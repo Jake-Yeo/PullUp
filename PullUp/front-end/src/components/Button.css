@@ -1,4 +1,7 @@
 button {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  border-radius: 8px;
   cursor: pointer;
 }
 
@@ -9,8 +12,7 @@ button:hover {
 .smallBtn {
   font-size: 12px;
   font-weight: 600;
-  padding: 8px 12px;
-  border-radius: 8px;
+  padding: 5px 10px;
   border: 2px solid var(--accent);
   background: var(--accent);
   margin-left: 8px;
@@ -23,10 +25,13 @@ button:hover {
 }
 
 @media (max-width: 600px) {
+  button {
+    border-radius: 7px;
+  }
+
   .smallBtn {
     font-size: 10px;
     padding: 6px 10px;
-    border-radius: 7px;
     margin-left: 4px;
   }
 }

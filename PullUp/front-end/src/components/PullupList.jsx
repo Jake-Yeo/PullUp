@@ -34,6 +34,12 @@ function PullupList({
           onClick={onPullupClick}
         />
       ))}
+
+      {/* TODO: remove when done */}
+      {/* <PullupCard />
+      <PullupCard />
+      <PullupCard />
+      <PullupCard /> */}
     </div>
   )
 }

@@ -1,19 +1,24 @@
 import { useEffect } from 'react'
 import { useSelector } from 'react-redux'
-import Sidebar from '../components/layout/Sidebar'
-import AlbumCard from '../components/AlbumCard'
-import './DashboardPage.css'
-import Circle from '../components/circle/Circle'
-import FriendCard from '../components/friend/FriendCard'
-import CreateCircleButton from '../components/circle/CreateCircleButton'
-import PullupList from '../components/PullupList'
+
 import { useUserPullups } from '../hooks/useUserPullups'
 import { DEV_USER_ID } from '../lib/mockUser'
 import { usePullupDetailsModal } from '../components/pullupDetails/PullupDetailsModalContext'
 import { getFriends } from '../redux/friend/friendActions.js'
 import { getSocialCircles } from '../redux/socialcircle/socialCircleActions.js'
 
-function DashboardPage() {
+import AlbumCard from '../components/AlbumCard'
+import Circle from '../components/circle/Circle'
+import CreateCircleButton from '../components/circle/CreateCircleButton'
+import CreatePullupButton from '../components/createPullup/CreatePullupButton.jsx'
+import FriendCard from '../components/friend/FriendCard'
+import PullupList from '../components/PullupList'
+import Sidebar from '../components/layout/Sidebar'
+
+import './DashboardPage.css'
+import '../components/Button.css'
+
+function DashboardPage() {  
   const { _id: userId, friends, socialCircles: circles } = useSelector(
     (state) => state.user.currentUser,
   )
@@ -35,7 +40,11 @@ function DashboardPage() {
           <div className='grid-container'>
 
             <div className='box' style={{ gridArea: 'box-1' }}>
-              <h1>Upcoming Pullups</h1>
+              <div className='header'>
+                <h1>Upcoming Pullups</h1>
+                <CreatePullupButton label="Create" />
+              </div>
+
               <PullupList
                 pullups={upcoming}
                 loading={loading}
@@ -48,21 +57,27 @@ function DashboardPage() {
             </div>
 
             <div className='box vertScroll' style={{ gridArea: 'box-2' }}>
-              <h1>Recent Albums</h1>
+              <h1>Pullup Albums</h1>
               <div className='albumResults'>
+                <p className='emptyMsg'>No pullup albums</p>
+
+                {/* TODO: remove when done */}
+                {/* <AlbumCard title="Morning run" date="Aug 23, 2026" host="Jane Doe" />
+                <AlbumCard title="Movie Night" date="date" host="Jane Doe" />
+                <AlbumCard title="TITLE" date="Aug 23, 2026" host="Jane Doe" />
                 <AlbumCard title="TITLE" date="date" host="Jane Doe" />
                 <AlbumCard title="TITLE" date="date" host="Jane Doe" />
-                <AlbumCard title="TITLE" date="date" host="Jane Doe" />
-                <AlbumCard title="TITLE" date="date" host="Jane Doe" />
-                <AlbumCard title="TITLE" date="date" host="Jane Doe" />
-                <AlbumCard title="TITLE" date="date" host="Jane Doe" />
+                <AlbumCard title="TITLE" date="date" host="Jane Doe" /> */}
               </div>
             </div>
 
-
-            <div className='box friendsBox' style={{ gridArea: 'box-3' }}>
+            <div className='box vertScroll' style={{ gridArea: 'box-3' }}>
               <h1>Friends</h1>
-              <div className="friendsDashboardHeader">
+
+              {/* TODO: remove message once ts migration is done and moved frineds/circles to separate list componenet */}
+              <p className='emptyMsg'>No friends or circles added</p>
+
+              {/* <div className="friendsDashboardHeader">
                 <h2>My Circles</h2>
                 <CreateCircleButton label="Create" />
               </div>
@@ -81,7 +96,7 @@ function DashboardPage() {
                       <FriendCard key={friend._id} name={friend.name} />
                     ))}
                 </div>
-              </div>
+              </div> */}
             </div>
           </div>
         </main>
