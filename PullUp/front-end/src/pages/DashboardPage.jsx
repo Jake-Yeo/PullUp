@@ -59,17 +59,24 @@ function DashboardPage() {
             <div className='box vertScroll' style={{ gridArea: 'box-2' }}>
               <h1>Pullup Albums</h1>
               <div className='albumResults'>
-                <AlbumCard title="Morning run" date="Aug 23, 2026" host="Jane Doe" />
+                <p className='emptyMsg'>No pullup albums</p>
+
+                {/* TODO: remove when done */}
+                {/* <AlbumCard title="Morning run" date="Aug 23, 2026" host="Jane Doe" />
                 <AlbumCard title="Movie Night" date="date" host="Jane Doe" />
                 <AlbumCard title="TITLE" date="Aug 23, 2026" host="Jane Doe" />
                 <AlbumCard title="TITLE" date="date" host="Jane Doe" />
                 <AlbumCard title="TITLE" date="date" host="Jane Doe" />
-                <AlbumCard title="TITLE" date="date" host="Jane Doe" />
+                <AlbumCard title="TITLE" date="date" host="Jane Doe" /> */}
               </div>
             </div>
 
             <div className='box vertScroll' style={{ gridArea: 'box-3' }}>
               <h1>Friends</h1>
+
+              {/* TODO: remove message once ts migration is done and moved frineds/circles to separate list componenet */}
+              <p className='emptyMsg'>No friends or circles added</p>
+
               {/* <div className="friendsDashboardHeader">
                 <h2>My Circles</h2>
                 <CreateCircleButton label="Create" />

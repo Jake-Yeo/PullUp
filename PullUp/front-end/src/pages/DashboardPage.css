@@ -17,7 +17,7 @@
   gap: 16px;
   
   grid-template-columns: 2fr 1fr;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: minmax(40%, auto) 1fr;
   grid-template-areas:
   "box-1 box-1"
   "box-2 box-3";
@@ -53,6 +53,7 @@
   .grid-container {
     height: auto;
     grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
     grid-template-areas:
       "box-1"
       "box-2"
