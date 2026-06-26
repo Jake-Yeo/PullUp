@@ -1,8 +1,8 @@
-import Circle from '../components/circle/Circle'
-import CreateCircleButton from '../components/circle/CreateCircleButton'
-import AddFriendButton from '../components/friend/AddFriendButton'
-import FriendCard from '../components/friend/FriendCard'
-import FriendInvite from '../components/friend/FriendInvite'
+import Circle from '../components/circle/Circle.js'
+import CreateCircleButton from '../components/circle/CreateCircleButton.js'
+import AddFriendButton from '../components/friend/AddFriendButton.js'
+import FriendCard from '../components/friend/FriendCard.js'
+import FriendInvite from '../components/friend/FriendInvite.js'
 
 import { useState, useEffect } from 'react'
 import { useSelector } from 'react-redux'
@@ -13,8 +13,8 @@ import './FriendsPage.css'
 import '../components/Button.css'
 
 function FriendsPage() {
-  const { _id: userId, friends, socialCircles: circles } = useSelector(state => state.user.currentUser)
-  const friendRequests = useSelector(state => state.friend.incomingRequests)
+  const { _id: userId, friends, socialCircles: circles } = useSelector((state: any) => state.user.currentUser)
+  const friendRequests = useSelector((state: any) => state.friend.incomingRequests)
 
   useEffect(() => {
     if (!userId) {
@@ -42,8 +42,8 @@ function FriendsPage() {
           {circles.length === 0 ?
             <p className='emptyMsg'>No circles created</p>
             :
-            circles.map((circle) => (
-              <Circle key={circle._id} name={circle.name} />
+            circles.map((circle: any) => (
+              <Circle key={circle._id} name={circle.name} /> // TODO: Update interface in Circle.tsx when adding img prop
           ))}
 
           {/* TODO: remove when done */}
@@ -64,8 +64,8 @@ function FriendsPage() {
           {friends.length === 0 ?
             <p className='emptyMsg'>No friends added</p>
             :
-            friends.map((friend) => (
-              <FriendCard key={friend._id} name={friend.name} />
+            friends.map((friend: any) => (
+              <FriendCard key={friend._id} name={friend.name} /> // TODO: Update interface in FriendCard.tsx when adding img prop
             ))}
 
           {/* TODO: remove when done */}
@@ -84,13 +84,13 @@ function FriendsPage() {
 
           {/* TODO: get friend requests list for user from api and dynamically render */}
           <div className="friendsGrid">
-            {friendRequests.map((request) => (
-              <FriendInvite key={request._id} name={request.requesterId.name} />
+            {friendRequests.map((request: any) => (
+              <FriendInvite key={request._id} name={request.requesterId.name} />  // TODO: Update interface in FriendInvite.tsx when adding img prop
             ))}
             
             {/* TODO: remove when done */}
             {Array.from({ length: 4 }).map((_, i) => (
-              <FriendInvite key={i} name={`Suggested User ${i}`} />
+              <FriendInvite key={i} name={`Suggested User ${i}`} /> // TODO: Update interface in FriendInvite.tsx when adding img prop
           ))}
           </div>
         </div>

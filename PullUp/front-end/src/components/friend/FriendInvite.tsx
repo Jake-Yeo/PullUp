@@ -4,7 +4,7 @@ import '../Button.css'
 
 interface FriendInvite {
     name: string;
-    img: string;
+    img?: string; // TODO: Update when caller passes in img prop
 }
 
 const FriendInvite = ({ name, img } : FriendInvite) => {

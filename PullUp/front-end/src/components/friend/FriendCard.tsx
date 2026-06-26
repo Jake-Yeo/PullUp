@@ -2,7 +2,7 @@ import './FriendCard.css'
 
 interface FriendCardProps {
   name: string;
-  img: string;
+  img?: string; // TODO: Update when caller passes in img prop
 }
 
 const FriendCard = ({ name, img } : FriendCardProps) => {

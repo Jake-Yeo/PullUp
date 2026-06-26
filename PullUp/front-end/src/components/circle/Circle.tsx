@@ -5,7 +5,7 @@ import './Circle.css'
 //  - img: url to image for circle 
 interface CircleProps {
     name: string;
-    img: string;
+    img?: string; // TODO: Update when caller passes in img prop
 }
 
 const Circle = ({ name, img } : CircleProps) => {
