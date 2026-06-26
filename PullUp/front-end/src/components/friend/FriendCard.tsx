@@ -1,6 +1,11 @@
 import './FriendCard.css'
 
-const FriendCard = ({ name, img }) => {
+interface FriendCardProps {
+  name: string;
+  img: string;
+}
+
+const FriendCard = ({ name, img } : FriendCardProps) => {
   return (
     <div className="friendCard">
       {img 

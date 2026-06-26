@@ -2,7 +2,12 @@ import './FriendCard.css'
 import './FriendInvite.css'
 import '../Button.css'
 
-const FriendInvite = ({ name, img }) => {
+interface FriendInvite {
+    name: string;
+    img: string;
+}
+
+const FriendInvite = ({ name, img } : FriendInvite) => {
     return (
         <div className="friendInvite">
             {img
