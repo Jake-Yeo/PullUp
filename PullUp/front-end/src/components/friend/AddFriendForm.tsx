@@ -21,8 +21,12 @@ const style = {
     gap: 2,
 };
 
-const AddFriendForm = ({ handleClose }) => {
-    const userId = useSelector(state => state.user.currentUser._id)
+interface AddFriendFormProps {
+    handleClose : () => void;
+}
+
+const AddFriendForm = ({ handleClose } : AddFriendFormProps) => {
+    const userId = useSelector((state: any) => state.user.currentUser._id)
     const [username, setUsername] = useState('')
 
     const handleSendRequest = () => {

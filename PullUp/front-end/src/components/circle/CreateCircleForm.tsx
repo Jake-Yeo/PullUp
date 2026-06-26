@@ -3,7 +3,7 @@ import Box from '@mui/material/Box'
 import TextField from '@mui/material/TextField'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
-import InviteePicker from '../invitee/InviteePicker'
+import InviteePicker from '../invitee/InviteePicker.jsx'
 import { createSocialCircle } from '../../redux/socialcircle/socialCircleActions.js'
 import { useSelector } from 'react-redux'
 
@@ -23,11 +23,20 @@ const style = {
     gap: 2,
 };
 
-const CreateCircleForm = ({ handleClose }) => {
-    const userId = useSelector(state => state.user.currentUser._id)
+interface CreateCircleFormProps {
+    handleClose: () => void;
+}
+
+interface FieldError {
+    invitees?: any;
+    submit?: any;
+}
+
+const CreateCircleForm = ({ handleClose } : CreateCircleFormProps) => {
+    const userId = useSelector((state: any) => state.user.currentUser._id)
     const [circleName, setCircleName] = useState('')
     const [selectedInvitees, setSelectedInvitees] = useState([])
-    const [fieldErrors, setFieldErrors] = useState({})
+    const [fieldErrors, setFieldErrors] = useState<FieldError>({})
     const [submitting, setSubmitting] = useState(false)
     const isCreateDisabled = submitting || !circleName.trim() || selectedInvitees.length === 0
 
@@ -38,7 +47,7 @@ const CreateCircleForm = ({ handleClose }) => {
         try {
             await createSocialCircle(userId, circleName, selectedInvitees)
             handleClose()
-        } catch (error) {
+        } catch (error : any) {
             setFieldErrors({ submit: error.message || 'Failed to create circle' })
         } finally {
             setSubmitting(false)

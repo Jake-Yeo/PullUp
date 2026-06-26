@@ -2,7 +2,12 @@ import './FriendCard.css'
 import './FriendInvite.css'
 import '../Button.css'
 
-const FriendInvite = ({ name, img }) => {
+interface FriendInvite {
+    name: string;
+    img?: string; // TODO: Update when caller passes in img prop
+}
+
+const FriendInvite = ({ name, img } : FriendInvite) => {
     return (
         <div className="friendInvite">
             {img

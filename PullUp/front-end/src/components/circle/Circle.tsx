@@ -1,10 +1,14 @@
-import React from 'react'
 import './Circle.css'
 
 // Props: 
 //  - name: string 
 //  - img: url to image for circle 
-const Circle = ({ name, img }) => {
+interface CircleProps {
+    name: string;
+    img?: string; // TODO: Update when caller passes in img prop
+}
+
+const Circle = ({ name, img } : CircleProps) => {
     return (
         <div className="circle">
             <img src={img}/>
