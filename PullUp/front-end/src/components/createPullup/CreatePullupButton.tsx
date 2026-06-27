@@ -1,9 +1,12 @@
-import React from 'react'
 import { useCreatePullupModal } from './CreatePullupModalContext'
 
 import '../Button.css'
 
-const CreatePullupButton = ({label}) => {
+interface CreatePullupButtonProps {
+  label: string;
+}
+
+const CreatePullupButton = ({label} : CreatePullupButtonProps) => {
   const { openCreateModal } = useCreatePullupModal();
 
   return (
