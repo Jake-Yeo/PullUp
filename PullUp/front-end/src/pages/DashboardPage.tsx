@@ -1,16 +1,16 @@
 import { useEffect } from 'react'
 import { useSelector } from 'react-redux'
 
-import { useUserPullups } from '../hooks/useUserPullups'
-import { DEV_USER_ID } from '../lib/mockUser'
-import { usePullupDetailsModal } from '../components/pullupDetails/PullupDetailsModalContext'
+import { useUserPullups } from '../hooks/useUserPullups.js'
+import { DEV_USER_ID } from '../lib/mockUser.js'
+import { usePullupDetailsModal } from '../components/pullupDetails/PullupDetailsModalContext.jsx'
 import { getFriends } from '../redux/friend/friendActions.js'
 import { getSocialCircles } from '../redux/socialcircle/socialCircleActions.js'
 
 import AlbumCard from '../components/AlbumCard'
 import Circle from '../components/circle/Circle'
 import CreateCircleButton from '../components/circle/CreateCircleButton'
-import CreatePullupButton from '../components/createPullup/CreatePullupButton.jsx'
+import CreatePullupButton from '../components/createPullup/CreatePullupButton'
 import FriendCard from '../components/friend/FriendCard'
 import PullupList from '../components/PullupList'
 import Sidebar from '../components/layout/Sidebar'
@@ -20,7 +20,7 @@ import '../components/Button.css'
 
 function DashboardPage() {  
   const { _id: userId, friends, socialCircles: circles } = useSelector(
-    (state) => state.user.currentUser,
+    (state : any) => state.user.currentUser,
   )
   const { openDetailsModal } = usePullupDetailsModal()
   const { upcoming, loading, error } = useUserPullups(DEV_USER_ID)
