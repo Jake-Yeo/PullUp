@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 import Alert from '@mui/material/Alert'
 import Snackbar from '@mui/material/Snackbar'
+import type { Toast } from './Toast'
 
 const ToastContext = createContext<any>(null)
 
@@ -11,13 +12,6 @@ let toastId = 0
 function nextToastId() {
   toastId += 1
   return toastId
-}
-
-interface Toast {
-  id: number;
-  message: string;
-  variant: string;
-  autoDismiss: boolean;
 }
 
 export function ToastProvider({ children } : any) {

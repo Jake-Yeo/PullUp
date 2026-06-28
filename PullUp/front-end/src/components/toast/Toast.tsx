@@ -2,7 +2,19 @@ import { useEffect } from 'react'
 
 const AUTO_DISMISS_MS = 3000
 
-function Toast({ toast, onDismiss }) {
+export interface Toast {
+  id: number;
+  message: string;
+  variant: string;
+  autoDismiss: boolean;
+}
+
+interface ToastProps {
+  toast: Toast;
+  onDismiss: () => void;
+}
+
+function Toast({ toast, onDismiss } : ToastProps) {
   useEffect(() => {
     if (!toast.autoDismiss) return undefined
 
