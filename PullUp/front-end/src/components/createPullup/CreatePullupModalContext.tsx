@@ -2,9 +2,9 @@ import { createContext, useCallback, useContext, useMemo, useState } from 'react
 
 // Per-feature modal context for now. A shared ModalProvider in AppLayout
 // will replace this when we add a second modal (e.g. create circle).
-const CreatePullupModalContext = createContext(null)
+const CreatePullupModalContext = createContext<any>(null)
 
-export function CreatePullupModalProvider({ children }) {
+export function CreatePullupModalProvider({ children } : any) {
   const [isOpen, setIsOpen] = useState(false)
   const [pullupsRefreshKey, setPullupsRefreshKey] = useState(0)
 

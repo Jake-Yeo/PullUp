@@ -1,10 +1,14 @@
 import './PullupDetailsForm.css';
-import { getAllFriendIds } from '../../lib/mockUser';
-import { isMockApiEnabled } from '../../api/createPullup';
-import { useState } from 'react';
 import { useInviteModal } from './InviteModalContext';
 
-export default function InviteButton({pullup, onInvite, isHost, isGoing}) {
+interface InviteButtonProps {
+    pullup: any;
+    onInvite: () => void;
+    isHost: boolean;
+    isGoing: boolean;
+}
+
+export default function InviteButton({pullup, onInvite, isHost, isGoing} : InviteButtonProps) {
     const {openInviteModal} = useInviteModal();
 
     const tooltipDisableType = isHost ? "friends" : "plus ones"

@@ -1,9 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import './PullupDetailsForm.css';
-import InviteButton from './InviteButton.jsx'
-import { InviteModalProvider } from './InviteModalContext.jsx';
-import InviteModal from './InviteModal.jsx';
+import InviteButton from './InviteButton.js'
+import { InviteModalProvider } from './InviteModalContext.js';
+import InviteModal from './InviteModal.js';
 import { updatePullup } from '../../redux/pullup/pullupActions.js';
+
+interface PullupDetailsFormProps {
+    pullup: any;
+    onInviteFriend: () => void;
+    onEdit: () => void;
+    onInvite: () => void;
+    onRsvp: () => void;
+    isHost: boolean;
+    isGoing: boolean;
+}
 
 const PullupDetailsForm = ({
   pullup,
@@ -13,7 +23,7 @@ const PullupDetailsForm = ({
   onRsvp,
   isHost,
   isGoing,
-}) => {
+} : PullupDetailsFormProps) => {
   const [isEditing, setIsEditing] = useState(false);
 
   const [editTitle, setEditTitle] = useState('');
@@ -71,7 +81,7 @@ const PullupDetailsForm = ({
     // Filter attendees: host sees all, others see only RSVP'd
     const displayAttendees = isHost
         ? pullup.invitees
-        : pullup.invitees?.filter(i => i.rsvp);
+        : pullup.invitees?.filter((i : any) => i.rsvp);
 
     return (
         <div className="pullup-details-container">
@@ -107,7 +117,7 @@ const PullupDetailsForm = ({
             <div className="pullup-section attendees-section">
                 <h3>Attendees</h3>
                 <div className="attendees-grid">
-                    {displayAttendees && displayAttendees.map((inviteeObj, index) => {
+                    {displayAttendees && displayAttendees.map((inviteeObj : any, index: number) => {
                         const user = inviteeObj.inviteeId;
                         if (!user) return null;
                         return (

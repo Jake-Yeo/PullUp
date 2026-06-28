@@ -8,11 +8,11 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider'
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs'
 import './index.css'
 import App from './App.jsx'
-import { ToastProvider } from './components/toast/ToastProvider'
-import { store } from './redux/Store'
-import { theme } from './theme'
+import { ToastProvider } from './components/toast/ToastProvider.jsx'
+import { store } from './redux/Store.js'
+import { theme } from './theme.js'
 
-createRoot(document.getElementById('root')).render(
+createRoot(document.getElementById('root') as HTMLElement).render( // Will trust that 'root' is always defined
   <StrictMode>
     <Provider store={store}>
       <ThemeProvider theme={theme}>
