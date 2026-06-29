@@ -35,7 +35,8 @@ interface CreatePullupFormProps {
 
 function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
   const { showToast } = useToast()
-  const [title, setTitle] = useState(getDefaultPullupTitle())
+  const [title, setTitle] = useState("")
+  // const [title, setTitle] = useState(getDefaultPullupTitle())
   const [date, setDate] = useState(() => formatForDateInput(new Date()))
   const [time, setTime] = useState(() => formatForTimeInput(new Date()))
   const [location, setLocation] = useState('')
@@ -88,7 +89,7 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
 
       onSuccess?.()
       showToast({
-        message: 'Pull-up created successfully.',
+        message: 'Pullup created successfully.',
         variant: 'success',
         autoDismiss: true,
       })
@@ -99,7 +100,7 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
       }
 
       showToast({
-        message: error.message ?? 'Something went wrong while creating the pull-up.',
+        message: error.message ?? 'Something went wrong while creating the pullup.',
         variant: 'error',
         autoDismiss: false,
       })
@@ -109,101 +110,120 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
   }
 
   return (
+    // TODO: create pullups modal
+    // <p>hello? this is part of CreatePullupForm</p>
+
     <Box
       component="form"
       className="createPullupForm"
       onSubmit={handleSubmit}
       noValidate
     >
-      <TextField
-        id="pullup-title"
-        label="Event title"
-        value={title}
-        onChange={(event) => setTitle(event.target.value)}
-        disabled={isSubmitting}
-        error={Boolean(fieldErrors.title)}
-        helperText={fieldErrors.title}
-        fullWidth
-      />
-
-      <TextField
-        id="pullup-description"
-        label="Description"
-        value={description}
-        onChange={(event) => setDescription(event.target.value)}
-        disabled={isSubmitting}
-        error={Boolean(fieldErrors.description)}
-        helperText={fieldErrors.description}
-        multiline
-        minRows={3}
-        fullWidth
-      />
-
-      <Box className="createWhenWhereRow">
+      <div className='pullupField pullupTitle'>
+        <h2>Pullup title *</h2>
         <TextField
-          id="pullup-location"
-          label="Location"
-          value={location}
-          onChange={(event) => setLocation(event.target.value)}
+          id="pullup-title"
+          // placeholder="Pullup title"
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
           disabled={isSubmitting}
-          placeholder="Add location"
+          error={Boolean(fieldErrors.title)}
+          helperText={fieldErrors.title}
           fullWidth
-          slotProps={{
-            input: {
-              startAdornment: (
-                <InputAdornment position="start">
-                  <Box
-                    component="img"
-                    src={locationPinIcon}
-                    alt=""
-                    sx={{ width: 20, height: 20 }}
-                  />
-                </InputAdornment>
-              ),
-            },
-          }}
         />
+      </div>
 
-        <DatePicker
-          label="Date"
-          value={date ? dayjs(date) : null}
-          onChange={(newValue) =>
-            setDate(newValue ? formatForDateInput(newValue.toDate()) : '')
-          }
+{/* TODO: scroll content instead of making box bigger */}
+      <div className='pullupField pullupDescription'>
+        <h2>Description</h2>
+        <TextField
+          id="pullup-description"
+          // label="Description"
+          value={description}
+          onChange={(event) => setDescription(event.target.value)}
           disabled={isSubmitting}
-          minDate={dayjs().startOf('day')}
-          slotProps={{
-            textField: {
-              id: 'pullup-date',
-              fullWidth: true,
-              error: Boolean(fieldErrors.date || fieldErrors.dateTime),
-            },
-            popper: {
-              placement: 'bottom-start',
-            },
-          }}
+          error={Boolean(fieldErrors.description)}
+          helperText={fieldErrors.description}
+          multiline
+          minRows={3}
+          fullWidth
         />
-
-        <TimePicker
-          label="Time"
-          value={selectedTime?.isValid() ? selectedTime : null}
-          onChange={(newValue) =>
-            setTime(newValue ? formatForTimeInput(newValue.toDate()) : '')
-          }
-          disabled={isSubmitting || !date}
-          ampm={false}
-          minTime={isSelectedDateToday ? dayjs().startOf('minute') : undefined}
-          slotProps={{
-            textField: {
-              id: 'pullup-time',
-              fullWidth: true,
-              error: Boolean(fieldErrors.time || fieldErrors.dateTime),
-            },
-            popper: {
-              placement: 'bottom-start',
-            },
-          }}
-        />
+      </div>
+      
+      <Box className="createWhenWhereRow">
+        <div className='pullupField pullupLocation'>
+          <h2>Location</h2>
+          <TextField
+            id="pullup-location"
+            // label="Location"
+            value={location}
+            onChange={(event) => setLocation(event.target.value)}
+            disabled={isSubmitting}
+            // placeholder="Add location"
+            fullWidth
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <Box
+                      component="img"
+                      src={locationPinIcon}
+                      alt=""
+                      sx={{ width: 20, height: 20 }}
+                    />
+                  </InputAdornment>
+                ),
+              },
+            }}
+          />
+        </div>
+        
+        <div className='pullupField pullupDate'>
+          <h2>Date *</h2>
+          <DatePicker
+            // label="Date"
+            value={date ? dayjs(date) : null}
+            onChange={(newValue) =>
+              setDate(newValue ? formatForDateInput(newValue.toDate()) : '')
+            }
+            disabled={isSubmitting}
+            minDate={dayjs().startOf('day')}
+            slotProps={{
+              textField: {
+                id: 'pullup-date',
+                fullWidth: true,
+                error: Boolean(fieldErrors.date || fieldErrors.dateTime),
+              },
+              popper: {
+                placement: 'bottom-start',
+              },
+            }}
+          />
+        </div>
+        
+        <div className='pullupField pullupTime'>
+          <h2>Time *</h2>
+          <TimePicker
+            // label="Time"
+            value={selectedTime?.isValid() ? selectedTime : null}
+            onChange={(newValue) =>
+              setTime(newValue ? formatForTimeInput(newValue.toDate()) : '')
+            }
+            disabled={isSubmitting || !date}
+            ampm={false}
+            minTime={isSelectedDateToday ? dayjs().startOf('minute') : undefined}
+            slotProps={{
+              textField: {
+                id: 'pullup-time',
+                fullWidth: true,
+                error: Boolean(fieldErrors.time || fieldErrors.dateTime),
+              },
+              popper: {
+                placement: 'bottom-start',
+              },
+            }}
+          />
+        </div>
       </Box>
 
       {dateTimeError && (
@@ -214,9 +234,7 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
 
       <Box className="createAttendeesRow">
         <Box className="createAttendeesMain">
-          <Typography variant="body2" fontWeight={500} sx={{ mb: 1 }}>
-            Attendees
-          </Typography>
+          <h2>Invitees</h2>
           <InviteePicker
             selectedIds={inviteeIds}
             onChange={setInviteeIds}
@@ -225,9 +243,7 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
         </Box>
 
         <Box className="createPlusOneField">
-          <Typography variant="body2" fontWeight={500} sx={{ mb: 0.5 }}>
-            Allow plus-one
-          </Typography>
+          <h2>Allow plus-one</h2>
           <FormControlLabel
             control={
               <Checkbox

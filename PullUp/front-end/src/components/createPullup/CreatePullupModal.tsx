@@ -20,8 +20,10 @@ function CreatePullupModal() {
       fullWidth
       aria-labelledby="create-event-title"
     >
-      <DialogTitle id="create-event-title">Create Event</DialogTitle>
-      <DialogContent dividers>
+      <DialogTitle id="create-event-title">
+        <h1>Create Pullup</h1>
+      </DialogTitle>
+      <DialogContent>
         <CreatePullupForm onCancel={closeCreateModal} onSuccess={handleSuccess} />
       </DialogContent>
     </Dialog>
