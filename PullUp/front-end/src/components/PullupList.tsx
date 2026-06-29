@@ -1,10 +1,6 @@
 import PullupCard from './PullupCard'
 import './PullupList.css'
 
-/** TODO: NGL This makes no sense to me but is what is in a Pullup according to usage in PullupCard.tsx. Whoever
- * is doing the integration w/ backend please change it to something sensible
- */
-
 interface Pullup {
   id: string;
   title: string;
