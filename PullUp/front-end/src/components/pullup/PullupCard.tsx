@@ -1,9 +1,11 @@
 import React, { memo, useEffect, useState } from 'react'
-import { updateUserRsvp } from '../redux/rsvp/rsvpActions'
-import './PullupCard.css'
-import './Button.css'
-import placeholder from '../assets/placeholder.png'
+import { updateUserRsvp } from '../../redux/rsvp/rsvpActions'
+
+import placeholder from '../../assets/placeholder.png'  // TODO: replace with actual images
 import AttendeeIcons from './AttendeeIcons'
+
+import './PullupCard.css'
+import '../Button.css'
 
 interface PullupCardProps {
   id: string;

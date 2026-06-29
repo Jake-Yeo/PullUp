@@ -1,4 +1,4 @@
-import { getFriendInitial } from '../lib/mockUser'
+import { getFriendInitial } from '../../lib/mockUser'
 import './AttendeeIcons.css'
 
 const MAX_VISIBLE_ATTENDEES = 3
