@@ -2,9 +2,9 @@ import { createContext, useCallback, useContext, useMemo, useState } from 'react
 
 // Per-feature modal context for now. A shared ModalProvider in AppLayout
 // will replace this when we add a second modal (e.g. create circle).
-const InviteModalContext = createContext(null)
+const InviteModalContext = createContext<any>(null)
 
-export function InviteModalProvider({ children }) {
+export function InviteModalProvider({ children } : any) {
   const [isOpen, setIsOpen] = useState(false)
 
   const openInviteModal = useCallback(() => {

@@ -23,11 +23,17 @@ import {
   formatForDateInput,
   formatForTimeInput,
   validatePullupForm,
+  type FieldErrors,
 } from '../../lib/validatePullupForm'
 import locationPinIcon from '../../assets/icons/location-pin.svg'
 import './CreatePullupForm.css'
 
-function CreatePullupForm({ onCancel, onSuccess }) {
+interface CreatePullupFormProps {
+  onCancel : () => void;
+  onSuccess: () => void;
+}
+
+function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
   const { showToast } = useToast()
   const [title, setTitle] = useState(getDefaultPullupTitle())
   const [date, setDate] = useState(() => formatForDateInput(new Date()))
@@ -38,7 +44,7 @@ function CreatePullupForm({ onCancel, onSuccess }) {
   const [inviteeIds, setInviteeIds] = useState(() =>
     isMockApiEnabled() ? getAllFriendIds() : [],
   )
-  const [fieldErrors, setFieldErrors] = useState({})
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const dateTimeError =
@@ -52,7 +58,7 @@ function CreatePullupForm({ onCancel, onSuccess }) {
     onCancel?.()
   }
 
-  const handleSubmit = async (event) => {
+  const handleSubmit = async (event: React.SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault()
 
     const validation = validatePullupForm({ title, date, time, inviteeIds })
@@ -86,7 +92,7 @@ function CreatePullupForm({ onCancel, onSuccess }) {
         variant: 'success',
         autoDismiss: true,
       })
-    } catch (error) {
+    } catch (error : any) {
       if (error instanceof CreatePullupError && error.field) {
         setFieldErrors({ [error.field]: error.message })
         return

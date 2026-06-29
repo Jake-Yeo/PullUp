@@ -1,30 +1,50 @@
-export function formatForDateInput(date) {
-  const pad = (value) => String(value).padStart(2, '0')
+export function formatForDateInput(date: Date) {
+  const pad = (value: number) => String(value).padStart(2, '0')
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }
 
-export function formatForTimeInput(date) {
-  const pad = (value) => String(value).padStart(2, '0')
+export function formatForTimeInput(date: Date) {
+  const pad = (value: Number) => String(value).padStart(2, '0')
   return `${pad(date.getHours())}:${pad(date.getMinutes())}`
 }
 
-export function formatForDatetimeLocal(date) {
+export function formatForDatetimeLocal(date: Date) {
   return `${formatForDateInput(date)}T${formatForTimeInput(date)}`
 }
 
-export function combineDateAndTime(date, time) {
+export function combineDateAndTime(date: string, time: string) {
   if (!date || !time) return ''
   return `${date}T${time}`
 }
 
-export function parseDatetimeLocal(value) {
+export function parseDatetimeLocal(value: string) {
   if (!value) return null
   const parsed = new Date(value)
   return Number.isNaN(parsed.getTime()) ? null : parsed
 }
 
-export function validatePullupForm({ title, date, time, inviteeIds }) {
-  const fieldErrors = {}
+export interface FieldErrors {
+  title?: string;
+  date?: string;
+  time?: string;
+  dateTime?: string;
+  invitees?: string;
+  description?: string; // TODO: This is implied by usage in CreatePullupForm.tsx but is never set ¯\_(ツ)_/¯
+}
+
+export function validatePullupForm(
+  { title, 
+    date, 
+    time, 
+    inviteeIds 
+  } : {
+    title: string;
+    date: string;
+    time: string;
+    inviteeIds: string[];
+  } 
+) {
+  const fieldErrors : FieldErrors = {};
 
   const trimmedTitle = title?.trim() ?? ''
   if (!trimmedTitle) {

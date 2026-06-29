@@ -1,8 +1,9 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 import Alert from '@mui/material/Alert'
 import Snackbar from '@mui/material/Snackbar'
+import type { Toast } from './Toast'
 
-const ToastContext = createContext(null)
+const ToastContext = createContext<any>(null)
 
 const AUTO_DISMISS_MS = 3000
 
@@ -13,14 +14,24 @@ function nextToastId() {
   return toastId
 }
 
-export function ToastProvider({ children }) {
-  const [toasts, setToasts] = useState([])
+export function ToastProvider({ children } : any) {
+  const [toasts, setToasts] = useState<Toast[]>([])
 
-  const dismissToast = useCallback((id) => {
-    setToasts((current) => current.filter((toast) => toast.id !== id))
+  const dismissToast = useCallback((id: number) => {
+    setToasts((current) => current.filter((toast : Toast) => toast.id !== id))
   }, [])
 
-  const showToast = useCallback(({ message, variant = 'success', autoDismiss = variant === 'success' }) => {
+  const showToast = useCallback((
+    { message, 
+      variant = 'success', 
+      autoDismiss = variant === 'success' 
+    } : 
+    {
+      message: string;
+      variant: string;
+      autoDismiss: boolean;  
+    }
+  ) => {
     const id = nextToastId()
     setToasts((current) => [...current, { id, message, variant, autoDismiss }])
     return id

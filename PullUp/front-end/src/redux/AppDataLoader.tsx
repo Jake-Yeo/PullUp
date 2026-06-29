@@ -4,7 +4,7 @@ import { getFriends, getFriendRequests } from "./friend/friendActions";
 import { getSocialCircles } from "./socialcircle/socialCircleActions";
 import { getUserRsvps } from "./rsvp/rsvpActions";
 
-const AppDataLoader = ({ children }) => {
+const AppDataLoader = ({ children } : any) => {
 
     useEffect(() => {
         const helper = async () => {

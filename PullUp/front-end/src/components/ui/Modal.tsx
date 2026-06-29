@@ -1,14 +1,22 @@
 import { useEffect } from 'react'
 import './Modal.css'
 
-function Modal({ isOpen, onClose, title, titleId, children }) {
+interface ModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  titleId: string;
+  children: any;
+  title?: string;
+}
+
+function Modal({ isOpen, onClose, title, titleId, children } : ModalProps) {
   useEffect(() => {
     if (!isOpen) return undefined
 
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
 
-    const handleKeyDown = (event) => {
+    const handleKeyDown = (event : KeyboardEvent) => {
       if (event.key === 'Escape') {
         onClose()
       }

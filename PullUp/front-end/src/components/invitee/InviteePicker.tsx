@@ -14,7 +14,7 @@ import {
 } from '../../lib/mockUser'
 import './InviteePicker.css'
 
-function getInitials(name) {
+function getInitials(name: string) {
   return name
     .split(' ')
     .map((part) => part[0])
@@ -23,41 +23,51 @@ function getInitials(name) {
     .toUpperCase()
 }
 
-function normalizeFriends(users) {
+function normalizeFriends(users: any[]) {
   return (users ?? []).map((user) => ({
     id: String(user._id ?? user.id),
     name: user.name,
   }))
 }
 
-function normalizeSocialCircles(circles) {
+function normalizeSocialCircles(circles: any[]) {
   return (circles ?? []).map((circle) => ({
     id: String(circle._id ?? circle.id),
     name: circle.name,
-    memberIds: (circle.members ?? []).map((member) =>
+    memberIds: (circle.members ?? []).map((member: any) =>
       String(member._id ?? member.id ?? member),
     ),
   }))
 }
 
-function InviteePicker({
-  selectedIds,
-  onChange,
-  error,
-  autoSelectAll = true,
-  showSocialCircles = true,
-  emptyMessage = 'No friends found. Add friends before creating a pull-up.',
-}) {
+function InviteePicker(
+  {
+    selectedIds,
+    onChange,
+    error,
+    autoSelectAll = true,
+    showSocialCircles = true,
+    emptyMessage = 'No friends found. Add friends before creating a pull-up.',
+  } : 
+  {
+    selectedIds: [];
+    error: any;
+    onChange: (selectedFriends: any[]) => void;
+    autoSelectAll: boolean;
+    showSocialCircles: boolean;
+    emptyMessage: string;
+  }
+) {
   const [isExpanded, setIsExpanded] = useState(false)
   const hasAutoSelectedRef = useRef(false)
 
-  const userId = useSelector((state) => state.user.currentUser._id) || MOCK_USER.id
-  const rawFriends = useSelector((state) => state.user.currentUser.friends)
-  const rawCircles = useSelector((state) => state.user.currentUser.socialCircles)
-  const friendLoading = useSelector((state) => state.friend.loading)
-  const circleLoading = useSelector((state) => state.socialCircle.loading)
-  const friendError = useSelector((state) => state.friend.error)
-  const circleError = useSelector((state) => state.socialCircle.error)
+  const userId = useSelector((state : any) => state.user.currentUser._id) || MOCK_USER.id
+  const rawFriends = useSelector((state : any) => state.user.currentUser.friends)
+  const rawCircles = useSelector((state : any) => state.user.currentUser.socialCircles)
+  const friendLoading = useSelector((state : any) => state.friend.loading)
+  const circleLoading = useSelector((state : any) => state.socialCircle.loading)
+  const friendError = useSelector((state : any) => state.friend.error)
+  const circleError = useSelector((state : any) => state.socialCircle.error)
 
   const friends = useMemo(
     () => (isMockApiEnabled() ? MOCK_FRIENDS : normalizeFriends(rawFriends)),
@@ -100,10 +110,10 @@ function InviteePicker({
     hasAutoSelectedRef.current = true
   }, [autoSelectAll, friends, onChange])
 
-  const selectedSet = new Set(selectedIds)
+  const selectedSet = new Set<string>(selectedIds)
   const selectedFriends = friends.filter((friend) => selectedSet.has(friend.id))
 
-  const toggleFriend = (friendId) => {
+  const toggleFriend = (friendId: string) => {
     const next = new Set(selectedSet)
     if (next.has(friendId)) {
       next.delete(friendId)
@@ -113,21 +123,21 @@ function InviteePicker({
     onChange([...next])
   }
 
-  const removeFriend = (friendId) => {
+  const removeFriend = (friendId: string) => {
     onChange(selectedIds.filter((id) => id !== friendId))
   }
 
-  const isCircleFullySelected = (circle) =>
-    circle.memberIds.length > 0 && circle.memberIds.every((id) => selectedSet.has(id))
+  const isCircleFullySelected = (circle: any) =>
+    circle.memberIds.length > 0 && circle.memberIds.every((id: string) => selectedSet.has(id))
 
-  const toggleCircle = (circle) => {
+  const toggleCircle = (circle: any) => {
     const next = new Set(selectedSet)
     const fullySelected = isCircleFullySelected(circle)
 
     if (fullySelected) {
-      circle.memberIds.forEach((id) => next.delete(id))
+      circle.memberIds.forEach((id: string) => next.delete(id))
     } else {
-      circle.memberIds.forEach((id) => next.add(id))
+      circle.memberIds.forEach((id: string) => next.add(id))
     }
 
     onChange([...next])

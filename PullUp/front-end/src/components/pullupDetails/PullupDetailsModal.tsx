@@ -7,16 +7,16 @@ import { updateUserRsvp } from '../../redux/rsvp/rsvpActions'
 
 function PullupDetailsModal() {
   const { isOpen, activePullupId, closeDetailsModal } = usePullupDetailsModal()
-  const pullups = useSelector((state) => state.pullup.pullups)
-  const currentUser = useSelector((state) => state.user.currentUser)
+  const pullups = useSelector((state: any) => state.pullup.pullups)
+  const currentUser = useSelector((state: any) => state.user.currentUser)
 
   const currentPullup = pullups.find(
-    (pullup) => String(pullup._id) === String(activePullupId),
+    (pullup: any) => String(pullup._id) === String(activePullupId),
   )
 
   const rsvpdToCurrentPullup =
     currentPullup?.invitees?.find(
-      (invitee) =>
+      (invitee: any) =>
         String(invitee.inviteeId?._id ?? invitee.inviteeId) === String(currentUser._id),
     )?.rsvp ?? false
 

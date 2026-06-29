@@ -1,6 +1,28 @@
 import PullupCard from './PullupCard'
 import './PullupList.css'
 
+interface Pullup {
+  id: string;
+  title: string;
+  date: string;
+  time: string;
+  locationLabel: string;
+  isHost: boolean;
+  hasRsvpd: boolean;
+  attendees: [];
+}
+
+interface PullupListProps {
+  pullups: Pullup[];
+  loading: boolean;
+  error: any;
+  emptyMessage: string;
+  userId: string;
+  className: string;
+  onRsvpChange?: (id: string, nextRsvpd: boolean) => any;
+  onPullupClick?: (id: string) => any;
+}
+
 function PullupList({
   pullups,
   loading,
@@ -10,7 +32,7 @@ function PullupList({
   onRsvpChange,
   onPullupClick,
   className = '',
-}) {
+} : PullupListProps) {
   if (loading) {
     return <p className="pullupListMessage">Loading pullups…</p>
   }

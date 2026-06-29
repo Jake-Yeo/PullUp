@@ -1,9 +1,23 @@
-import { memo, useEffect, useState } from 'react'
+import React, { memo, useEffect, useState } from 'react'
 import { updateUserRsvp } from '../redux/rsvp/rsvpActions'
 import './PullupCard.css'
 import './Button.css'
 import placeholder from '../assets/placeholder.png'
 import AttendeeIcons from './AttendeeIcons'
+
+interface PullupCardProps {
+  id: string;
+  title: string;
+  date: string;
+  time: string;
+  locationLabel: string;
+  isHost: boolean;
+  hasRsvpd: boolean;
+  attendees: [];
+  userId: string;
+  onRsvpChange?: (id: string, nextRsvpd: boolean) => any;
+  onClick?: (id: string) => any;
+}
 
 function PullupCard({
   id,
@@ -17,7 +31,7 @@ function PullupCard({
   userId,
   onRsvpChange,
   onClick,
-}) {
+} : PullupCardProps) {
   const [isGoing, setIsGoing] = useState(hasRsvpd)
   const [isUpdating, setIsUpdating] = useState(false)
 
@@ -29,7 +43,7 @@ function PullupCard({
     onClick?.(id)
   }
 
-  const handleRsvpClick = async (event) => {
+  const handleRsvpClick = async (event: React.MouseEvent<Element, MouseEvent>) => {
     event.stopPropagation()
     if (isHost || isUpdating || !userId) return
 
