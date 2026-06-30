@@ -3,7 +3,7 @@ import { IconButton } from '@mui/material'
 import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
 import { useInviteModal } from './InviteModalContext'
-import InviteePicker from '../invitee/InviteePicker'
+import InviteePicker from '../invitee/AddInvitee'
 import { getAllFriendIds } from '../../lib/mockUser';
 import { isMockApiEnabled } from '../../api/createPullup';
 import { useState } from 'react';

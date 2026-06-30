@@ -3,7 +3,7 @@ import Box from '@mui/material/Box'
 import TextField from '@mui/material/TextField'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
-import InviteePicker from '../invitee/InviteePicker.jsx'
+import AddInvitee from '../invitee/AddInvitee.jsx'
 import { createSocialCircle } from '../../redux/socialcircle/socialCircleActions.js'
 import { useSelector } from 'react-redux'
 
@@ -68,7 +68,7 @@ const CreateCircleForm = ({ handleClose } : CreateCircleFormProps) => {
 
             <Box sx={{ mt: 3 }}>
                 <h2>Invite Members</h2>
-                <InviteePicker
+                <AddInvitee
                     selectedIds={selectedInvitees}
                     onChange={setSelectedInvitees}
                     error={fieldErrors.invitees}

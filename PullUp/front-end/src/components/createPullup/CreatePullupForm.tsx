@@ -12,7 +12,7 @@ import { DatePicker } from '@mui/x-date-pickers/DatePicker'
 import { TimePicker } from '@mui/x-date-pickers/TimePicker'
 import dayjs from 'dayjs'
 import { createPullup, CreatePullupError, isMockApiEnabled } from '../../api/createPullup'
-import InviteePicker from '../invitee/InviteePicker'
+import AddInvitee from '../invitee/AddInvitee'
 import { useToast } from '../toast/ToastProvider'
 import { moderatePullupContent } from '../../lib/moderatePullupContent'
 import {
@@ -50,6 +50,7 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
   )
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [step, setStep] = useState<'form' | 'invitees'>('form')
 
   const CustomCalendarIcon = () => (
     <img src={calendarIcon} alt="" style={{ width: 20, height: 20}}/>
@@ -120,6 +121,7 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
     }
   }
 
+  if (step === 'form') {
   return (
     <Box
       component="form"
@@ -239,10 +241,12 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
       <Box className="createAttendeesRow">
         <Box className="createAttendeesMain pullupField">
           <h2>Invitees *</h2>
-          <InviteePicker
+          {/* TODO: this is the invitee picker, including the selected invitees and + button */}
+          <AddInvitee
             selectedIds={inviteeIds}
             onChange={setInviteeIds}
             error={fieldErrors.invitees}
+            onAddClick={() => setStep('invitees')}
           />
         </Box>
 
@@ -286,6 +290,11 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
       </Box>
     </Box>
   )
+  } else if (step === 'invitees') {
+  return (
+    <h2>invitees goes here</h2>
+  )
+  }
 }
 
 export default CreatePullupForm
