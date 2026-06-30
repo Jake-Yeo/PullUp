@@ -19,11 +19,13 @@ function CreatePullupModal() {
       maxWidth="md"
       fullWidth
       aria-labelledby="create-event-title"
+      PaperProps={{ sx: { borderRadius: "24px" } }}
     >
-      <DialogTitle id="create-event-title">
+      <DialogTitle id="create-event-title" sx={{ textAlign: "center", pt: 3, pb: 0 }}> 
         <h1>Create Pullup</h1>
       </DialogTitle>
-      <DialogContent>
+
+      <DialogContent sx={{  px: 4.5, pt: 0, pb: 4.5, }}>
         <CreatePullupForm onCancel={closeCreateModal} onSuccess={handleSuccess} />
       </DialogContent>
     </Dialog>

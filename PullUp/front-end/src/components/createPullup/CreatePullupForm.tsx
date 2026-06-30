@@ -25,7 +25,11 @@ import {
   validatePullupForm,
   type FieldErrors,
 } from '../../lib/validatePullupForm'
+
 import locationPinIcon from '../../assets/icons/location-pin.svg'
+import calendarIcon from '../../assets/icons/calendar.svg'
+import clockIcon from '../../assets/icons/clock.svg'
+
 import './CreatePullupForm.css'
 
 interface CreatePullupFormProps {
@@ -35,10 +39,9 @@ interface CreatePullupFormProps {
 
 function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
   const { showToast } = useToast()
-  const [title, setTitle] = useState("")
-  // const [title, setTitle] = useState(getDefaultPullupTitle())
-  const [date, setDate] = useState(() => formatForDateInput(new Date()))
-  const [time, setTime] = useState(() => formatForTimeInput(new Date()))
+  const [title, setTitle] = useState('')
+  const [date, setDate] = useState('')
+  const [time, setTime] = useState('')
   const [location, setLocation] = useState('')
   const [description, setDescription] = useState('')
   const [plusOneAllowed, setPlusOneAllowed] = useState(false)
@@ -47,6 +50,14 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
   )
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const CustomCalendarIcon = () => (
+    <img src={calendarIcon} alt="" style={{ width: 20, height: 20}}/>
+  )
+
+  const CustomClockIcon = () => (
+    <img src={clockIcon} alt="" style={{ width: 20, height: 20}}/>
+  )
 
   const dateTimeError =
     fieldErrors.dateTime || fieldErrors.date || fieldErrors.time
@@ -110,15 +121,13 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
   }
 
   return (
-    // TODO: create pullups modal
-    // <p>hello? this is part of CreatePullupForm</p>
-
     <Box
       component="form"
       className="createPullupForm"
       onSubmit={handleSubmit}
       noValidate
     >
+
       <div className='pullupField pullupTitle'>
         <h2>Pullup title *</h2>
         <TextField
@@ -133,7 +142,6 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
         />
       </div>
 
-{/* TODO: scroll content instead of making box bigger */}
       <div className='pullupField pullupDescription'>
         <h2>Description</h2>
         <TextField
@@ -146,6 +154,7 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
           helperText={fieldErrors.description}
           multiline
           minRows={3}
+          maxRows={3}
           fullWidth
         />
       </div>
@@ -169,7 +178,7 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
                       component="img"
                       src={locationPinIcon}
                       alt=""
-                      sx={{ width: 20, height: 20 }}
+                      sx={{ width: 20, height: 20, mr: "0px" }}
                     />
                   </InputAdornment>
                 ),
@@ -188,6 +197,7 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
             }
             disabled={isSubmitting}
             minDate={dayjs().startOf('day')}
+            slots={{ openPickerIcon: CustomCalendarIcon }}
             slotProps={{
               textField: {
                 id: 'pullup-date',
@@ -201,6 +211,7 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
           />
         </div>
         
+        {/* TODO: allow time selection before date selection (?) */}
         <div className='pullupField pullupTime'>
           <h2>Time *</h2>
           <TimePicker
@@ -212,6 +223,7 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
             disabled={isSubmitting || !date}
             ampm={false}
             minTime={isSelectedDateToday ? dayjs().startOf('minute') : undefined}
+            slots={{ openPickerIcon: CustomClockIcon }}
             slotProps={{
               textField: {
                 id: 'pullup-time',
@@ -233,8 +245,8 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
       )}
 
       <Box className="createAttendeesRow">
-        <Box className="createAttendeesMain">
-          <h2>Invitees</h2>
+        <Box className="createAttendeesMain pullupField">
+          <h2>Invitees *</h2>
           <InviteePicker
             selectedIds={inviteeIds}
             onChange={setInviteeIds}
@@ -242,7 +254,7 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
           />
         </Box>
 
-        <Box className="createPlusOneField">
+        <Box className="createPlusOneField pullupField">
           <h2>Allow plus-one</h2>
           <FormControlLabel
             control={
@@ -251,6 +263,7 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
                 checked={plusOneAllowed}
                 onChange={(event) => setPlusOneAllowed(event.target.checked)}
                 disabled={isSubmitting}
+                sx={{ p: 0 }}
               />
             }
             label=""
@@ -260,7 +273,7 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
       </Box>
 
       <Box className="createFormActions">
-        <Button
+        <Button className="testing"
           type="button"
           variant="outlined"
           color="inherit"

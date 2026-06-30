@@ -1,12 +1,16 @@
 .createPullupForm {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 24px;
+}
+
+.pullupField h2 {
+  margin: 0 0 8px 0;
 }
 
 .createWhenWhereRow {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 170px 150px;
+  grid-template-columns: minmax(0, 1fr) 170px 120px;
   gap: 16px;
   align-items: start;
 }
@@ -17,7 +21,7 @@
 
 .createAttendeesRow {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 24px;
 }
@@ -38,7 +42,44 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
-  margin-top: 12px;
+  margin-top: 8px;
+}
+
+.createFormActions .MuiButton-root {
+  text-transform: none;
+  font-weight: 600;
+  background-color: var;
+  border-radius: 12px;
+}
+
+.createFormActions .MuiButton-outlined {
+  color: var(--text-secondary);
+  border: var(--btn-border);
+}
+
+.createFormActions .MuiButton-contained {
+  background-color: var(--accent);
+  box-shadow: none;
+}
+
+.createPullupForm .MuiInputBase-input {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  padding: 12px 16px;
+}
+
+.createPullupForm .MuiInputBase-multiline {
+  padding: 0;
+}
+
+.pullupLocation .MuiInputBase-input {
+  padding-left: 0px;
+}
+
+.pullupDate .MuiInputBase-input,
+.pullupTime .MuiInputBase-input {
+  padding-right: 0px;
 }
 
 @media (max-width: 640px) {
