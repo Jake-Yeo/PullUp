@@ -22,6 +22,7 @@
   --mono: ui-monospace, Consolas, monospace;
 
   --friend-card-font-size: 14px;
+  --h2-font-size: 16px;
 
   font: 18px/145% var(--sans);
   color-scheme: light dark;
@@ -34,6 +35,7 @@
 
   @media (max-width: 600px) {
     --friend-card-font-size: 12px;
+    --h2-font-size: 12px;
   }
 }
 
@@ -62,7 +64,7 @@ h1 {
   line-height: 24px;
 }
 h2 {
-  font-size: 16px;
+  font-size: var(--h2-font-size);
 }
 
 p {
@@ -77,10 +79,6 @@ p {
 @media (max-width: 600px) {
   h1 {
     font-size: 16px;
-  }
-  
-  h2 {
-    font-size: 12px;
   }
 
   p {

@@ -47,8 +47,8 @@
 
 .createFormActions .MuiButton-root {
   text-transform: none;
+  font-size: var(--h2-font-size);
   font-weight: 600;
-  background-color: var;
   border-radius: 12px;
 }
 
@@ -95,5 +95,11 @@
 
   .createPlusOneField {
     align-items: flex-start;
+  }
+}
+
+@media (max-width: 600px) {
+  .createFormActions .MuiButton-root {
+    border-radius: 8px;
   }
 }

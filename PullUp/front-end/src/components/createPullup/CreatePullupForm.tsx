@@ -132,7 +132,6 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
         <h2>Pullup title *</h2>
         <TextField
           id="pullup-title"
-          // placeholder="Pullup title"
           value={title}
           onChange={(event) => setTitle(event.target.value)}
           disabled={isSubmitting}
@@ -146,7 +145,6 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
         <h2>Description</h2>
         <TextField
           id="pullup-description"
-          // label="Description"
           value={description}
           onChange={(event) => setDescription(event.target.value)}
           disabled={isSubmitting}
@@ -164,11 +162,9 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
           <h2>Location</h2>
           <TextField
             id="pullup-location"
-            // label="Location"
             value={location}
             onChange={(event) => setLocation(event.target.value)}
             disabled={isSubmitting}
-            // placeholder="Add location"
             fullWidth
             slotProps={{
               input: {
@@ -190,7 +186,6 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
         <div className='pullupField pullupDate'>
           <h2>Date *</h2>
           <DatePicker
-            // label="Date"
             value={date ? dayjs(date) : null}
             onChange={(newValue) =>
               setDate(newValue ? formatForDateInput(newValue.toDate()) : '')
@@ -211,16 +206,13 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
           />
         </div>
         
-        {/* TODO: allow time selection before date selection (?) */}
         <div className='pullupField pullupTime'>
           <h2>Time *</h2>
           <TimePicker
-            // label="Time"
             value={selectedTime?.isValid() ? selectedTime : null}
             onChange={(newValue) =>
               setTime(newValue ? formatForTimeInput(newValue.toDate()) : '')
             }
-            disabled={isSubmitting || !date}
             ampm={false}
             minTime={isSelectedDateToday ? dayjs().startOf('minute') : undefined}
             slots={{ openPickerIcon: CustomClockIcon }}
@@ -280,16 +272,14 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
           onClick={handleCancel}
           disabled={isSubmitting}
           fullWidth
-          size="large"
         >
           Cancel
         </Button>
         <Button
           type="submit"
           variant="contained"
-          disabled={isSubmitting}
+          disabled={isSubmitting}  // TODO: disable button until all required fields are filled
           fullWidth
-          size="large"
         >
           {isSubmitting ? 'Creating…' : 'Create'}
         </Button>
