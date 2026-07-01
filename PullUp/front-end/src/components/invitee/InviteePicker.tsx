@@ -1,7 +1,5 @@
 import { useState } from 'react';
 import { Button } from '@mui/material';
-
-import Box from '@mui/material/Box'
 import FriendCard from '../friend/FriendCard';
 
 import './InviteePicker.css'
@@ -32,7 +30,7 @@ function InviteePicker({
   }
 
   const isCircleFullySelected = (circle: any) =>
-    circle.memberIds.length > 0 &&
+		circle.memberIds.length > 0 &&
     circle.memberIds.every((id: string) => selectedSet.has(id))
 
   const toggleCircle = (circle: any) => {
@@ -49,26 +47,25 @@ function InviteePicker({
 
   return (
     <div className='inviteePicker'>
-      <h1>InviteePicker componenet</h1>
 
+      {/* TODO: add all friends selection for circle */}
       <div className='circlePicker'>
-        <p>circlePicker</p>
-          {socialCircles.map((circle: any) => {
-            const active = isCircleFullySelected(circle)
-            return (
-              <button
-                key={circle.id}
-                type="button"
-                className={`inviteeCircleChip${active ? ' inviteeCircleChipActive' : ''}`}
-                onClick={() => toggleCircle(circle)}
-              >
-                {circle.name}
-              </button>
-            )
-          })}
+        {socialCircles.map((circle: any) => {
+          const active = isCircleFullySelected(circle)
+          return (
+            <button
+              key={circle.id}
+              type="button"
+              className={`inviteeCircleChip${active ? ' inviteeCircleChipActive' : ''}`}
+              onClick={() => toggleCircle(circle)}
+            >
+              {circle.name}
+            </button>
+          )
+        })}
       </div>
 
-      <Box className='friendPicker'>
+      <div className='friendPicker'>
         {friends.map((friend) => {
           const isSelected = selectedSet.has(friend.id)
           return (
@@ -80,15 +77,15 @@ function InviteePicker({
                 onClick={() => toggleFriend(friend.id)}
               />
             </div>
-
           )
         })}
-      </Box>
+      </div>
 
-      <Box className='inviteePickerActions'>
+      <div className='inviteePickerActions'>
         <Button variant='outlined' onClick={onCancel}>Cancel</Button>
         <Button variant='contained' onClick={() => onConfirm(tempSelectedIds)}>Ok</Button>
-      </Box>
+      </div>
+
     </div>
   )
 }

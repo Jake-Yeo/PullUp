@@ -332,8 +332,8 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
     )
   } else if (step === 'invitees') {
     return (
+      // TODO: make same size as form modal
       <div>
-        <h2>invitees goes here</h2>
         <InviteePicker
           friends={friends}
           socialCircles={socialCircles}
