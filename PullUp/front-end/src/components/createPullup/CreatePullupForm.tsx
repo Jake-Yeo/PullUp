@@ -1,6 +1,20 @@
 // Create-only form for now. A shared PullupEditor (create + edit) will be
 // extracted when the edit pullup flow is in scope.
+import { createPullup, CreatePullupError, isMockApiEnabled } from '../../api/createPullup'
+import { DatePicker } from '@mui/x-date-pickers/DatePicker'
+import { formatForDateInput, formatForTimeInput, validatePullupForm, type FieldErrors, } from '../../lib/validatePullupForm'
+import { getAllFriendIds, getDefaultPullupTitle, } from '../../lib/mockUser'
+import { getFriends } from '../../redux/friend/friendActions'
+import { getSocialCircles } from '../../redux/socialcircle/socialCircleActions'
+import { moderatePullupContent } from '../../lib/moderatePullupContent'
+import { MOCK_FRIENDS, MOCK_SOCIAL_CIRCLES, MOCK_USER } from '../../lib/mockUser'
+import { TimePicker } from '@mui/x-date-pickers/TimePicker'
+import { useEffect, useMemo } from 'react'
 import { useState } from 'react'
+import { useSelector } from 'react-redux'
+import { useToast } from '../toast/ToastProvider'
+
+import dayjs from 'dayjs'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Checkbox from '@mui/material/Checkbox'
@@ -8,33 +22,13 @@ import FormControlLabel from '@mui/material/FormControlLabel'
 import InputAdornment from '@mui/material/InputAdornment'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
-import { DatePicker } from '@mui/x-date-pickers/DatePicker'
-import { TimePicker } from '@mui/x-date-pickers/TimePicker'
-import dayjs from 'dayjs'
-import { createPullup, CreatePullupError, isMockApiEnabled } from '../../api/createPullup'
+
 import AddInvitee from '../invitee/AddInvitee'
 import InviteePicker from '../invitee/InviteePicker'
-import { useToast } from '../toast/ToastProvider'
-import { moderatePullupContent } from '../../lib/moderatePullupContent'
-import {
-  getAllFriendIds,
-  getDefaultPullupTitle,
-} from '../../lib/mockUser'
-import {
-  formatForDateInput,
-  formatForTimeInput,
-  validatePullupForm,
-  type FieldErrors,
-} from '../../lib/validatePullupForm'
 
-import { useEffect, useMemo } from 'react'
-import { useSelector } from 'react-redux'
-import { getFriends } from '../../redux/friend/friendActions'
-import { MOCK_FRIENDS, MOCK_USER } from '../../lib/mockUser'
-
-import locationPinIcon from '../../assets/icons/location-pin.svg'
 import calendarIcon from '../../assets/icons/calendar.svg'
 import clockIcon from '../../assets/icons/clock.svg'
+import locationPinIcon from '../../assets/icons/location-pin.svg'
 
 import './CreatePullupForm.css'
 
@@ -42,6 +36,16 @@ function normalizeFriends(users: any[]) {
   return (users ?? []).map((user) => ({
     id: String(user._id ?? user.id),
     name: user.name,
+  }))
+}
+
+function normalizeSocialCircles(circles: any[]) {
+  return (circles ?? []).map((circle) => ({
+    id: String(circle._id ?? circle.id),
+    name: circle.name,
+    memberIds: (circle.members ?? []).map((member: any) =>
+      String(member._id ?? member.id ?? member),
+    ),
   }))
 }
 
@@ -75,15 +79,25 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
 
   const userId = useSelector((state : any) => state.user.currentUser._id) || MOCK_USER.id
   const rawFriends = useSelector((state : any) => state.user.currentUser.friends)
+  const rawCircles = useSelector((state : any) => state.user.currentUser.socialCircles)
 
   const friends = useMemo(
     () => (isMockApiEnabled() ? MOCK_FRIENDS : normalizeFriends(rawFriends)),
     [rawFriends],
   )
 
+  const socialCircles = useMemo(
+    () =>
+      isMockApiEnabled()
+        ? MOCK_SOCIAL_CIRCLES
+        : normalizeSocialCircles(rawCircles),
+    [rawCircles],
+  )
+
   useEffect(() => {
     if (isMockApiEnabled() || !userId) return
     getFriends(userId)
+    getSocialCircles(userId)
   }, [userId])
 
   const dateTimeError =
@@ -322,6 +336,7 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
         <h2>invitees goes here</h2>
         <InviteePicker
           friends={friends}
+          socialCircles={socialCircles}
           selectedIds={inviteeIds}
           onCancel={() => setStep('form')}
           onConfirm={(ids) => {

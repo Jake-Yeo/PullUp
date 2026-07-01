@@ -1,4 +1,3 @@
-// TODO: new invitee picker, only display circles and friends
 import { useState } from 'react';
 import { Button } from '@mui/material';
 
@@ -9,11 +8,13 @@ import './InviteePicker.css'
 
 function InviteePicker({
   friends,
+  socialCircles,
   selectedIds,
   onCancel,
   onConfirm,
 } : {
   friends: any[];
+  socialCircles: any[];
   selectedIds: string[];
   onCancel: () => void;
   onConfirm: (ids: string[]) => void;
@@ -30,13 +31,29 @@ function InviteePicker({
     }
   }
 
+  const isCircleFullySelected = (circle: any) =>
+    circle.memberIds.length > 0 &&
+    circle.memberIds.every((id: string) => selectedSet.has(id))
+
+  const toggleCircle = (circle: any) => {
+    const next = new Set(tempSelectedIds)
+
+    if (isCircleFullySelected(circle)) {
+      circle.memberIds.forEach((id: string) => next.delete(id))
+    } else {
+      circle.memberIds.forEach((id: string) => next.add(id))
+    }
+
+    setTempSelectedIds([...next])
+  }
+
   return (
     <div className='inviteePicker'>
       <h1>InviteePicker componenet</h1>
 
       <div className='circlePicker'>
         <p>circlePicker</p>
-          {/* {socialCircles.map((circle: any) => {
+          {socialCircles.map((circle: any) => {
             const active = isCircleFullySelected(circle)
             return (
               <button
@@ -48,7 +65,7 @@ function InviteePicker({
                 {circle.name}
               </button>
             )
-          })} */}
+          })}
       </div>
 
       <Box className='friendPicker'>
