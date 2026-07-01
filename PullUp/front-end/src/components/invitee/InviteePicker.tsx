@@ -55,9 +55,8 @@ function InviteePicker({
         {friends.map((friend) => {
           const isSelected = selectedSet.has(friend.id)
           return (
-            <div className='friendCardScaled'>
+            <div key={friend.id} className='friendCardScaled'>
               <FriendCard
-                key={friend.id}
                 name={friend.name}
                 // img={friend.img}  // TODO: replace with actual image
                 isSelected={isSelected}
