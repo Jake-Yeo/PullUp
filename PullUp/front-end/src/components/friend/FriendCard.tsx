@@ -3,11 +3,18 @@ import './FriendCard.css'
 interface FriendCardProps {
   name: string;
   img?: string; // TODO: Update when caller passes in img prop
+
+  // For invitee picker
+  isSelected?: boolean;
+  onClick?: () => void
 }
 
-const FriendCard = ({ name, img } : FriendCardProps) => {
+const FriendCard = ({ name, img, isSelected = false, onClick } : FriendCardProps) => {
   return (
-    <div className="friendCard">
+    <div
+      className={`friendCard${isSelected ? ' friendCardSelected' : ''}${onClick ? ' friendCardClickable' : ''}`}
+      onClick={onClick}
+    >
       {img 
         ? <img className="friendCardAvatar" src={img} alt="" />
         : <div className="friendCardAvatar friendCardAvatarDefault">{name.charAt(0)}</div>

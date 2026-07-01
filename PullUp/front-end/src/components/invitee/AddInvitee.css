@@ -13,28 +13,25 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .inviteeChipWrap {
   position: relative;
   flex-shrink: 0;
-  width: 36px;
-  height: 36px;
 }
 
 .inviteeChip {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 50px;
+  aspect-ratio: 1 / 1;
   border-radius: 50%;
-  background: var(--accent-bg);
-  border: var(--btn-border);
-  font-size: 11px;
+  background: var(--text-secondary);
+  font-size: var(--h2-font-size);
   font-weight: 600;
-  color: var(--text-secondary);
+  color: #ffffff;
 }
 
 .inviteeChipRemove {
@@ -82,7 +79,6 @@
   justify-content: center;
   width: 50px;
   aspect-ratio: 1 / 1;
-  /* height: 40px; */
   border-radius: 50%;
   border: var(--btn-border);
   background: var(--body-bg);

@@ -323,8 +323,11 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
         <InviteePicker
           friends={friends}
           selectedIds={inviteeIds}
-          onChange={setInviteeIds}
-          onBack={() => setStep('form')}
+          onCancel={() => setStep('form')}
+          onConfirm={(ids) => {
+            setInviteeIds(ids)
+            setStep('form')
+          }}
         />
       </div>
     )

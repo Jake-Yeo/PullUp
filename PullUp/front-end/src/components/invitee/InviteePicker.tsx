@@ -1,75 +1,32 @@
-// import { useEffect, useMemo, useRef, useState } from 'react'
-// import { useSelector } from 'react-redux'
-
-// import { isMockApiEnabled } from '../../api/createPullup'
-// import { getFriends } from '../../redux/friend/friendActions'
-// import { getSocialCircles } from '../../redux/socialcircle/socialCircleActions'
-
-import {
-  MOCK_FRIENDS,
-  MOCK_SOCIAL_CIRCLES,
-  MOCK_USER,
-  getFriendInitial,
-} from '../../lib/mockUser'
-
-
-// function normalizeFriends(users: any[]) {
-//   return (users ?? []).map((user) => ({
-//     id: String(user._id ?? user.id),
-//     name: user.name,
-//   }))
-// }
-
-// function normalizeSocialCircles(circles: any[]) {
-//   return (circles ?? []).map((circle) => ({
-//     id: String(circle._id ?? circle.id),
-//     name: circle.name,
-//     memberIds: (circle.members ?? []).map((member: any) =>
-//       String(member._id ?? member.id ?? member),
-//     ),
-//   }))
-// }
-
-
 // TODO: new invitee picker, only display circles and friends
+import { useState } from 'react';
+import { Button } from '@mui/material';
+
+import Box from '@mui/material/Box'
+import FriendCard from '../friend/FriendCard';
+
+import './InviteePicker.css'
+
 function InviteePicker({
   friends,
   selectedIds,
-  onChange,
-  onBack,
-
-
-  // onChange,
-  // autoSelectAll = false,
-  // showSocialCircles = true,
-  // selectedSet,
-  // toggleFriend,
-  // toggleCircle,
-  // isCircleFullySelected,
+  onCancel,
+  onConfirm,
 } : {
   friends: any[];
   selectedIds: string[];
-  onChange: (ids: string[]) => void;
-  onBack: () => void;
-
-  // onChange: (selectedFriends: any[]) => void;
-  //   autoSelectAll: boolean;
-  //   showSocialCircles: boolean;
-  //   emptyMessage: string;
-  //   onAddClick?: () => void;
-  //   selectedSet: any;
-  //   toggleFriend: any;
-  //   toggleCircle: any;
-  //   isCircleFullySelected: (circle: any) => boolean;
+  onCancel: () => void;
+  onConfirm: (ids: string[]) => void;
 }) {
 
-  const selectedSet = new Set(selectedIds)
+  const [tempSelectedIds, setTempSelectedIds] = useState(selectedIds);
+  const selectedSet = new Set(tempSelectedIds)
 
   const toggleFriend = (friendId: string) => {
     if (selectedSet.has(friendId)) {
-      onChange(selectedIds.filter((id) => id !== friendId))
+      setTempSelectedIds(tempSelectedIds.filter((id) => id !== friendId))
     } else {
-      onChange([...selectedIds, friendId])
+      setTempSelectedIds([...tempSelectedIds, friendId])
     }
   }
 
@@ -94,28 +51,28 @@ function InviteePicker({
           })} */}
       </div>
 
-      <div className='friendPicker'>
-        <p>friendPicker</p>
+      <Box className='friendPicker'>
         {friends.map((friend) => {
           const isSelected = selectedSet.has(friend.id)
           return (
-            <button
-              key={friend.id}
-              type="button"
-              role="option"
-              aria-selected={isSelected}
-              className={`inviteeFriendCard${isSelected ? ' inviteeFriendCardSelected' : ''}`}
-              onClick={() => toggleFriend(friend.id)}
-            >
-              <span className="inviteeFriendAvatar" aria-hidden="true">
-                {getFriendInitial(friend.name)}
-              </span>
-              <span className="inviteeFriendName">{friend.name}</span>
-            </button>
+            <div className='friendCardScaled'>
+              <FriendCard
+                key={friend.id}
+                name={friend.name}
+                // img={friend.img}  // TODO: replace with actual image
+                isSelected={isSelected}
+                onClick={() => toggleFriend(friend.id)}
+              />
+            </div>
+
           )
         })}
-      </div>
+      </Box>
 
+      <Box className='inviteePickerActions'>
+        <Button variant='outlined' onClick={onCancel}>Cancel</Button>
+        <Button variant='contained' onClick={() => onConfirm(tempSelectedIds)}>Ok</Button>
+      </Box>
     </div>
   )
 }

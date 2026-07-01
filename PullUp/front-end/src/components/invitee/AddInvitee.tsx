@@ -1,12 +1,3 @@
-import Typography from '@mui/material/Typography'
-// import { isMockApiEnabled } from '../../api/createPullup'
-import {
-  // MOCK_FRIENDS,
-  // MOCK_SOCIAL_CIRCLES,
-  // MOCK_USER,
-  getFriendInitial
-} from '../../lib/mockUser'
-
 import './AddInvitee.css'
 
 function getInitials(name: string) {
@@ -33,6 +24,7 @@ function AddInvitee(
     error?: string;
     onAddClick?: () => void;
 
+    // TODO: remove original
     // selectedIds: [];
     // error: any;
     // onChange: (selectedFriends: any[]) => void;
@@ -55,7 +47,6 @@ function AddInvitee(
 
       <div className="inviteeCompactRow">
         <div className="inviteeSelectedList">
-          {/* TODO: this is the invitess display */}
           {selectedFriends.map((friend) => (
             <div key={friend.id} className="inviteeChipWrap">
               <span className="inviteeChip" title={friend.name}>
@@ -71,7 +62,6 @@ function AddInvitee(
               </button>
             </div>
           ))}
-          {/* TODO: select invitees button */}
           <button
             type="button"
             className="inviteeAddBtn"
