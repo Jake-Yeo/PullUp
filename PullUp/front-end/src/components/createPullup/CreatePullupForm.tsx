@@ -13,6 +13,7 @@ import { TimePicker } from '@mui/x-date-pickers/TimePicker'
 import dayjs from 'dayjs'
 import { createPullup, CreatePullupError, isMockApiEnabled } from '../../api/createPullup'
 import AddInvitee from '../invitee/AddInvitee'
+import InviteePicker from '../invitee/InviteePicker'
 import { useToast } from '../toast/ToastProvider'
 import { moderatePullupContent } from '../../lib/moderatePullupContent'
 import {
@@ -26,11 +27,23 @@ import {
   type FieldErrors,
 } from '../../lib/validatePullupForm'
 
+import { useEffect, useMemo } from 'react'
+import { useSelector } from 'react-redux'
+import { getFriends } from '../../redux/friend/friendActions'
+import { MOCK_FRIENDS, MOCK_USER } from '../../lib/mockUser'
+
 import locationPinIcon from '../../assets/icons/location-pin.svg'
 import calendarIcon from '../../assets/icons/calendar.svg'
 import clockIcon from '../../assets/icons/clock.svg'
 
 import './CreatePullupForm.css'
+
+function normalizeFriends(users: any[]) {
+  return (users ?? []).map((user) => ({
+    id: String(user._id ?? user.id),
+    name: user.name,
+  }))
+}
 
 interface CreatePullupFormProps {
   onCancel : () => void;
@@ -59,6 +72,19 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
   const CustomClockIcon = () => (
     <img src={clockIcon} alt="" style={{ width: 20, height: 20}}/>
   )
+
+  const userId = useSelector((state : any) => state.user.currentUser._id) || MOCK_USER.id
+  const rawFriends = useSelector((state : any) => state.user.currentUser.friends)
+
+  const friends = useMemo(
+    () => (isMockApiEnabled() ? MOCK_FRIENDS : normalizeFriends(rawFriends)),
+    [rawFriends],
+  )
+
+  useEffect(() => {
+    if (isMockApiEnabled() || !userId) return
+    getFriends(userId)
+  }, [userId])
 
   const dateTimeError =
     fieldErrors.dateTime || fieldErrors.date || fieldErrors.time
@@ -122,178 +148,186 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
   }
 
   if (step === 'form') {
-  return (
-    <Box
-      component="form"
-      className="createPullupForm"
-      onSubmit={handleSubmit}
-      noValidate
-    >
+    return (
+      <Box
+        component="form"
+        className="createPullupForm"
+        onSubmit={handleSubmit}
+        noValidate
+      >
 
-      <div className='pullupField pullupTitle'>
-        <h2>Pullup title *</h2>
-        <TextField
-          id="pullup-title"
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-          disabled={isSubmitting}
-          error={Boolean(fieldErrors.title)}
-          helperText={fieldErrors.title}
-          fullWidth
-        />
-      </div>
-
-      <div className='pullupField pullupDescription'>
-        <h2>Description</h2>
-        <TextField
-          id="pullup-description"
-          value={description}
-          onChange={(event) => setDescription(event.target.value)}
-          disabled={isSubmitting}
-          error={Boolean(fieldErrors.description)}
-          helperText={fieldErrors.description}
-          multiline
-          minRows={3}
-          maxRows={3}
-          fullWidth
-        />
-      </div>
-      
-      <Box className="createWhenWhereRow">
-        <div className='pullupField pullupLocation'>
-          <h2>Location</h2>
+        <div className='pullupField pullupTitle'>
+          <h2>Pullup title *</h2>
           <TextField
-            id="pullup-location"
-            value={location}
-            onChange={(event) => setLocation(event.target.value)}
+            id="pullup-title"
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            disabled={isSubmitting}
+            error={Boolean(fieldErrors.title)}
+            helperText={fieldErrors.title}
+            fullWidth
+          />
+        </div>
+
+        <div className='pullupField pullupDescription'>
+          <h2>Description</h2>
+          <TextField
+            id="pullup-description"
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+            disabled={isSubmitting}
+            error={Boolean(fieldErrors.description)}
+            helperText={fieldErrors.description}
+            multiline
+            minRows={3}
+            maxRows={3}
+            fullWidth
+          />
+        </div>
+        
+        <Box className="createWhenWhereRow">
+          <div className='pullupField pullupLocation'>
+            <h2>Location</h2>
+            <TextField
+              id="pullup-location"
+              value={location}
+              onChange={(event) => setLocation(event.target.value)}
+              disabled={isSubmitting}
+              fullWidth
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <Box
+                        component="img"
+                        src={locationPinIcon}
+                        alt=""
+                        sx={{ width: 20, height: 20, mr: "0px" }}
+                      />
+                    </InputAdornment>
+                  ),
+                },
+              }}
+            />
+          </div>
+          
+          <div className='pullupField pullupDate'>
+            <h2>Date *</h2>
+            <DatePicker
+              value={date ? dayjs(date) : null}
+              onChange={(newValue) =>
+                setDate(newValue ? formatForDateInput(newValue.toDate()) : '')
+              }
+              disabled={isSubmitting}
+              minDate={dayjs().startOf('day')}
+              slots={{ openPickerIcon: CustomCalendarIcon }}
+              slotProps={{
+                textField: {
+                  id: 'pullup-date',
+                  fullWidth: true,
+                  error: Boolean(fieldErrors.date || fieldErrors.dateTime),
+                },
+                popper: {
+                  placement: 'bottom-start',
+                },
+              }}
+            />
+          </div>
+          
+          <div className='pullupField pullupTime'>
+            <h2>Time *</h2>
+            <TimePicker
+              value={selectedTime?.isValid() ? selectedTime : null}
+              onChange={(newValue) =>
+                setTime(newValue ? formatForTimeInput(newValue.toDate()) : '')
+              }
+              ampm={false}
+              minTime={isSelectedDateToday ? dayjs().startOf('minute') : undefined}
+              slots={{ openPickerIcon: CustomClockIcon }}
+              slotProps={{
+                textField: {
+                  id: 'pullup-time',
+                  fullWidth: true,
+                  error: Boolean(fieldErrors.time || fieldErrors.dateTime),
+                },
+                popper: {
+                  placement: 'bottom-start',
+                },
+              }}
+            />
+          </div>
+        </Box>
+
+        {dateTimeError && (
+          <Typography variant="body2" color="error" className="createDateTimeMessage">
+            {dateTimeError}
+          </Typography>
+        )}
+
+        <Box className="createAttendeesRow">
+          <Box className="createAttendeesMain pullupField">
+            <h2>Invitees *</h2>
+            <AddInvitee
+              friends={friends}
+              selectedIds={inviteeIds}
+              onChange={setInviteeIds}
+              error={fieldErrors.invitees}
+              onAddClick={() => setStep('invitees')}
+            />
+          </Box>
+
+          <Box className="createPlusOneField pullupField">
+            <h2>Allow plus-one</h2>
+            <FormControlLabel
+              control={
+                <Checkbox
+                  id="pullup-plus-one"
+                  checked={plusOneAllowed}
+                  onChange={(event) => setPlusOneAllowed(event.target.checked)}
+                  disabled={isSubmitting}
+                  sx={{ p: 0 }}
+                />
+              }
+              label=""
+              sx={{ m: 0 }}
+            />
+          </Box>
+        </Box>
+
+        <Box className="createFormActions">
+          <Button className="testing"
+            type="button"
+            variant="outlined"
+            color="inherit"
+            onClick={handleCancel}
             disabled={isSubmitting}
             fullWidth
-            slotProps={{
-              input: {
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <Box
-                      component="img"
-                      src={locationPinIcon}
-                      alt=""
-                      sx={{ width: 20, height: 20, mr: "0px" }}
-                    />
-                  </InputAdornment>
-                ),
-              },
-            }}
-          />
-        </div>
-        
-        <div className='pullupField pullupDate'>
-          <h2>Date *</h2>
-          <DatePicker
-            value={date ? dayjs(date) : null}
-            onChange={(newValue) =>
-              setDate(newValue ? formatForDateInput(newValue.toDate()) : '')
-            }
-            disabled={isSubmitting}
-            minDate={dayjs().startOf('day')}
-            slots={{ openPickerIcon: CustomCalendarIcon }}
-            slotProps={{
-              textField: {
-                id: 'pullup-date',
-                fullWidth: true,
-                error: Boolean(fieldErrors.date || fieldErrors.dateTime),
-              },
-              popper: {
-                placement: 'bottom-start',
-              },
-            }}
-          />
-        </div>
-        
-        <div className='pullupField pullupTime'>
-          <h2>Time *</h2>
-          <TimePicker
-            value={selectedTime?.isValid() ? selectedTime : null}
-            onChange={(newValue) =>
-              setTime(newValue ? formatForTimeInput(newValue.toDate()) : '')
-            }
-            ampm={false}
-            minTime={isSelectedDateToday ? dayjs().startOf('minute') : undefined}
-            slots={{ openPickerIcon: CustomClockIcon }}
-            slotProps={{
-              textField: {
-                id: 'pullup-time',
-                fullWidth: true,
-                error: Boolean(fieldErrors.time || fieldErrors.dateTime),
-              },
-              popper: {
-                placement: 'bottom-start',
-              },
-            }}
-          />
-        </div>
-      </Box>
-
-      {dateTimeError && (
-        <Typography variant="body2" color="error" className="createDateTimeMessage">
-          {dateTimeError}
-        </Typography>
-      )}
-
-      <Box className="createAttendeesRow">
-        <Box className="createAttendeesMain pullupField">
-          <h2>Invitees *</h2>
-          {/* TODO: this is the invitee picker, including the selected invitees and + button */}
-          <AddInvitee
-            selectedIds={inviteeIds}
-            onChange={setInviteeIds}
-            error={fieldErrors.invitees}
-            onAddClick={() => setStep('invitees')}
-          />
-        </Box>
-
-        <Box className="createPlusOneField pullupField">
-          <h2>Allow plus-one</h2>
-          <FormControlLabel
-            control={
-              <Checkbox
-                id="pullup-plus-one"
-                checked={plusOneAllowed}
-                onChange={(event) => setPlusOneAllowed(event.target.checked)}
-                disabled={isSubmitting}
-                sx={{ p: 0 }}
-              />
-            }
-            label=""
-            sx={{ m: 0 }}
-          />
+          >
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            variant="contained"
+            disabled={isSubmitting}  // TODO: disable button until all required fields are filled
+            fullWidth
+          >
+            {isSubmitting ? 'Creating…' : 'Create'}
+          </Button>
         </Box>
       </Box>
-
-      <Box className="createFormActions">
-        <Button className="testing"
-          type="button"
-          variant="outlined"
-          color="inherit"
-          onClick={handleCancel}
-          disabled={isSubmitting}
-          fullWidth
-        >
-          Cancel
-        </Button>
-        <Button
-          type="submit"
-          variant="contained"
-          disabled={isSubmitting}  // TODO: disable button until all required fields are filled
-          fullWidth
-        >
-          {isSubmitting ? 'Creating…' : 'Create'}
-        </Button>
-      </Box>
-    </Box>
-  )
+    )
   } else if (step === 'invitees') {
-  return (
-    <h2>invitees goes here</h2>
-  )
+    return (
+      <div>
+        <h2>invitees goes here</h2>
+        <InviteePicker
+          friends={friends}
+          selectedIds={inviteeIds}
+          onChange={setInviteeIds}
+          onBack={() => setStep('form')}
+        />
+      </div>
+    )
   }
 }
 
