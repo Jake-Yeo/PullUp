@@ -48,7 +48,6 @@ function InviteePicker({
   return (
     <div className='inviteePicker'>
 
-      {/* TODO: add all friends selection for circle */}
       <div className='circlePicker'>
         {socialCircles.map((circle: any) => {
           const active = isCircleFullySelected(circle)
