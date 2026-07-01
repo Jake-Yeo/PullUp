@@ -1,6 +1,7 @@
 import { Routes, Route } from 'react-router-dom'
 
 import AppLayout from './components/layout/AppLayout'
+import AppModal from './components/modal/AppModal'
 import DashboardPage from './pages/DashboardPage'
 import FriendsPage from './pages/FriendsPage'
 import PullupsPage from './pages/PullupsPage'
@@ -9,21 +10,24 @@ import NotificationsPage from './pages/NotificationsPage'
 import ProfilePage from './pages/ProfilePage'
 
 import CreatePullupModal from './components/createPullup/CreatePullupModal'
-import { CreatePullupModalProvider } from './components/createPullup/CreatePullupModalContext'
+// import { CreatePullupModalProvider } from './components/createPullup/CreatePullupModalContext'
 import PullupDetailsModal from './components/pullupDetails/PullupDetailsModal'
 import { PullupDetailsModalProvider } from './components/pullupDetails/PullupDetailsModalContext'
 
 import AppDataLoader from './redux/AppDataLoader'
 
 import './App.css'
+import { ModalProvider } from './components/modal/ModalContext'
 
 function App() {
   return (
     <AppDataLoader>
-      <CreatePullupModalProvider>
+      <ModalProvider>
+      {/* <CreatePullupModalProvider> */}
         <PullupDetailsModalProvider>
           <Routes>
             <Route path='/' element={<DashboardPage />} />
+            {/* <Route path='/test' element={<AppModal />} /> */}
 
             <Route element={<AppLayout />}>
               <Route path="friends" element={<FriendsPage />} />
@@ -33,10 +37,13 @@ function App() {
               <Route path="profile" element={<ProfilePage />} />
             </Route>
           </Routes>
+
           <CreatePullupModal />
           <PullupDetailsModal />
+          
         </PullupDetailsModalProvider>
-      </CreatePullupModalProvider>
+      {/* </CreatePullupModalProvider> */}
+      </ModalProvider>
     </AppDataLoader>
   )
 }
