@@ -8,6 +8,7 @@ import PullupsPage from './pages/PullupsPage'
 import MapsPage from './pages/MapsPage'
 import NotificationsPage from './pages/NotificationsPage'
 import ProfilePage from './pages/ProfilePage'
+import CreateCircleModal from './components/circle/CreateCircleModal'
 
 import CreatePullupModal from './components/createPullup/CreatePullupModal'
 // import { CreatePullupModalProvider } from './components/createPullup/CreatePullupModalContext'
@@ -39,6 +40,7 @@ function App() {
           </Routes>
 
           <CreatePullupModal />
+          <CreateCircleModal />
           <PullupDetailsModal />
           
         </PullupDetailsModalProvider>

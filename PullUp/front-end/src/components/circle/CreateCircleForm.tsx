@@ -13,21 +13,21 @@ import Typography from '@mui/material/Typography'
 import AddInvitee from '../invitee/AddInvitee.jsx'
 import InviteePicker from '../invitee/InviteePicker'
 
-const style = {
-    position: 'absolute',
-    top: '50%',
-    left: '50%',
-    transform: 'translate(-50%, -50%)',
-    width: 760,
-    bgcolor: 'background.paper',
-    borderRadius: '12px',
-    border: 'none',
-    boxShadow: '0px 8px 32px rgba(0, 0, 0, 0.12)',
-    p: 4,
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 2,
-};
+// const style = {
+//     position: 'absolute',
+//     top: '50%',
+//     left: '50%',
+//     transform: 'translate(-50%, -50%)',
+//     width: 760,
+//     bgcolor: 'background.paper',
+//     borderRadius: '12px',
+//     border: 'none',
+//     boxShadow: '0px 8px 32px rgba(0, 0, 0, 0.12)',
+//     p: 4,
+//     display: 'flex',
+//     flexDirection: 'column',
+//     gap: 2,
+// };
 
 function normalizeFriends(users: any[]) {
   return (users ?? []).map((user) => ({
@@ -81,8 +81,15 @@ const CreateCircleForm = ({ handleClose } : CreateCircleFormProps) => {
 
     if (step === 'form') {
     return (
-        <Box component="form" sx={style} noValidate autoComplete="off">
-            <h1>Create Circle</h1>
+        // <Box component="form" sx={style} noValidate autoComplete="off">
+        <Box
+            component="form"
+            noValidate
+            autoComplete="off"
+        >
+
+{/* 
+            <h1>Create Circle</h1> */}
             <TextField
                 fullWidth
                 label="Circle Name"
