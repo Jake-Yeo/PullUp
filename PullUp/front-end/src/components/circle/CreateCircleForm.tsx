@@ -23,23 +23,23 @@ function normalizeFriends(users: any[]) {
 }
 
 interface CreateCircleFormProps {
-    handleClose: () => void;
+  handleClose: () => void;
 }
 
 interface FieldError {
-    invitees?: any;
-    submit?: any;
+  invitees?: any;
+  submit?: any;
 }
 
 const CreateCircleForm = ({ handleClose } : CreateCircleFormProps) => {
-    const userId = useSelector((state: any) => state.user.currentUser._id)
-    const rawFriends = useSelector((state : any) => state.user.currentUser.friends)
-    const [circleName, setCircleName] = useState('')
-    const [selectedInvitees, setSelectedInvitees] = useState<string[]>([])
-    const [fieldErrors, setFieldErrors] = useState<FieldError>({})
-    const [submitting, setSubmitting] = useState(false)
-    const isCreateDisabled = submitting || !circleName.trim() || selectedInvitees.length === 0
-    const [step, setStep] = useState<'form' | 'invitee'>('form')
+  const userId = useSelector((state: any) => state.user.currentUser._id)
+  const rawFriends = useSelector((state : any) => state.user.currentUser.friends)
+  const [circleName, setCircleName] = useState('')
+  const [selectedInvitees, setSelectedInvitees] = useState<string[]>([])
+  const [fieldErrors, setFieldErrors] = useState<FieldError>({})
+  const [submitting, setSubmitting] = useState(false)
+  const isCreateDisabled = submitting || !circleName.trim() || selectedInvitees.length === 0
+  const [step, setStep] = useState<'form' | 'invitee'>('form')
 
   const friends = useMemo(
     () => (isMockApiEnabled() ? MOCK_FRIENDS : normalizeFriends(rawFriends)),
@@ -51,58 +51,58 @@ const CreateCircleForm = ({ handleClose } : CreateCircleFormProps) => {
     getFriends(userId)
   }, [userId])
 
-    const handleSendRequest = async () => {
-        if (isCreateDisabled) return
-        setSubmitting(true)
-        setFieldErrors({})
-        try {
-            await createSocialCircle(userId, circleName, selectedInvitees)
-            handleClose()
-        } catch (error : any) {
-            setFieldErrors({ submit: error.message || 'Failed to create circle' })
-        } finally {
-            setSubmitting(false)
-        }
+  const handleSendRequest = async () => {
+    if (isCreateDisabled) return
+    setSubmitting(true)
+    setFieldErrors({})
+    try {
+      await createSocialCircle(userId, circleName, selectedInvitees)
+      handleClose()
+    } catch (error : any) {
+      setFieldErrors({ submit: error.message || 'Failed to create circle' })
+    } finally {
+      setSubmitting(false)
     }
+  }
 
-    if (step === 'form') {
+  if (step === 'form') {
     return (
-        <Box
-            component="form"
-            className="modalForm createCircleForm"
-            noValidate
-            autoComplete="off"
-        >
+      <Box
+        component="form"
+        className="modalForm createCircleForm"
+        noValidate
+        autoComplete="off"
+      >
 
-            <div className='pullupField'>
-            <h2>Create Circle *</h2>
-            <TextField
-                fullWidth
-                value={circleName}
-                onChange={(e) => setCircleName(e.target.value)}
-            />
-            </div>
+        <div className='pullupField'>
+          <h2>Create Circle *</h2>
+          <TextField
+            fullWidth
+            value={circleName}
+            onChange={(e) => setCircleName(e.target.value)}
+          />
+        </div>
 
 
-            <Box className="pullupField inviteesSelection">
-                <h2>Friends *</h2>
-                <AddInvitee
-                    friends={friends}
-                    selectedIds={selectedInvitees}
-                    onChange={setSelectedInvitees}
-                    error={fieldErrors.invitees}
-                    onAddClick={() => setStep('invitee')}
-                    // emptyMessage="No friends found. Add friends before creating a circle."
-                />
-            </Box>
+        <Box className="pullupField inviteesSelection">
+          <h2>Friends *</h2>
+          <AddInvitee
+            friends={friends}
+            selectedIds={selectedInvitees}
+            onChange={setSelectedInvitees}
+            error={fieldErrors.invitees}
+            onAddClick={() => setStep('invitee')}
+            // emptyMessage="No friends found. Add friends before creating a circle."
+          />
+        </Box>
 
-            {fieldErrors.submit && (
-                <Typography variant="body2" color="error">
-                    {fieldErrors.submit}
-                </Typography>
-            )}
+        {fieldErrors.submit && (
+          <Typography variant="body2" color="error">
+            {fieldErrors.submit}
+          </Typography>
+        )}
 
-            <Box className="formActions">
+        <Box className="formActions">
 
           <Button
             type="button"
@@ -115,18 +115,18 @@ const CreateCircleForm = ({ handleClose } : CreateCircleFormProps) => {
             Cancel
           </Button>
 
-            <Button
-                fullWidth
-                variant="contained"
-                disabled={isCreateDisabled}
-                onClick={() => handleSendRequest()}
-            >
-                {submitting ? 'Creating…' : 'Create'}
-            </Button>
-            </Box>
+          <Button
+            fullWidth
+            variant="contained"
+            disabled={isCreateDisabled}
+            onClick={() => handleSendRequest()}
+          >
+            {submitting ? 'Creating…' : 'Create'}
+          </Button>
         </Box>
+      </Box>
     )
-    } else if (step === 'invitee') {
+  } else if (step === 'invitee') {
     return(
       <div>
         <InviteePicker
@@ -141,7 +141,7 @@ const CreateCircleForm = ({ handleClose } : CreateCircleFormProps) => {
         />
       </div>
     )
-    }
+  }
 }
 
 export default CreateCircleForm
