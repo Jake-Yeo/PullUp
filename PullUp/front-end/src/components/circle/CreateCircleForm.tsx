@@ -13,21 +13,7 @@ import Typography from '@mui/material/Typography'
 import AddInvitee from '../invitee/AddInvitee.jsx'
 import InviteePicker from '../invitee/InviteePicker'
 
-// const style = {
-//     position: 'absolute',
-//     top: '50%',
-//     left: '50%',
-//     transform: 'translate(-50%, -50%)',
-//     width: 760,
-//     bgcolor: 'background.paper',
-//     borderRadius: '12px',
-//     border: 'none',
-//     boxShadow: '0px 8px 32px rgba(0, 0, 0, 0.12)',
-//     p: 4,
-//     display: 'flex',
-//     flexDirection: 'column',
-//     gap: 2,
-// };
+import '../createPullup/ModalForm.css'
 
 function normalizeFriends(users: any[]) {
   return (users ?? []).map((user) => ({
@@ -81,26 +67,25 @@ const CreateCircleForm = ({ handleClose } : CreateCircleFormProps) => {
 
     if (step === 'form') {
     return (
-        // <Box component="form" sx={style} noValidate autoComplete="off">
         <Box
             component="form"
+            className="modalForm createCircleForm"
             noValidate
             autoComplete="off"
         >
 
-{/* 
-            <h1>Create Circle</h1> */}
+            <div className='pullupField'>
+            <h2>Create Circle *</h2>
             <TextField
                 fullWidth
-                label="Circle Name"
                 value={circleName}
                 onChange={(e) => setCircleName(e.target.value)}
-                margin="normal"
-                variant="outlined"
             />
+            </div>
 
-            <Box sx={{ mt: 3 }}>
-                <h2>Invite Members</h2>
+
+            <Box className="pullupField inviteesSelection">
+                <h2>Friends *</h2>
                 <AddInvitee
                     friends={friends}
                     selectedIds={selectedInvitees}
@@ -117,15 +102,28 @@ const CreateCircleForm = ({ handleClose } : CreateCircleFormProps) => {
                 </Typography>
             )}
 
+            <Box className="formActions">
+
+          <Button
+            type="button"
+            variant="outlined"
+            color="inherit"
+            onClick={handleClose}
+            disabled={submitting}
+            fullWidth
+          >
+            Cancel
+          </Button>
+
             <Button
                 fullWidth
                 variant="contained"
                 disabled={isCreateDisabled}
                 onClick={() => handleSendRequest()}
-                sx={{ mt: 2 }}
             >
-                {submitting ? 'Creating…' : 'Create Circle'}
+                {submitting ? 'Creating…' : 'Create'}
             </Button>
+            </Box>
         </Box>
     )
     } else if (step === 'invitee') {
