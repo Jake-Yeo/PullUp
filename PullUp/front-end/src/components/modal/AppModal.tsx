@@ -2,6 +2,8 @@ import Dialog from '@mui/material/Dialog'
 import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
 
+import './AppModal.css'
+
 function AppModal({
   isOpen,
   onClose,
@@ -14,29 +16,16 @@ function AppModal({
   children: React.ReactNode;
 }) {
   return (
-    <Dialog
+    <Dialog className='appModal'
       open={isOpen}
       onClose={onClose}
       maxWidth="md"
       fullWidth
-      slotProps={{ paper: { sx: { borderRadius: "24px" } } }}
     >
 
-      <DialogTitle
-        sx={{
-          textAlign: "center",
-          pt: 4, pb: 0,
-          fontSize: "var(--h1-font-size)",
-          fontWeight: "bold",
-          color: "var(--text-primary)"
-        }}
-      >
-        {title}
-      </DialogTitle>
+      <DialogTitle>{title}</DialogTitle>
 
-      <DialogContent sx={{  px: 4.5, pt: 0, pb: 4, }}>
-				{children}
-			</DialogContent>
+      <DialogContent>{children}</DialogContent>
 
     </Dialog>
   )
