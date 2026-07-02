@@ -10,9 +10,7 @@ const CreateCircleButton = ({label} : CreateCircleProps) => {
 	const { openModal } = useModal();
 
   return (
-    <div>
-      <button className="smallBtn" onClick={() => openModal('createCircle')}>{label}</button>
-    </div>
+    <button className="smallBtn" onClick={() => openModal('createCircle')}>{label}</button>
   )
 }
 

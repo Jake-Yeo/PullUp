@@ -4,37 +4,37 @@ type ModalType = 'createPullup' | 'createCircle' | null
 const ModalContext = createContext<any>(null)
 
 export function ModalProvider({ children } : any) {
-	const [activeModal, setActiveModal] = useState<string | null>(null)
-	const [modalData, setModalData] = useState<any>(null)
-	
+  const [activeModal, setActiveModal] = useState<string | null>(null)
+  const [modalData, setModalData] = useState<any>(null)
+  
   // const [refreshKeys, setRefreshKeys] = useState({pullups: 0, circles: 0})
 
   const openModal = useCallback((name: string, data?: any) => {
     setActiveModal(name)
-		setModalData(data)
+    setModalData(data)
   }, [])
 
   const closeModal = useCallback(() => {
     setActiveModal(null)
-		setModalData(null)
+    setModalData(null)
   }, [])
 
   // TODO: need to implement notify
   // original
-	// const [pullupsRefreshKey, setPullupsRefreshKey] = useState(0)
+  // const [pullupsRefreshKey, setPullupsRefreshKey] = useState(0)
   // const notifyPullupCreated = useCallback(() => {
   //   setPullupsRefreshKey((key) => key + 1)
   // }, [])
 
   // new
-	// const notify = useCallback(() => {
+  // const notify = useCallback(() => {
   //   
-	// }, [])
+  // }, [])
 
   const value = useMemo(
     () => ({
       activeModal,
-			modalData,
+      modalData,
       openModal,
       closeModal,
       // refreshKeys,

@@ -3,7 +3,7 @@ import { IconButton } from '@mui/material'
 import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
 import { useInviteModal } from './InviteModalContext'
-import InviteePicker from '../invitee/AddInvitee'
+import AddInvitee from '../invitee/AddInvitee'
 import { getAllFriendIds } from '../../lib/mockUser';
 import { isMockApiEnabled } from '../../api/createPullup';
 import { useState } from 'react';
@@ -35,11 +35,13 @@ function InviteModal() {
                 x
             </IconButton>
         <DialogContent dividers>
-            <InviteePicker
+            {/* TODO: fixing this modal for the next PR */}
+            placeholder
+            {/* <AddInvitee
                 selectedIds={inviteeIds}
                 onChange={setInviteeIds}
                 error={undefined}
-            />
+            /> */}
         </DialogContent>
         <div className="button-row" style={{width: '40%', padding:'8px'}}>
             <button className="invite-button" onClick={closeInviteModal} >
