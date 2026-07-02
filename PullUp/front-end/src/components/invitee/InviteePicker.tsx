@@ -18,15 +18,20 @@ function InviteePicker({
   onConfirm: (ids: string[]) => void;
 }) {
 
-  const [tempSelectedIds, setTempSelectedIds] = useState(selectedIds);
-  const selectedSet = new Set(tempSelectedIds)
+  const [selectedSet, setSelectedSet] = useState(new Set<string>(selectedIds))
 
   const toggleFriend = (friendId: string) => {
-    if (selectedSet.has(friendId)) {
-      setTempSelectedIds(tempSelectedIds.filter((id) => id !== friendId))
-    } else {
-      setTempSelectedIds([...tempSelectedIds, friendId])
-    }
+    setSelectedSet(prev => {
+      const next = new Set(prev)
+
+      if (next.has(friendId)) {
+        next.delete(friendId)
+      } else {
+        next.add(friendId)
+      }
+
+      return next
+    })
   }
 
   const isCircleFullySelected = (circle: any) =>
@@ -34,15 +39,17 @@ function InviteePicker({
     circle.memberIds.every((id: string) => selectedSet.has(id))
 
   const toggleCircle = (circle: any) => {
-    const next = new Set(tempSelectedIds)
+    setSelectedSet(prev => {
+      const next = new Set(prev)
 
-    if (isCircleFullySelected(circle)) {
-      circle.memberIds.forEach((id: string) => next.delete(id))
-    } else {
-      circle.memberIds.forEach((id: string) => next.add(id))
-    }
+      if (isCircleFullySelected(circle)) {
+        circle.memberIds.forEach((id: string) => next.delete(id))
+      } else {
+        circle.memberIds.forEach((id: string) => next.add(id))
+      }
 
-    setTempSelectedIds([...next])
+      return next;
+    })
   }
 
   return (
@@ -82,7 +89,7 @@ function InviteePicker({
 
       <div className='inviteePickerActions'>
         <Button variant='outlined' onClick={onCancel}>Back</Button>
-        <Button variant='contained' onClick={() => onConfirm(tempSelectedIds)}>Confirm</Button>
+        <Button variant='contained' onClick={() => onConfirm([...selectedSet])}>Confirm</Button>
       </div>
 
     </div>
