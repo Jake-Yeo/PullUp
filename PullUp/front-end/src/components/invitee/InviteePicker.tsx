@@ -81,8 +81,8 @@ function InviteePicker({
       </div>
 
       <div className='inviteePickerActions'>
-        <Button variant='outlined' onClick={onCancel}>Cancel</Button>
-        <Button variant='contained' onClick={() => onConfirm(tempSelectedIds)}>Ok</Button>
+        <Button variant='outlined' onClick={onCancel}>Back</Button>
+        <Button variant='contained' onClick={() => onConfirm(tempSelectedIds)}>Confirm</Button>
       </div>
 
     </div>
