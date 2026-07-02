@@ -92,6 +92,7 @@ const CreateCircleForm = ({ handleClose } : CreateCircleFormProps) => {
             onChange={setSelectedInvitees}
             error={fieldErrors.invitees}
             onAddClick={() => setStep('invitee')}
+            // TODO: add back empty msg ?
             // emptyMessage="No friends found. Add friends before creating a circle."
           />
         </Box>

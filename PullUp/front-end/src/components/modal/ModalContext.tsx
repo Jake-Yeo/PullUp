@@ -19,13 +19,16 @@ export function ModalProvider({ children } : any) {
 		setModalData(null)
   }, [])
 
+  // TODO: need to implement notify
+  // original
 	// const [pullupsRefreshKey, setPullupsRefreshKey] = useState(0)
   // const notifyPullupCreated = useCallback(() => {
   //   setPullupsRefreshKey((key) => key + 1)
   // }, [])
 
+  // new
 	// const notify = useCallback(() => {
-  //   // TODO: implement
+  //   
 	// }, [])
 
   const value = useMemo(
