@@ -30,7 +30,7 @@ import calendarIcon from '../../assets/icons/calendar.svg'
 import clockIcon from '../../assets/icons/clock.svg'
 import locationPinIcon from '../../assets/icons/location-pin.svg'
 
-import './CreatePullupForm.css'
+import './ModalForm.css'
 
 function normalizeFriends(users: any[]) {
   return (users ?? []).map((user) => ({
@@ -165,7 +165,7 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
     return (
       <Box
         component="form"
-        className="createPullupForm"
+        className="modalForm createPullupForm"
         onSubmit={handleSubmit}
         noValidate
       >
@@ -279,7 +279,7 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
         )}
 
         <Box className="createAttendeesRow">
-          <Box className="createAttendeesMain pullupField">
+          <Box className="inviteesSelection pullupField">
             <h2>Invitees *</h2>
             <AddInvitee
               friends={friends}
@@ -308,8 +308,8 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
           </Box>
         </Box>
 
-        <Box className="createFormActions">
-          <Button className="testing"
+        <Box className="formActions">
+          <Button
             type="button"
             variant="outlined"
             color="inherit"
