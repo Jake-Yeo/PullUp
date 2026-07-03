@@ -24,6 +24,8 @@ const PullupDetailsForm = ({
   isHost,
   isGoing,
 } : PullupDetailsFormProps) => {
+  // const [panel, setPanel] = useState<'details' | 'invite'>('details');
+
   const [isEditing, setIsEditing] = useState(false);
 
   const [editTitle, setEditTitle] = useState('');
@@ -82,6 +84,7 @@ const PullupDetailsForm = ({
     const displayAttendees = isHost
         ? pullup.invitees
         : pullup.invitees?.filter((i : any) => i.rsvp);
+
 
     return (
         <div className="pullup-details-container">
@@ -196,9 +199,11 @@ const PullupDetailsForm = ({
         </div>
       )}
       <div className="button-row" style={{ marginTop: 'auto', alignSelf: 'center', width: '100%' }}>
+        
           <InviteModalProvider>
             <InviteModal />
               <InviteButton pullup={pullup} onInvite={onInvite} isHost={isHost} isGoing={isGoing}/>
+              {/* <InviteButton pullup={pullup} onInvite={() => setPanel('invite')} isHost={isHost} isGoing={isGoing}/> */}
         </InviteModalProvider>
           <button className={`rsvp-button ${isGoing ? 'going' : ''}`} onClick={onRsvp}>
             {isGoing ? "I'm Going" : 'RSVP'}

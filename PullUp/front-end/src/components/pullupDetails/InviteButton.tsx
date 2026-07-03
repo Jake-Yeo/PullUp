@@ -17,9 +17,12 @@ export default function InviteButton({pullup, onInvite, isHost, isGoing} : Invit
     
     const handleOnClick = () => {
         openInviteModal()
+        // onInvite();
     }
     const buttonLabel = isHost ? "Invite Friends" : "Invite Plus Ones";
+
     return (
+
         <button
             className="invite-button"
             onClick={handleOnClick}
