@@ -10,8 +10,8 @@ import Button from '@mui/material/Button'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 
-import AddInvitee from '../invitee/AddInvitee.jsx'
 import InviteePicker from '../invitee/InviteePicker'
+import InviteePreview from '../invitee/InviteePreview'
 
 import '../createPullup/ModalForm.css'
 
@@ -86,7 +86,7 @@ const CreateCircleForm = ({ handleClose } : CreateCircleFormProps) => {
 
         <Box className="pullupField inviteesSelection">
           <h2>Friends *</h2>
-          <AddInvitee
+          <InviteePreview
             friends={friends}
             selectedIds={selectedInvitees}
             onChange={setSelectedInvitees}

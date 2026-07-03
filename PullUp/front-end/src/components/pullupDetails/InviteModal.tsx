@@ -3,7 +3,7 @@ import { IconButton } from '@mui/material'
 import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
 import { useInviteModal } from './InviteModalContext'
-import AddInvitee from '../invitee/AddInvitee'
+import InviteePreview from '../invitee/InviteePreview'
 import { getAllFriendIds } from '../../lib/mockUser';
 import { isMockApiEnabled } from '../../api/createPullup';
 import { useState } from 'react';
@@ -37,7 +37,7 @@ function InviteModal() {
         <DialogContent dividers>
             {/* TODO: fixing this modal for the next PR */}
             placeholder
-            {/* <AddInvitee
+            {/* <InviteePreview
                 selectedIds={inviteeIds}
                 onChange={setInviteeIds}
                 error={undefined}

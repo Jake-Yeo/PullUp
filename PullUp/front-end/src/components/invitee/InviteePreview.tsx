@@ -1,4 +1,4 @@
-import './AddInvitee.css'
+import './InviteePreview.css'
 
 function getInitials(name: string) {
   return name
@@ -9,7 +9,7 @@ function getInitials(name: string) {
     .toUpperCase()
 }
 
-function AddInvitee(
+function InviteePreview(
   {
     friends,
     selectedIds,
@@ -43,7 +43,7 @@ function AddInvitee(
   }
 
   return (
-    <div className={`AddInvitee${error ? ' AddInviteeError' : ''}`}>
+    <div className={`InviteePreview${error ? ' InviteePreviewError' : ''}`}>
 
       <div className="inviteeCompactRow">
         <div className="inviteeSelectedList">
@@ -78,4 +78,4 @@ function AddInvitee(
   )
 }
 
-export default AddInvitee
+export default InviteePreview

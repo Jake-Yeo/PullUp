@@ -23,8 +23,8 @@ import InputAdornment from '@mui/material/InputAdornment'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 
-import AddInvitee from '../invitee/AddInvitee'
 import InviteePicker from '../invitee/InviteePicker'
+import InviteePreview from '../invitee/InviteePreview'
 
 import calendarIcon from '../../assets/icons/calendar.svg'
 import clockIcon from '../../assets/icons/clock.svg'
@@ -281,7 +281,7 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
         <Box className="createAttendeesRow">
           <Box className="inviteesSelection pullupField">
             <h2>Invitees *</h2>
-            <AddInvitee
+            <InviteePreview
               friends={friends}
               selectedIds={inviteeIds}
               onChange={setInviteeIds}
