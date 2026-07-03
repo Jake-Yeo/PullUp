@@ -75,7 +75,7 @@ const CreateCircleForm = ({ handleClose } : CreateCircleFormProps) => {
       >
 
         <div className='pullupField'>
-          <h2>Create Circle *</h2>
+          <h2>Circle Name *</h2>
           <TextField
             fullWidth
             value={circleName}
@@ -90,7 +90,8 @@ const CreateCircleForm = ({ handleClose } : CreateCircleFormProps) => {
             friends={friends}
             selectedIds={selectedInvitees}
             onChange={setSelectedInvitees}
-            error={fieldErrors.invitees}
+            // TODO: add back ?
+            // error={fieldErrors.invitees}
             onAddClick={() => setStep('invitee')}
             // TODO: add back empty msg ?
             // emptyMessage="No friends found. Add friends before creating a circle."

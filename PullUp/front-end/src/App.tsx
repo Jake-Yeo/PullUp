@@ -11,7 +11,6 @@ import ProfilePage from './pages/ProfilePage'
 import CreateCircleModal from './components/circle/CreateCircleModal'
 
 import CreatePullupModal from './components/createPullup/CreatePullupModal'
-// import { CreatePullupModalProvider } from './components/createPullup/CreatePullupModalContext'
 import PullupDetailsModal from './components/pullupDetails/PullupDetailsModal'
 import { PullupDetailsModalProvider } from './components/pullupDetails/PullupDetailsModalContext'
 
@@ -24,11 +23,9 @@ function App() {
   return (
     <AppDataLoader>
       <ModalProvider>
-      {/* <CreatePullupModalProvider> */}
         <PullupDetailsModalProvider>
           <Routes>
             <Route path='/' element={<DashboardPage />} />
-            {/* <Route path='/test' element={<AppModal />} /> */}
 
             <Route element={<AppLayout />}>
               <Route path="friends" element={<FriendsPage />} />
@@ -44,7 +41,6 @@ function App() {
           <PullupDetailsModal />
           
         </PullupDetailsModalProvider>
-      {/* </CreatePullupModalProvider> */}
       </ModalProvider>
     </AppDataLoader>
   )

@@ -35,7 +35,6 @@ function InviteePicker({
   }
 
   const isCircleFullySelected = (circle: any) =>
-		circle.memberIds.length > 0 &&
     circle.memberIds.every((id: string) => selectedSet.has(id))
 
   const toggleCircle = (circle: any) => {
