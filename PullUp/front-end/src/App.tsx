@@ -12,7 +12,7 @@ import CreateCircleModal from './components/circle/CreateCircleModal'
 
 import CreatePullupModal from './components/createPullup/CreatePullupModal'
 import PullupDetailsModal from './components/pullupDetails/PullupDetailsModal'
-import { PullupDetailsModalProvider } from './components/pullupDetails/PullupDetailsModalContext'
+// import { PullupDetailsModalProvider } from './components/pullupDetails/PullupDetailsModalContext'
 
 import AppDataLoader from './redux/AppDataLoader'
 
@@ -23,7 +23,7 @@ function App() {
   return (
     <AppDataLoader>
       <ModalProvider>
-        <PullupDetailsModalProvider>
+        {/* <PullupDetailsModalProvider> */}
           <Routes>
             <Route path='/' element={<DashboardPage />} />
 
@@ -40,7 +40,7 @@ function App() {
           <CreateCircleModal />
           <PullupDetailsModal />
           
-        </PullupDetailsModalProvider>
+        {/* </PullupDetailsModalProvider> */}
       </ModalProvider>
     </AppDataLoader>
   )

@@ -1,14 +1,19 @@
 import { useSelector } from 'react-redux'
-import { usePullupDetailsModal } from './PullupDetailsModalContext'
+// import { usePullupDetailsModal } from './PullupDetailsModalContext'
 import PullupDetailsForm from './PullupDetailsForm'
-import Modal from '../ui/Modal'
+// import Modal from '../ui/Modal'
 import { DEV_USER_ID } from '../../lib/mockUser'
 import { updateUserRsvp } from '../../redux/rsvp/rsvpActions'
 import { Drawer } from '@mui/material'
+import { useModal } from '../modal/ModalContext'
 
 
 function PullupDetailsModal() {
-  const { isOpen, activePullupId, closeDetailsModal } = usePullupDetailsModal()
+  // const { isOpen, activePullupId, closeDetailsModal } = usePullupDetailsModal()
+  const {activeModal, modalData, closeModal} = useModal()
+
+  const isOpen = (activeModal === 'pullup-details')
+  const activePullupId = modalData?.pullupId
   const pullups = useSelector((state: any) => state.pullup.pullups)
   const currentUser = useSelector((state: any) => state.user.currentUser)
 
@@ -58,7 +63,7 @@ function PullupDetailsModal() {
     <Drawer
       anchor='right'
       open={isOpen}
-      onClose={closeDetailsModal}
+      onClose={closeModal}
     >
 
     {/* // TODO: keep PullupDetailsForm same, change <Modal> to <Drawer>
