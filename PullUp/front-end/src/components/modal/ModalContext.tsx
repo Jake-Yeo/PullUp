@@ -1,6 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 
-type ModalType = 'createPullup' | 'createCircle' | null
 const ModalContext = createContext<any>(null)
 
 export function ModalProvider({ children } : any) {

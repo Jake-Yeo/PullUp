@@ -1,12 +1,7 @@
 import './InviteePreview.css'
 
-function getInitials(name: string) {
-  return name
-    .split(' ')
-    .map((part) => part[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase()
+function getInitial(name: string) {
+  return name.trim().charAt(0).toUpperCase();
 }
 
 function InviteePreview(
@@ -24,14 +19,8 @@ function InviteePreview(
     error?: string;
     onAddClick?: () => void;
 
-    // TODO: remove original
-    // selectedIds: [];
-    // error: any;
-    // onChange: (selectedFriends: any[]) => void;
-    // autoSelectAll: boolean;
-    // showSocialCircles: boolean;
+    // TODO: add back empty msg ?
     // emptyMessage: string;
-    // onAddClick?: () => void;
   }
 ) {
 
@@ -47,10 +36,11 @@ function InviteePreview(
 
       <div className="inviteeCompactRow">
         <div className="inviteeSelectedList">
+          {/* TODO: use profile picture if they have one */}
           {selectedFriends.map((friend) => (
             <div key={friend.id} className="inviteeChipWrap">
               <span className="inviteeChip" title={friend.name}>
-                {getInitials(friend.name)}
+                {getInitial(friend.name)}
               </span>
               <button
                 type="button"

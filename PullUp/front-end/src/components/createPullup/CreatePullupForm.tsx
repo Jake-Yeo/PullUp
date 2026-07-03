@@ -87,10 +87,7 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
   )
 
   const socialCircles = useMemo(
-    () =>
-      isMockApiEnabled()
-        ? MOCK_SOCIAL_CIRCLES
-        : normalizeSocialCircles(rawCircles),
+    () => (isMockApiEnabled() ? MOCK_SOCIAL_CIRCLES : normalizeSocialCircles(rawCircles)),
     [rawCircles],
   )
 
