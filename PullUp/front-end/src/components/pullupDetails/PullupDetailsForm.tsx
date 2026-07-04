@@ -5,6 +5,9 @@ import { InviteModalProvider } from './InviteModalContext.js';
 import InviteModal from './InviteModal.js';
 import { updatePullup } from '../../redux/pullup/pullupActions.js';
 
+import calendarIcon from '../../assets/icons/calendar.svg'
+import locationPinIcon from '../../assets/icons/location-pin.svg'
+
 interface PullupDetailsFormProps {
     pullup: any;
     onInviteFriend: () => void;
@@ -86,6 +89,7 @@ const PullupDetailsForm = ({
         : pullup.invitees?.filter((i : any) => i.rsvp);
 
 
+    // TODO: fix editing stuff
     return (
         <div className="pullup-details-container">
             <div className="pullup-header">
@@ -97,7 +101,7 @@ const PullupDetailsForm = ({
                             style={{ fontSize: '20px', fontWeight: 700, width: '100%', marginBottom: '8px', padding: '4px', border: '1px solid #ccc', borderRadius: '4px', backgroundColor: 'white', color: 'black' }}
                         />
                     ) : (
-                        <h2>{pullup.title || "Untitled Pullup"}</h2>
+                        <h1>{pullup.title || "Untitled Pullup"}</h1>
                     )}
                     {isHost && (
                         <button className="edit-button-icon" onClick={onEditClick} aria-label="Edit Event">
@@ -118,7 +122,7 @@ const PullupDetailsForm = ({
             </div>
 
             <div className="pullup-section attendees-section">
-                <h3>Attendees</h3>
+                <h2>Attendees</h2>
                 <div className="attendees-grid">
                     {displayAttendees && displayAttendees.map((inviteeObj : any, index: number) => {
                         const user = inviteeObj.inviteeId;
@@ -149,12 +153,13 @@ const PullupDetailsForm = ({
             </div>
 
             <div className="pullup-section info-section">
-                <h3>Pullup details</h3>
+                <h2>Pullup details</h2>
 
                 <div className="info-row">
-                    <div className="info-icon">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                    </div>
+                    {/* <div className="info-icon"> */}
+                        {/* <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg> */}
+                        <img src={calendarIcon} />
+                    {/* </div> */}
                     <div className="info-text">
                         {isEditing ? (
                             <>
@@ -163,22 +168,24 @@ const PullupDetailsForm = ({
                             </>
                         ) : (
                             <>
-                                <span>{formattedDate}</span>
-                                <span>{formattedTime}</span>
+                                <p>{formattedDate}</p>
+                                <p>{formattedTime}</p>
                             </>
                         )}
                     </div>
                 </div>
 
                 <div className="info-row">
-                    <div className="info-icon">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                    </div>
-                    <div className="info-text" style={{ flex: 1 }}>
+                    {/* <div className="info-icon"> */}
+                        {/* <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg> */}
+                        <img src={locationPinIcon}/>
+                    {/* </div> */}
+                    <div className="info-text" //style={{ flex: 1 }}
+                    >
                         {isEditing ? (
                             <input value={editLocation} onChange={(e) => setEditLocation(e.target.value)} style={{ width: '100%', padding: '4px', border: '1px solid #ccc', borderRadius: '4px', boxSizing: 'border-box', backgroundColor: 'white', color: 'black' }} />
                         ) : (
-                            <span>{locationString}</span>
+                            <p>{locationString}</p>
                         )}
                     </div>
                 </div>
@@ -200,14 +207,18 @@ const PullupDetailsForm = ({
       )}
       <div className="button-row" style={{ marginTop: 'auto', alignSelf: 'center', width: '100%' }}>
         
+        {/* TODO: replace with RSVP button */}
+        <button className={`rsvp-button ${isGoing ? 'going' : ''}`} onClick={onRsvp}>
+            {isGoing ? "I'm Going" : 'RSVP'}
+          </button>
+
+
           <InviteModalProvider>
             <InviteModal />
               <InviteButton pullup={pullup} onInvite={onInvite} isHost={isHost} isGoing={isGoing}/>
               {/* <InviteButton pullup={pullup} onInvite={() => setPanel('invite')} isHost={isHost} isGoing={isGoing}/> */}
         </InviteModalProvider>
-          <button className={`rsvp-button ${isGoing ? 'going' : ''}`} onClick={onRsvp}>
-            {isGoing ? "I'm Going" : 'RSVP'}
-          </button>
+
         </div>
     </div>
   );

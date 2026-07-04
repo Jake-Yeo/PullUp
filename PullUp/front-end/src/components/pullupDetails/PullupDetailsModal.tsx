@@ -7,6 +7,7 @@ import { updateUserRsvp } from '../../redux/rsvp/rsvpActions'
 import { Drawer } from '@mui/material'
 import { useModal } from '../modal/ModalContext'
 
+import './PullupDetailsModal.css'
 
 function PullupDetailsModal() {
   // const { isOpen, activePullupId, closeDetailsModal } = usePullupDetailsModal()
@@ -61,17 +62,12 @@ function PullupDetailsModal() {
 
   return (
     <Drawer
+      className='pullupDrawer'
       anchor='right'
       open={isOpen}
       onClose={closeModal}
     >
 
-    {/* // TODO: keep PullupDetailsForm same, change <Modal> to <Drawer>
-    // <Modal
-    //   isOpen={isOpen}
-    //   onClose={closeDetailsModal}
-    //   titleId="event-details-title"
-    // > */}
       <PullupDetailsForm
         pullup={currentPullup}
         onInviteFriend={handleInviteFriend}
@@ -81,7 +77,6 @@ function PullupDetailsModal() {
         isHost={isHost}
         isGoing={rsvpdToCurrentPullup}
       />
-    {/* // </Modal> */}
 
     </Drawer>
   )

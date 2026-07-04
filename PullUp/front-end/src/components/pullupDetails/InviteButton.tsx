@@ -19,7 +19,7 @@ export default function InviteButton({pullup, onInvite, isHost, isGoing} : Invit
         openInviteModal()
         // onInvite();
     }
-    const buttonLabel = isHost ? "Invite Friends" : "Invite Plus Ones";
+    const buttonLabel = isHost ? "Invite Friends" : "Invite Plus-One";
 
     return (
 
