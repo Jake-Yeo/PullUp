@@ -4,6 +4,7 @@ import InviteButton from './InviteButton.js'
 import { InviteModalProvider } from './InviteModalContext.js';
 import InviteModal from './InviteModal.js';
 import { updatePullup } from '../../redux/pullup/pullupActions.js';
+import RsvpButton from '../pullup/RsvpButton';
 
 import calendarIcon from '../../assets/icons/calendar.svg'
 import locationPinIcon from '../../assets/icons/location-pin.svg'
@@ -205,21 +206,40 @@ const PullupDetailsForm = ({
             )}
         </div>
       )}
-      <div className="button-row" style={{ marginTop: 'auto', alignSelf: 'center', width: '100%' }}>
-        
-        {/* TODO: replace with RSVP button */}
-        <button className={`rsvp-button ${isGoing ? 'going' : ''}`} onClick={onRsvp}>
-            {isGoing ? "I'm Going" : 'RSVP'}
-          </button>
 
+
+      {/* <div className="button-row" style={{ marginTop: 'auto', alignSelf: 'center', width: '100%' }}> */}
+        
+        
+        {!isHost && (
+        <div className="button-row">
+
+            <RsvpButton
+                isGoing={isGoing}
+                onChange={onRsvp}
+            />
 
           <InviteModalProvider>
             <InviteModal />
-              <InviteButton pullup={pullup} onInvite={onInvite} isHost={isHost} isGoing={isGoing}/>
+            <InviteButton onInvite={onInvite} isGoing={isGoing}/>
+              {/* <InviteButton pullup={pullup} onInvite={onInvite} isHost={isHost} isGoing={isGoing}/> */}
               {/* <InviteButton pullup={pullup} onInvite={() => setPanel('invite')} isHost={isHost} isGoing={isGoing}/> */}
-        </InviteModalProvider>
-
+          </InviteModalProvider>
         </div>
+        )}
+
+        {/* TODO: replace with RSVP button */}
+        {/* <button className={`rsvp-button ${isGoing ? 'going' : ''}`} onClick={onRsvp}>
+            {isGoing ? "I'm Going" : 'RSVP'}
+          </button> */}
+        
+
+
+          {/* <InviteModalProvider>
+            <InviteModal />
+            <InviteButton onInvite={onInvite} isGoing={isGoing}/>
+          </InviteModalProvider> */}
+
     </div>
   );
 };

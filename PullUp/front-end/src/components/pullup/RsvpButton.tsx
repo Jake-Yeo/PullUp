@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 interface RsvpButtonProps {
   isGoing: boolean;
   disabled?: boolean;
-	onChange: (nextRsvp: boolean) => Promise<void> | void;
+	onChange: (nextRsvp: boolean) => void;
 }
 
 function RsvpButton({
@@ -33,7 +33,7 @@ function RsvpButton({
 		try {
 			// await updateUserRsvp(userId, id, nextRsvpd ? 'accept' : 'reject')
 			// onRsvpChange?.(id, nextRsvpd)
-			await onChange(nextRsvpd)
+			onChange(nextRsvpd)
 		} catch (err) {
 			console.error('Error updating RSVP:', err)
 			setIsGoing(!nextRsvpd)

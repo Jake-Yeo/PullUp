@@ -53,7 +53,7 @@ function InviteModal() {
     <AppModal
         isOpen={isOpen}
         onClose={closeInviteModal}
-        title='testing'
+        title='Invite Plus-One'
     >
 
     
@@ -83,6 +83,7 @@ function InviteModal() {
 
 
             {/* TODO: limit to 1 person only */}
+            {/* TODO: send request after selection */}
             <InviteePicker
                 friends={friends}
                 socialCircles={[]}
