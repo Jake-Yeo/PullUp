@@ -1,223 +1,35 @@
-.inviteePicker {
+.circlePicker {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: 12px;
 }
 
-.inviteeCompactRow {
-  display: flex;
-  align-items: center;
+.friendPicker {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 12px;
 }
 
-.inviteeSelectedList {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
+.inviteePickerActions {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 16px;
+	margin-top: 8px;
 }
 
-.inviteeChipWrap {
-  position: relative;
-  flex-shrink: 0;
-  width: 36px;
-  height: 36px;
-}
-
-.inviteeChip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--accent-bg);
-  border: var(--btn-border);
-  font-size: 11px;
+.inviteePickerActions .MuiButton-root {
+  text-transform: none;
+  font-size: var(--h2-font-size);
   font-weight: 600;
+  border-radius: 10px;
+}
+
+.inviteePickerActions .MuiButton-outlined {
   color: var(--text-secondary);
-}
-
-.inviteeChipRemove {
-  position: absolute;
-  top: -4px;
-  right: -4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  padding: 0;
-  border: 1px solid var(--body-bg);
-  border-radius: 50%;
-  background: var(--text-primary);
-  color: #ffffff;
-  font-size: 12px;
-  line-height: 1;
-  cursor: pointer;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.15s ease;
-}
-
-.inviteeChipWrap:hover .inviteeChipRemove,
-.inviteeChipWrap:focus-within .inviteeChipRemove {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.inviteeChipRemove:hover {
-  background: var(--error);
-}
-
-.inviteeChipRemove:focus-visible {
-  opacity: 1;
-  pointer-events: auto;
-  outline: 2px solid var(--accent-bg);
-  outline-offset: 1px;
-}
-
-.inviteeAddBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
   border: var(--btn-border);
-  background: var(--body-bg);
-  cursor: pointer;
-  padding: 0;
 }
 
-.inviteeAddBtn:hover {
-  background: var(--btn-fill);
-}
-
-.inviteeAddBtnPlus {
-  font-size: 22px;
-  line-height: 1;
-  color: var(--text-secondary);
-  font-weight: 400;
-}
-
-.inviteeExpandedPanel {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 12px;
-  border: var(--item-border);
-  border-radius: 12px;
-  background: var(--body-bg);
-}
-
-.inviteeCircleSection {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.inviteeSectionLabel {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-secondary);
-}
-
-.inviteeCircleList {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.inviteeCircleChip {
-  border: var(--btn-border);
-  background: var(--btn-fill);
-  color: var(--text-primary);
-  border-radius: 999px;
-  padding: 6px 12px;
-  font-size: 12px;
-  cursor: pointer;
-  font-family: inherit;
-}
-
-.inviteeCircleChip:hover {
-  background: var(--accent-bg);
-}
-
-.inviteeCircleChipActive {
-  border-color: var(--accent);
-  background: var(--accent-bg);
-  color: var(--accent);
-}
-
-.inviteeFriendGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.inviteeFriendCard {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  padding: 8px 10px;
-  border: 2px solid transparent;
-  border-radius: 12px;
-  background: var(--btn-fill);
-  cursor: pointer;
-  font-family: inherit;
-  text-align: left;
-}
-
-.inviteeFriendCard:hover {
-  background: var(--accent-bg);
-}
-
-.inviteeFriendCardSelected {
-  border-color: var(--accent);
-  background: var(--accent-bg);
-}
-
-.inviteeFriendAvatar {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: #d9d9d9;
-  font-size: 11px;
-  font-weight: 600;
-  color: #ffffff;
-}
-
-.inviteeFriendName {
-  min-width: 0;
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--text-secondary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.inviteeFriendCardSelected .inviteeFriendName {
-  color: var(--text-primary);
-}
-
-.inviteePickerError .inviteeSectionLabel {
-  color: var(--error);
-}
-
-.inviteeError {
-  margin: 0;
-  font-size: 13px;
-  color: var(--error);
-}
-
-@media (max-width: 520px) {
-  .inviteeFriendGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.inviteePickerActions .MuiButton-contained {
+  background-color: var(--accent);
+  box-shadow: none;
 }

@@ -21,6 +21,8 @@
   --heading: var(--font-brand);
   --mono: ui-monospace, Consolas, monospace;
 
+  --h1-font-size: 24px;
+  --h2-font-size: 16px;
   --friend-card-font-size: 14px;
 
   font: 18px/145% var(--sans);
@@ -33,6 +35,8 @@
   -moz-osx-font-smoothing: grayscale;
 
   @media (max-width: 600px) {
+    --h1-font-size: 16px;
+    --h2-font-size: 12px;
     --friend-card-font-size: 12px;
   }
 }
@@ -58,11 +62,11 @@ h2 {
 }
 
 h1 {
-  font-size: 24px;
-  line-height: 24px;
+  font-size: var(--h1-font-size);
+  line-height: var(--h1-font-size);
 }
 h2 {
-  font-size: 16px;
+  font-size: var(--h2-font-size);
 }
 
 p {
@@ -75,14 +79,6 @@ p {
 }
 
 @media (max-width: 600px) {
-  h1 {
-    font-size: 16px;
-  }
-  
-  h2 {
-    font-size: 12px;
-  }
-
   p {
     font-size: 10px;
   }

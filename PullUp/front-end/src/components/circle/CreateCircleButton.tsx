@@ -1,26 +1,17 @@
-import Modal from '@mui/material/Modal'
-import { useState } from 'react'
-import CreateCircleForm from './CreateCircleForm.jsx'
+import { useModal } from '../modal/ModalContext.js'
 
 import '../Button.css'
 
 interface CreateCircleProps {
-    label: string;
+  label: string;
 }
 
 const CreateCircleButton = ({label} : CreateCircleProps) => {
-    const [open, setOpen] = useState(false)
-    const handleOpen = () => setOpen(true)
-    const handleClose = () => setOpen(false)
+	const { openModal } = useModal();
 
-    return (
-        <div>
-            <button className="smallBtn" onClick={handleOpen}>{label}</button>
-            <Modal open={open} onClose={handleClose}>
-                <CreateCircleForm handleClose={handleClose} />
-            </Modal>
-        </div>
-    )
+  return (
+    <button className="smallBtn" onClick={() => openModal('createCircle')}>{label}</button>
+  )
 }
 
 export default CreateCircleButton

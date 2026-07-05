@@ -1,4 +1,4 @@
-import { useCreatePullupModal } from './CreatePullupModalContext'
+import { useModal } from '../modal/ModalContext';
 
 import '../Button.css'
 
@@ -7,11 +7,11 @@ interface CreatePullupButtonProps {
 }
 
 const CreatePullupButton = ({label} : CreatePullupButtonProps) => {
-  const { openCreateModal } = useCreatePullupModal();
+  const { openModal } = useModal();
 
   return (
     <div>
-      <button className="smallBtn" onClick={openCreateModal}>{label}</button>
+      <button className="smallBtn" onClick={() => openModal('createPullup')}>{label}</button>
     </div>
   )
 }

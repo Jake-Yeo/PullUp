@@ -10,6 +10,14 @@
   box-sizing: border-box;
 }
 
+.friendCardClickable {
+  cursor: pointer;
+}
+
+.friendCardSelected {
+  border: 2px solid var(--text-secondary);
+}
+
 .friendCardAvatar {
   width: 36px;
   aspect-ratio: 1 / 1;

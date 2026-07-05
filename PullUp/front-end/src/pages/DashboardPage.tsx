@@ -12,7 +12,7 @@ import Circle from '../components/circle/Circle'
 import CreateCircleButton from '../components/circle/CreateCircleButton'
 import CreatePullupButton from '../components/createPullup/CreatePullupButton'
 import FriendCard from '../components/friend/FriendCard'
-import PullupList from '../components/PullupList'
+import PullupList from '../components/pullup/PullupList'
 import Sidebar from '../components/layout/Sidebar'
 
 import './DashboardPage.css'
