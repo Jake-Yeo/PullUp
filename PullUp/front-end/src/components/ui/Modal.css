@@ -1,4 +1,4 @@
-.modalBackdrop {
+/* .modalBackdrop {
   position: fixed;
   inset: 0;
   z-index: 1000;
@@ -14,7 +14,7 @@
   width: min(72vw, 880px);
   max-height: calc(100svh - 48px);
   overflow-y: auto;
-  background: var(--body-bg);
+  background: pink;
   border: var(--item-border);
   border-radius: 16px;
   padding: 32px 40px;
@@ -45,4 +45,4 @@
     font-size: 24px;
     margin-bottom: 24px;
   }
-}
+} */

@@ -42,8 +42,8 @@
   display: flex;
   align-items: center;
   background-color: #f1f2f4;
-  border-radius: 20px;
-  padding: 4px 10px 4px 4px;
+  border-radius: 8px;
+  padding: 8px 10px 8px 8px;
   font-size: 13px;
   font-weight: 600;
   gap: 8px;
@@ -104,12 +104,17 @@
   display: flex;
   flex-direction: column;
   margin-top: auto;
-  gap: 12px;
+  gap: 8px;
   /* align-self: center; */
   /* width: 100%; */
 }
-/* 
-.rsvp-button {
+
+.button-row button {
+  padding: 12px;
+  font-weight: 600;
+}
+
+/* .rsvp-button {
   width: 100%;
   color: var(--text-secondary);
   background-color: var(--btn-fill);
@@ -121,9 +126,9 @@
   cursor: pointer;
   flex: 1;
   transition: background-color 0.2s;
-}
+} */
 
-.rsvp-button.going {
+/* .rsvp-button.going {
   color: white;
   background-color: var(--accent);
   border: 2px solid var(--accent);
@@ -133,30 +138,42 @@
   opacity: 0.9;
 } */
 
-/* .invite-button {
-  background-color: #555555;
-  color: white;
-  border: var(--btn-border);
-  border-radius: 12px;
-  padding: 16px 32px;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  align-self: center;
-  transition: background-color 0.2s;
-  flex: 1;
+.invite-button {
+  background-color: var(--text-secondary);
+
+  /* background-color: #555555; */
+  /* color: white; */
+  /* border: var(--btn-border); */
+  border: 2px solid var(--text-secondary);
+  /* border-radius: 12px;
+  padding: 16px 32px; */
+  /* font-size: 15px;
+  font-weight: 600; */
+  /* cursor: pointer; */
+  /* align-self: center; */
+  /* transition: background-color 0.2s; */
+  /* flex: 1; */
 }
 
-.invite-button:hover {
+/* .invite-button:hover {
   background-color: #333333;
-}
+} */
 
 .invite-button:disabled {
-  background-color: #cccccc;
-  color: #666666;
+  background-color: #CCCCCC;
+  border: 2px solid #CCCCCC;
+  /* color: #666666; */
+  color: var(--text-secondary);
   cursor: default;
+
+
+
+  /* background-color: var(--btn-border);
+  border: var(--btn-border);
+  background-color: #E7E8EC;
+  color: #FFFFFF; */
 }
 
-.invite-button:disabled:hover {
+/* .invite-button:disabled:hover {
   background-color: #cccccc;
 } */

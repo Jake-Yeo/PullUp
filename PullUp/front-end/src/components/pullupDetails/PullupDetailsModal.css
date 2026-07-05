@@ -1,6 +1,6 @@
 .pullupDrawer .MuiDrawer-paper {
+  width: min(450px, 100vw);
   height: 85%;
-  min-width: 30%;
   top: 7.5%;
   border-radius: 24px 0 0 24px;
 

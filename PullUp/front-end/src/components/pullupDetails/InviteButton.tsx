@@ -28,7 +28,7 @@ export default function InviteButton({onInvite, isGoing} : InviteButtonProps) {
             className="invite-button"
             onClick={handleOnClick}
             disabled={!isGoing}
-            title={!isGoing ? "You must RSVP before you can invite a plus-one" : "Request to forward this invite to one of your friends"}
+            title={!isGoing ? "You must RSVP before you can invite a plus-one" : "Forward this invite to one of your friends"}
             // disabled={disableButton}
             // title={disableButton ? disableTooltip : buttonLabel}
         >
