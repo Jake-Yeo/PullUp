@@ -32,8 +32,7 @@ function InviteePreview(
   }
 
   return (
-    <div className={`InviteePreview${error ? ' InviteePreviewError' : ''}`}>
-
+    <div>
       <div className="inviteeCompactRow">
         <div className="inviteeSelectedList">
           {/* TODO: use profile picture if they have one */}
