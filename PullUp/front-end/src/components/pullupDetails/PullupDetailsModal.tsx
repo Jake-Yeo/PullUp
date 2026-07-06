@@ -1,7 +1,5 @@
 import { useSelector } from 'react-redux'
-// import { usePullupDetailsModal } from './PullupDetailsModalContext'
 import PullupDetailsForm from './PullupDetailsForm'
-// import Modal from '../ui/Modal'
 import { DEV_USER_ID } from '../../lib/mockUser'
 import { updateUserRsvp } from '../../redux/rsvp/rsvpActions'
 import { Drawer } from '@mui/material'
@@ -10,7 +8,6 @@ import { useModal } from '../modal/ModalContext'
 import './PullupDetailsModal.css'
 
 function PullupDetailsModal() {
-  // const { isOpen, activePullupId, closeDetailsModal } = usePullupDetailsModal()
   const {activeModal, modalData, closeModal} = useModal()
 
   const isOpen = (activeModal === 'pullup-details')

@@ -157,10 +157,8 @@ const PullupDetailsForm = ({
                 <h2>Pullup details</h2>
 
                 <div className="info-row">
-                    {/* <div className="info-icon"> */}
-                        {/* <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg> */}
+                
                         <img src={calendarIcon} />
-                    {/* </div> */}
                     <div className="info-text">
                         {isEditing ? (
                             <>
@@ -177,12 +175,9 @@ const PullupDetailsForm = ({
                 </div>
 
                 <div className="info-row">
-                    {/* <div className="info-icon"> */}
-                        {/* <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg> */}
-                        <img src={locationPinIcon}/>
-                    {/* </div> */}
-                    <div className="info-text" //style={{ flex: 1 }}
-                    >
+                    <img src={locationPinIcon}/>
+                    
+                    <div className="info-text">
                         {isEditing ? (
                             <input value={editLocation} onChange={(e) => setEditLocation(e.target.value)} style={{ width: '100%', padding: '4px', border: '1px solid #ccc', borderRadius: '4px', boxSizing: 'border-box', backgroundColor: 'white', color: 'black' }} />
                         ) : (
@@ -207,8 +202,6 @@ const PullupDetailsForm = ({
         </div>
       )}
 
-
-      {/* <div className="button-row" style={{ marginTop: 'auto', alignSelf: 'center', width: '100%' }}> */}
         
         
         {!isHost && (
@@ -219,26 +212,13 @@ const PullupDetailsForm = ({
                 onChange={onRsvp}
             />
 
+        {/* TODO: use shared modal provider */}
           <InviteModalProvider>
             <InviteModal />
             <InviteButton onInvite={onInvite} isGoing={isGoing}/>
-              {/* <InviteButton pullup={pullup} onInvite={onInvite} isHost={isHost} isGoing={isGoing}/> */}
-              {/* <InviteButton pullup={pullup} onInvite={() => setPanel('invite')} isHost={isHost} isGoing={isGoing}/> */}
           </InviteModalProvider>
         </div>
         )}
-
-        {/* TODO: replace with RSVP button */}
-        {/* <button className={`rsvp-button ${isGoing ? 'going' : ''}`} onClick={onRsvp}>
-            {isGoing ? "I'm Going" : 'RSVP'}
-          </button> */}
-        
-
-
-          {/* <InviteModalProvider>
-            <InviteModal />
-            <InviteButton onInvite={onInvite} isGoing={isGoing}/>
-          </InviteModalProvider> */}
 
     </div>
   );
