@@ -43,7 +43,7 @@ router.post("/:user_id/social_circles", validateUserParam, userController.create
 // GET /users/:user_id/social_circles/:social_circle_id - List all friends in a social circle for a certain user
 router.get("/:user_id/social_circles/:social_circle_id", validateUserParam, validateSocialCircleParam, userController.getSocialCircleMembers);
 
-// PATCH /users/:user_id/social_circles/:social_circle_id - Update a social circle for a user
+// PATCH /users/:user_id/social_circles/:social_circle_id - Update a social circle's members for a user
 router.patch("/:user_id/social_circles/:social_circle_id", validateUserParam, validateSocialCircleParam, userController.updateSocialCircle);
 
 // DELETE /users/:user_id/social_circles/:social_circle_id - Delete a users social circle

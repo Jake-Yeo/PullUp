@@ -53,7 +53,7 @@ const EditCircleForm = ({ handleClose, circleName, circleId, circleMembers }: Ed
   }, [userId])
 
   const handleUpdateRequest = async () => {
-    await updateSocialCircle(userId, circleId, circleName, selectedFriends)
+    await updateSocialCircle(userId, circleId, selectedFriends)
   }
 
   if (step === 'form') {

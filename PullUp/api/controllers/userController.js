@@ -286,14 +286,16 @@ export const updateSocialCircle = async (req, res) => {
     try {
         const user_id = req.validatedUserId;
         const social_circle_id = req.validatedSocialCircleId;
-        const { action, member_id } = req.body;
+        const { members } = req.body;
 
-        if (!action || !["add", "remove"].includes(action)) {
-            return res.status(400).json({ error: "action body parameter must be either 'add' or 'remove'" });
+        if (!members || !Array.isArray(members)) {
+            return res.status(400).json({ error: "body must be an array of member IDs" });
         }
 
-        if (!mongoose.Types.ObjectId.isValid(member_id)) {
-            return res.status(400).json({ error: "Invalid member_id format" });
+        for (const member_id of members) {
+            if (!mongoose.Types.ObjectId.isValid(member_id)) {
+                return res.status(400).json({ error: `Invalid member_id format: ${member_id}` });
+            }
         }
 
         const user = await User.findById(user_id);
@@ -308,13 +310,7 @@ export const updateSocialCircle = async (req, res) => {
             return res.status(404).json({ error: "Social circle not found" });
         }
 
-        if (action === "add") {
-            if (!circle.members.includes(member_id)) {
-                circle.members.push(member_id);
-            }
-        } else {
-            circle.members = circle.members.filter(id => !id.equals(member_id));
-        }
+        circle.members = members;
 
         const updatedUser = await user.save();
 
