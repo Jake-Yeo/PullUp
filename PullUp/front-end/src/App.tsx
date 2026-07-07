@@ -8,10 +8,11 @@ import PullupsPage from './pages/PullupsPage'
 import MapsPage from './pages/MapsPage'
 import NotificationsPage from './pages/NotificationsPage'
 import ProfilePage from './pages/ProfilePage'
-import CreateCircleModal from './components/circle/CreateCircleModal'
 
+import CreateCircleModal from './components/circle/CreateCircleModal'
 import CreatePullupModal from './components/createPullup/CreatePullupModal'
 import PullupDetailsModal from './components/pullupDetails/PullupDetailsModal'
+import EditCircleModal from './components/circle/EditCircleModal'
 import { PullupDetailsModalProvider } from './components/pullupDetails/PullupDetailsModalContext'
 
 import AppDataLoader from './redux/AppDataLoader'
@@ -39,7 +40,7 @@ function App() {
           <CreatePullupModal />
           <CreateCircleModal />
           <PullupDetailsModal />
-          
+          <EditCircleModal />
         </PullupDetailsModalProvider>
       </ModalProvider>
     </AppDataLoader>

@@ -16,38 +16,38 @@ interface PullupDetailsFormProps {
 }
 
 const PullupDetailsForm = ({
-  pullup,
-  onInviteFriend,
-  onEdit,
-  onInvite,
-  onRsvp,
-  isHost,
-  isGoing,
-} : PullupDetailsFormProps) => {
-  const [isEditing, setIsEditing] = useState(false);
+    pullup,
+    onInviteFriend,
+    onEdit,
+    onInvite,
+    onRsvp,
+    isHost,
+    isGoing,
+}: PullupDetailsFormProps) => {
+    const [isEditing, setIsEditing] = useState(false);
 
-  const [editTitle, setEditTitle] = useState('');
-  const [editDate, setEditDate] = useState('');
-  const [editTime, setEditTime] = useState('');
-  const [editLocation, setEditLocation] = useState('');
-  const [editDescription, setEditDescription] = useState('');
+    const [editTitle, setEditTitle] = useState('');
+    const [editDate, setEditDate] = useState('');
+    const [editTime, setEditTime] = useState('');
+    const [editLocation, setEditLocation] = useState('');
+    const [editDescription, setEditDescription] = useState('');
 
-  useEffect(() => {
-      if (pullup) {
-          const dateObj = new Date(pullup.pullupDate || Date.now());
-          setEditTitle(pullup.title || '');
-          setEditDate(dateObj.toISOString().split('T')[0]);
-          const timeStr = dateObj.toTimeString().substring(0, 5);
-          setEditTime(timeStr);
-          setEditLocation(typeof pullup.location === 'string' 
-              ? pullup.location 
-              : pullup.location?.lat ? `${pullup.location.lat}, ${pullup.location.lng}` 
-              : '');
-          setEditDescription(pullup.description || '');
-      }
-  }, [pullup]);
+    useEffect(() => {
+        if (pullup) {
+            const dateObj = new Date(pullup.pullupDate || Date.now());
+            setEditTitle(pullup.title || '');
+            setEditDate(dateObj.toISOString().split('T')[0]);
+            const timeStr = dateObj.toTimeString().substring(0, 5);
+            setEditTime(timeStr);
+            setEditLocation(typeof pullup.location === 'string'
+                ? pullup.location
+                : pullup.location?.lat ? `${pullup.location.lat}, ${pullup.location.lng}`
+                    : '');
+            setEditDescription(pullup.description || '');
+        }
+    }, [pullup]);
 
-  if (!pullup) return <div className="pullup-details-container">Loading...</div>;
+    if (!pullup) return <div className="pullup-details-container">Loading...</div>;
 
     const dateObject = new Date(pullup.pullupDate || Date.now());
     const formattedDate = dateObject.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
@@ -81,7 +81,7 @@ const PullupDetailsForm = ({
     // Filter attendees: host sees all, others see only RSVP'd
     const displayAttendees = isHost
         ? pullup.invitees
-        : pullup.invitees?.filter((i : any) => i.rsvp);
+        : pullup.invitees?.filter((i: any) => i.rsvp);
 
     return (
         <div className="pullup-details-container">
@@ -117,7 +117,7 @@ const PullupDetailsForm = ({
             <div className="pullup-section attendees-section">
                 <h3>Attendees</h3>
                 <div className="attendees-grid">
-                    {displayAttendees && displayAttendees.map((inviteeObj : any, index: number) => {
+                    {displayAttendees && displayAttendees.map((inviteeObj: any, index: number) => {
                         const user = inviteeObj.inviteeId;
                         if (!user) return null;
                         return (
@@ -181,31 +181,31 @@ const PullupDetailsForm = ({
                 </div>
             </div>
 
-      {(pullup.description || isEditing) && (
-        <div className="pullup-section description-section">
-            {isEditing ? (
-                <textarea
-                    value={editDescription}
-                    onChange={(e) => setEditDescription(e.target.value)}
-                    style={{ width: '100%', minHeight: '60px', fontFamily: 'inherit', resize: 'vertical', padding: '8px', border: '1px solid #ccc', borderRadius: '4px', boxSizing: 'border-box', backgroundColor: 'white', color: 'black' }}
-                    placeholder="Description"
-                />
-            ) : (
-                <p>{pullup.description}</p>
+            {(pullup.description || isEditing) && (
+                <div className="pullup-section description-section">
+                    {isEditing ? (
+                        <textarea
+                            value={editDescription}
+                            onChange={(e) => setEditDescription(e.target.value)}
+                            style={{ width: '100%', minHeight: '60px', fontFamily: 'inherit', resize: 'vertical', padding: '8px', border: '1px solid #ccc', borderRadius: '4px', boxSizing: 'border-box', backgroundColor: 'white', color: 'black' }}
+                            placeholder="Description"
+                        />
+                    ) : (
+                        <p>{pullup.description}</p>
+                    )}
+                </div>
             )}
+            <div className="button-row" style={{ marginTop: 'auto', alignSelf: 'center', width: '100%' }}>
+                <InviteModalProvider>
+                    <InviteModal />
+                    <InviteButton pullup={pullup} onInvite={onInvite} isHost={isHost} isGoing={isGoing} />
+                </InviteModalProvider>
+                <button className={`rsvp-button ${isGoing ? 'going' : ''}`} onClick={onRsvp}>
+                    {isGoing ? "I'm Going" : 'RSVP'}
+                </button>
+            </div>
         </div>
-      )}
-      <div className="button-row" style={{ marginTop: 'auto', alignSelf: 'center', width: '100%' }}>
-          <InviteModalProvider>
-            <InviteModal />
-              <InviteButton pullup={pullup} onInvite={onInvite} isHost={isHost} isGoing={isGoing}/>
-        </InviteModalProvider>
-          <button className={`rsvp-button ${isGoing ? 'going' : ''}`} onClick={onRsvp}>
-            {isGoing ? "I'm Going" : 'RSVP'}
-          </button>
-        </div>
-    </div>
-  );
+    );
 };
 
 export default PullupDetailsForm;

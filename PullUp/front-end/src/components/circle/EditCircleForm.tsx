@@ -1,0 +1,141 @@
+import { getSocialCircleMembers, updateSocialCircle } from '../../redux/socialcircle/socialCircleActions.js'
+import { isMockApiEnabled } from '../../api/createPullup.js'
+import { MOCK_FRIENDS } from '../../lib/mockUser.js'
+import { useEffect, useMemo, useState } from 'react'
+import { useSelector } from 'react-redux'
+
+import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
+import TextField from '@mui/material/TextField'
+import Typography from '@mui/material/Typography'
+
+import InviteePicker from '../invitee/InviteePicker.js'
+import InviteePreview from '../invitee/InviteePreview.js'
+
+import '../createPullup/ModalForm.css'
+
+function normalizeFriends(users: any[]) {
+  return (users ?? []).map((user) => ({
+    id: String(user._id ?? user.id),
+    name: user.name,
+  }))
+}
+
+interface EditCircleFormProps {
+  handleClose: () => void;
+  circleId: string;
+  circleName: string;
+  circleMembers: any[];
+}
+
+interface FieldError {
+  invitees?: any;
+  submit?: any;
+}
+
+const EditCircleForm = ({ handleClose, circleName, circleId, circleMembers }: EditCircleFormProps) => {
+  const userId = useSelector((state: any) => state.user.currentUser._id)
+  const rawFriends = useSelector((state: any) => state.user.currentUser.friends)
+  const [selectedFriends, setSelectedFriends] = useState<string[]>(circleMembers?.map((member) => String(member._id)))
+  const [fieldErrors, setFieldErrors] = useState<FieldError>({})
+  const [submitting, setSubmitting] = useState(false)
+  const isUpdateDisabled = submitting || selectedFriends.length === 0
+  const [step, setStep] = useState<'form' | 'invitee'>('form')
+
+  const friends = useMemo(
+    () => (isMockApiEnabled() ? MOCK_FRIENDS : normalizeFriends(rawFriends)),
+    [rawFriends],
+  )
+
+  useEffect(() => {
+    if (isMockApiEnabled() || !userId) return
+    getSocialCircleMembers(userId, circleId)
+  }, [userId])
+
+  const handleUpdateRequest = async () => {
+    await updateSocialCircle(userId, circleId, circleName, selectedFriends)
+  }
+
+  if (step === 'form') {
+    return (
+      <Box
+        component="form"
+        className="modalForm editCircleForm"
+        noValidate
+        autoComplete="off"
+      >
+
+        <div className='pullupField'>
+          <h2>Circle Name</h2>
+          <TextField
+            fullWidth
+            value={circleName}
+            disabled
+          />
+        </div>
+
+
+        <Box className="pullupField inviteesSelection">
+          <h2>Friends *</h2>
+          <InviteePreview
+            friends={friends}
+            selectedIds={selectedFriends}
+            onChange={setSelectedFriends}
+            // TODO: add back ?
+            // error={fieldErrors.invitees}
+            onAddClick={() => setStep('invitee')}
+
+          // TODO: add back empty msg ?
+          // emptyMessage="No friends found. Add friends before creating a circle."
+          />
+        </Box>
+
+        {fieldErrors.submit && (
+          <Typography variant="body2" color="error">
+            {fieldErrors.submit}
+          </Typography>
+        )}
+
+        <Box className="formActions">
+
+          <Button
+            type="button"
+            variant="outlined"
+            color="inherit"
+            onClick={handleClose}
+            disabled={submitting}
+            fullWidth
+          >
+            Cancel
+          </Button>
+
+          <Button
+            fullWidth
+            variant="contained"
+            disabled={isUpdateDisabled}
+            onClick={() => handleUpdateRequest()}
+          >
+            {submitting ? 'Updating…' : 'Update'}
+          </Button>
+        </Box>
+      </Box>
+    )
+  } else if (step === 'invitee') {
+    return (
+      <div>
+        <InviteePicker
+          friends={friends}
+          socialCircles={[]}
+          selectedIds={selectedFriends}
+          onCancel={() => setStep('form')}
+          onConfirm={(ids) => {
+            setSelectedFriends(ids)
+            setStep('form')
+          }}
+        />
+      </div>
+    )
+  }
+}
+
+export default EditCircleForm
