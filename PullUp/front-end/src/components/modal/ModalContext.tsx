@@ -11,13 +11,15 @@ export const MODALS = {
   INVITE_PLUS_ONE: 'invitePlusOne',
 } as const;
 
+export type ModalName = typeof MODALS[keyof typeof MODALS];
+
 export function ModalProvider({ children } : any) {
-  const [activeModal, setActiveModal] = useState<string | null>(null)
+  const [activeModal, setActiveModal] = useState<ModalName | null>(null)
   const [modalData, setModalData] = useState<any>(null)
   
   // const [refreshKeys, setRefreshKeys] = useState({pullups: 0, circles: 0})
 
-  const openModal = useCallback((name: string, data?: any) => {
+  const openModal = useCallback((name: ModalName, data?: any) => {
     setActiveModal(name)
     setModalData(data)
   }, [])
