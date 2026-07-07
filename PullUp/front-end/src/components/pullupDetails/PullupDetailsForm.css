@@ -8,16 +8,16 @@
   margin-bottom: 24px;
 }
 
-/* TODO: next pr for edit modals */
 .edit-button-icon {
   background: none;
   border: none;
-  color: #666;
   cursor: pointer;
   padding: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
+  position: relative;
+  top: 12px;
   border-radius: 50%;
   transition: background-color 0.2s, color 0.2s;
 }
