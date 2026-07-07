@@ -10,7 +10,7 @@ import './PullupDetailsModal.css'
 function PullupDetailsModal() {
   const {activeModal, modalData, closeModal} = useModal()
 
-  const isOpen = (activeModal === 'pullup-details')
+  const isOpen = (activeModal === 'pullupDetails')
   const activePullupId = modalData?.pullupId
   const pullups = useSelector((state: any) => state.pullup.pullups)
   const currentUser = useSelector((state: any) => state.user.currentUser)

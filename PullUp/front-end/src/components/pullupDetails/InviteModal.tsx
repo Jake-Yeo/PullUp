@@ -1,4 +1,3 @@
-import { useInviteModal } from './InviteModalContext'
 import { getAllFriendIds } from '../../lib/mockUser';
 import { isMockApiEnabled } from '../../api/createPullup';
 import { useEffect, useMemo, useState } from 'react';
@@ -9,6 +8,7 @@ import { useSelector } from 'react-redux'
 import { MOCK_FRIENDS, MOCK_SOCIAL_CIRCLES, MOCK_USER } from '../../lib/mockUser'
 import { getFriends } from '../../redux/friend/friendActions'
 import AppModal from '../modal/AppModal'
+import { useModal } from '../modal/ModalContext';
 
 function normalizeFriends(users: any[]) {
   return (users ?? []).map((user) => ({
@@ -18,7 +18,8 @@ function normalizeFriends(users: any[]) {
 }
 
 function InviteModal() {
-  const { isOpen, closeInviteModal } = useInviteModal()
+  const { activeModal, closeModal } = useModal()
+  const isOpen = (activeModal === 'invitePlusOne')
 
   const [inviteeIds, setInviteeIds] = useState(() =>
     isMockApiEnabled() ? getAllFriendIds() : [],
@@ -40,7 +41,7 @@ function InviteModal() {
   return (
     <AppModal
       isOpen={isOpen}
-      onClose={closeInviteModal}
+      onClose={closeModal}
       title='Invite Plus-One'
     >
 
@@ -50,10 +51,10 @@ function InviteModal() {
         friends={friends}
         socialCircles={[]}
         selectedIds={inviteeIds}
-        onCancel={closeInviteModal}
+        onCancel={closeModal}
         onConfirm={(ids) => {
           setInviteeIds(ids);
-          closeInviteModal()
+          closeModal()
         }}
       />
 

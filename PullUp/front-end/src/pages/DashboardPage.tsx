@@ -3,7 +3,6 @@ import { useSelector } from 'react-redux'
 
 import { useUserPullups } from '../hooks/useUserPullups.js'
 import { DEV_USER_ID } from '../lib/mockUser.js'
-// import { usePullupDetailsModal } from '../components/pullupDetails/PullupDetailsModalContext.jsx'
 import { getFriends } from '../redux/friend/friendActions.js'
 import { getSocialCircles } from '../redux/socialcircle/socialCircleActions.js'
 
@@ -23,8 +22,8 @@ function DashboardPage() {
   const { _id: userId, friends, socialCircles: circles } = useSelector(
     (state : any) => state.user.currentUser,
   )
-  // const { openDetailsModal } = usePullupDetailsModal()
-    const { openModal } = useModal()
+
+  const { openModal } = useModal()
   const { upcoming, loading, error } = useUserPullups(DEV_USER_ID)
 
   useEffect(() => {
@@ -53,8 +52,7 @@ function DashboardPage() {
                 error={error}
                 emptyMessage="No upcoming pullups"
                 userId={DEV_USER_ID}
-                // onPullupClick={openDetailsModal}
-                onPullupClick={(id) => openModal('pullup-details', {pullupId: id})}
+                onPullupClick={(id) => openModal('pullupDetails', {pullupId: id})}
                 className="pullupResults"
               />
             </div>
