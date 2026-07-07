@@ -16,7 +16,7 @@ import Sidebar from '../components/layout/Sidebar'
 
 import './DashboardPage.css'
 import '../components/Button.css'
-import { useModal } from '../components/modal/ModalContext.js'
+import { useModal, MODALS } from '../components/modal/ModalContext.js'
 
 function DashboardPage() {  
   const { _id: userId, friends, socialCircles: circles } = useSelector(
@@ -52,7 +52,7 @@ function DashboardPage() {
                 error={error}
                 emptyMessage="No upcoming pullups"
                 userId={DEV_USER_ID}
-                onPullupClick={(id) => openModal('pullupDetails', {pullupId: id})}
+                onPullupClick={(id) => openModal(MODALS.PULLUP_DETAILS, {pullupId: id})}
                 className="pullupResults"
               />
             </div>

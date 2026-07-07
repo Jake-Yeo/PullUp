@@ -2,6 +2,15 @@ import { createContext, useCallback, useContext, useMemo, useState } from 'react
 
 const ModalContext = createContext<any>(null)
 
+export const MODALS = {
+  CREATE_PULLUP: 'createPullup',
+  EDIT_PULLUP: 'editPullup',
+  PULLUP_DETAILS: 'pullupDetails',
+  CREATE_CIRCLE: 'createCircle',
+  EDIT_CIRCLE: 'editCircle',
+  INVITE_PLUS_ONE: 'invitePlusOne',
+} as const;
+
 export function ModalProvider({ children } : any) {
   const [activeModal, setActiveModal] = useState<string | null>(null)
   const [modalData, setModalData] = useState<any>(null)

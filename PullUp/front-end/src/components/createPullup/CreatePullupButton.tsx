@@ -1,4 +1,4 @@
-import { useModal } from '../modal/ModalContext';
+import { useModal, MODALS } from '../modal/ModalContext';
 
 import '../Button.css'
 
@@ -11,7 +11,7 @@ const CreatePullupButton = ({label} : CreatePullupButtonProps) => {
 
   return (
     <div>
-      <button className="smallBtn" onClick={() => openModal('createPullup')}>{label}</button>
+      <button className="smallBtn" onClick={() => openModal(MODALS.CREATE_PULLUP)}>{label}</button>
     </div>
   )
 }
