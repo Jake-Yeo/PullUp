@@ -1,14 +1,15 @@
 import React, { useState } from 'react'
 import type { PullupFormData } from '../../types/PullupFormData';
 import { formatForDateInput, formatForTimeInput, validatePullupForm, type FieldErrors } from '../../lib/validatePullupForm';
-import { updatePullup } from '../../api/pullups';
-
-import InviteePicker from '../invitee/InviteePicker'
 import { moderatePullupContent } from '../../lib/moderatePullupContent'
+import { updatePullup } from '../../api/pullups';
+import { useToast } from '../toast/ToastProvider'
+
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import PullupEditor from './PullupEditor'
 
+import InviteePicker from '../invitee/InviteePicker'
+import PullupEditor from './PullupEditor'
 
 interface EditPullupFormProps {
   pullup: any;
@@ -37,6 +38,7 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
     inviteeIds: pullup.invitees?.map((invitee: any) => String(invitee.inviteeId._id)) ?? []
   })
 
+  const { showToast } = useToast()
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [step, setStep] = useState<'form' | 'invitees'>('form')
@@ -45,7 +47,7 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
     onCancel?.()
   }
 
-const handleSubmit = async (event: React.SyntheticEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault()
 
     const validation = validatePullupForm({
@@ -70,41 +72,42 @@ const handleSubmit = async (event: React.SyntheticEvent<HTMLFormElement>) => {
     setIsSubmitting(true)
 
     try {
+      // TODO: edit location
+      // TODO: something wrong with time
       await updatePullup(
         pullup._id,
         formData.title,
         validation.dateTime,
-        // location: formData.location,
         formData.plusOneAllowed,
         formData.description,
-        // inviteeIds: formData.inviteeIds,
         undefined,
         undefined
       )
 
       onSuccess?.()
-      // showToast({
-      //   message: 'Pullup created successfully.',
-      //   variant: 'success',
-      //   autoDismiss: true,
-      // })
+      showToast({
+        message: 'Pullup edited successfully.',
+        variant: 'success',
+        autoDismiss: true,
+      })
     } catch (error : any) {
+      // TODO: add EditPullupError
+      
       // if (error instanceof CreatePullupError && error.field) {
       //   setFieldErrors({ [error.field]: error.message })
       //   return
       // }
 
-      // showToast({
-      //   message: error.message ?? 'Something went wrong while creating the pullup.',
-      //   variant: 'error',
-      //   autoDismiss: false,
-      // })
+      showToast({
+        message: error.message ?? 'Something went wrong while editing the pullup.',
+        variant: 'error',
+        autoDismiss: false,
+      })
     } finally {
       setIsSubmitting(false)
     }
   }
 
-  
   if (step === 'form') {
     return (
       <Box
@@ -123,7 +126,7 @@ const handleSubmit = async (event: React.SyntheticEvent<HTMLFormElement>) => {
           isSubmitting={isSubmitting}
         />
 
-      <Box className="formActions">
+        <Box className="formActions">
           <Button
             type="button"
             variant="outlined"
@@ -155,7 +158,6 @@ const handleSubmit = async (event: React.SyntheticEvent<HTMLFormElement>) => {
           selectedIds={formData.inviteeIds}
           onCancel={() => setStep('form')}
           onConfirm={(ids) => {
-            // setInviteeIds(ids)
             setFormData((prev) => ({
               ...prev,
               inviteeIds: ids,

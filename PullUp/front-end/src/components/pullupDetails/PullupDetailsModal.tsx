@@ -8,7 +8,6 @@ import { useModal, MODALS } from '../modal/ModalContext'
 import './PullupDetailsModal.css'
 
 function PullupDetailsModal() {
-  // const {activeModal, modalData, closeModal} = useModal()
   const {activeModal, modalData, openModal, closeModal} = useModal()
 
   const isOpen = (activeModal === MODALS.PULLUP_DETAILS)
@@ -53,7 +52,6 @@ function PullupDetailsModal() {
 
       <PullupDetailsForm
         pullup={currentPullup}
-        onInviteFriend={handleInviteFriend}
         onEdit={handleEdit}
         onInvite={handleInvite}
         onRsvp={async (nextRsvpd) => {
