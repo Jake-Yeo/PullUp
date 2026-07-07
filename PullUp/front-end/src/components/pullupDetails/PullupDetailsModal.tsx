@@ -3,14 +3,14 @@ import PullupDetailsForm from './PullupDetailsForm'
 import { DEV_USER_ID } from '../../lib/mockUser'
 import { updateUserRsvp } from '../../redux/rsvp/rsvpActions'
 import { Drawer } from '@mui/material'
-import { useModal } from '../modal/ModalContext'
+import { useModal, MODALS } from '../modal/ModalContext'
 
 import './PullupDetailsModal.css'
 
 function PullupDetailsModal() {
   const {activeModal, modalData, closeModal} = useModal()
 
-  const isOpen = (activeModal === 'pullupDetails')
+  const isOpen = (activeModal === MODALS.PULLUP_DETAILS)
   const activePullupId = modalData?.pullupId
   const pullups = useSelector((state: any) => state.pullup.pullups)
   const currentUser = useSelector((state: any) => state.user.currentUser)

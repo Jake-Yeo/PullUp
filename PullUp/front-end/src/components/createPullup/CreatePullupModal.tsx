@@ -1,10 +1,10 @@
-import { useModal } from '../modal/ModalContext'
+import { useModal, MODALS } from '../modal/ModalContext'
 import CreatePullupForm from './CreatePullupForm'
 import AppModal from '../modal/AppModal'
 
 function CreatePullupModal() {
   const { activeModal, closeModal } = useModal();
-  const isOpen = (activeModal === 'createPullup')
+  const isOpen = (activeModal === MODALS.CREATE_PULLUP);
 
   return (
     <AppModal

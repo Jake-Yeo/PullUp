@@ -3,6 +3,7 @@ import PullupList from '../components/pullup/PullupList'
 
 import { useUserPullups } from '../hooks/useUserPullups'
 import { DEV_USER_ID } from '../lib/mockUser'
+import { useModal, MODALS } from '../components/modal/ModalContext'
 
 import './PullupsPage.css'
 
@@ -23,6 +24,7 @@ function PullupsPage() {
           error={error}
           emptyMessage="No hosted pullups"
           userId={DEV_USER_ID}
+          onPullupClick={(id) => openModal(MODALS.PULLUP_DETAILS, {pullupId: id})}
           className="pullups"
         />
       </div>
@@ -38,6 +40,7 @@ function PullupsPage() {
           error={error}
           emptyMessage="No upcoming pullups"
           userId={DEV_USER_ID}
+          onPullupClick={(id) => openModal(MODALS.PULLUP_DETAILS, {pullupId: id})}
           className="pullups"
         />
       </div>
