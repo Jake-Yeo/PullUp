@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import './PullupDetailsForm.css';
 import InviteButton from './InviteButton.js'
 import InviteModal from './InviteModal.js';
-import { updatePullup } from '../../redux/pullup/pullupActions.js';
 import RsvpButton from '../pullup/RsvpButton';
 
 import calendarIcon from '../../assets/icons/calendar.svg'
