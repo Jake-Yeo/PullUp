@@ -104,7 +104,8 @@ const PullupDetailsForm = ({
             <h1>{pullup.title || "Untitled Pullup"}</h1>
           )}
           {isHost && (
-            <button className="edit-button-icon" onClick={onEditClick} aria-label="Edit Event">
+            // <button className="edit-button-icon" onClick={onEditClick} aria-label="Edit Event">
+            <button className="edit-button-icon" onClick={onEdit} aria-label="Edit Event">
               {isEditing ? (
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="green" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <polyline points="20 6 9 17 4 12"></polyline>

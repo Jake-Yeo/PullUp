@@ -1,0 +1,172 @@
+import React, { useState } from 'react'
+import type { PullupFormData } from '../../types/PullupFormData';
+import { formatForDateInput, formatForTimeInput, validatePullupForm, type FieldErrors } from '../../lib/validatePullupForm';
+import { updatePullup } from '../../api/pullups';
+
+import InviteePicker from '../invitee/InviteePicker'
+import { moderatePullupContent } from '../../lib/moderatePullupContent'
+import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
+import PullupEditor from './PullupEditor'
+
+
+interface EditPullupFormProps {
+  pullup: any;
+  friends: any[];
+  socialCircles: any[];
+  onCancel: () => void;
+  onSuccess: () => void;
+}
+
+function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } : EditPullupFormProps) {
+
+  if (!pullup) {
+    return <div>Loading...</div>
+  }
+
+  const date = new Date(pullup.pullupDate)
+
+  const [formData, setFormData] = useState<PullupFormData>({
+    title: pullup.title,
+    description: pullup.description ?? "",
+    location:
+      typeof pullup.location === "string" ? pullup.location : "",
+    date: formatForDateInput(date),
+    time: formatForTimeInput(date),
+    plusOneAllowed: pullup.allowPlusOnes,
+    inviteeIds: pullup.invitees?.map((invitee: any) => String(invitee.inviteeId._id)) ?? []
+  })
+
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [step, setStep] = useState<'form' | 'invitees'>('form')
+
+  const handleCancel = () => {
+    onCancel?.()
+  }
+
+const handleSubmit = async (event: React.SyntheticEvent<HTMLFormElement>) => {
+    event.preventDefault()
+
+    const validation = validatePullupForm({
+      title: formData.title,
+      date: formData.date,
+      time: formData.time,
+      inviteeIds: formData.inviteeIds
+    })
+
+    if (!validation.ok) {
+      setFieldErrors(validation.fieldErrors)
+      return
+    }
+
+    const moderation = moderatePullupContent({ title: formData.title, description: formData.description })
+    if (!moderation.ok) {
+      setFieldErrors(moderation.fieldErrors)
+      return
+    }
+
+    setFieldErrors({})
+    setIsSubmitting(true)
+
+    try {
+      await updatePullup(
+        pullup._id,
+        formData.title,
+        validation.dateTime,
+        // location: formData.location,
+        formData.plusOneAllowed,
+        formData.description,
+        // inviteeIds: formData.inviteeIds,
+        undefined,
+        undefined
+      )
+
+      onSuccess?.()
+      // showToast({
+      //   message: 'Pullup created successfully.',
+      //   variant: 'success',
+      //   autoDismiss: true,
+      // })
+    } catch (error : any) {
+      // if (error instanceof CreatePullupError && error.field) {
+      //   setFieldErrors({ [error.field]: error.message })
+      //   return
+      // }
+
+      // showToast({
+      //   message: error.message ?? 'Something went wrong while creating the pullup.',
+      //   variant: 'error',
+      //   autoDismiss: false,
+      // })
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  
+  if (step === 'form') {
+    return (
+      <Box
+        component="form"
+        className="modalForm editPullupForm"
+        onSubmit={handleSubmit}
+        noValidate
+      >
+
+        <PullupEditor
+          formData={formData}
+          setFormData={setFormData}
+          friends={friends}
+          fieldErrors={fieldErrors}
+          onEditInvitees={() => setStep('invitees')}
+          isSubmitting={isSubmitting}
+        />
+
+      <Box className="formActions">
+          <Button
+            type="button"
+            variant="outlined"
+            color="inherit"
+            onClick={handleCancel}
+            disabled={isSubmitting}
+            fullWidth
+          >
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            variant="contained"
+            disabled={isSubmitting}
+            fullWidth
+          >
+            {isSubmitting ? 'Saving…' : 'Save'}
+          </Button>
+        </Box>
+      </Box>
+    )
+  } else if (step === 'invitees') {
+    return (
+      // TODO: edit invitees
+      <div>
+        <InviteePicker
+          friends={friends}
+          socialCircles={socialCircles}
+          selectedIds={formData.inviteeIds}
+          onCancel={() => setStep('form')}
+          onConfirm={(ids) => {
+            // setInviteeIds(ids)
+            setFormData((prev) => ({
+              ...prev,
+              inviteeIds: ids,
+            }))
+
+            setStep('form')
+          }}
+        />
+      </div>
+    )
+  }
+}
+
+export default EditPullupForm
