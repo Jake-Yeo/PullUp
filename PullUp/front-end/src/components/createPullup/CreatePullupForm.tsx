@@ -32,6 +32,9 @@ import locationPinIcon from '../../assets/icons/location-pin.svg'
 
 import './ModalForm.css'
 
+import PullupEditor from './PullupEditor'
+import type { PullupFormData } from '../../types/PullupFormData'
+
 function normalizeFriends(users: any[]) {
   return (users ?? []).map((user) => ({
     id: String(user._id ?? user.id),
@@ -56,15 +59,27 @@ interface CreatePullupFormProps {
 
 function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
   const { showToast } = useToast()
-  const [title, setTitle] = useState('')
-  const [date, setDate] = useState('')
-  const [time, setTime] = useState('')
-  const [location, setLocation] = useState('')
-  const [description, setDescription] = useState('')
-  const [plusOneAllowed, setPlusOneAllowed] = useState(false)
-  const [inviteeIds, setInviteeIds] = useState(() =>
-    isMockApiEnabled() ? getAllFriendIds() : [],
-  )
+
+  // const [title, setTitle] = useState('')
+  // const [date, setDate] = useState('')
+  // const [time, setTime] = useState('')
+  // const [location, setLocation] = useState('')
+  // const [description, setDescription] = useState('')
+  // const [plusOneAllowed, setPlusOneAllowed] = useState(false)
+  // const [inviteeIds, setInviteeIds] = useState(() =>
+  //   isMockApiEnabled() ? getAllFriendIds() : [],
+  // )
+
+  const [formData, setFormData] = useState<PullupFormData>({
+    title: '',
+    date: '',
+    time: '',
+    location: '',
+    description: '',
+    plusOneAllowed: false,
+    inviteeIds: isMockApiEnabled() ? getAllFriendIds() : [],
+  })
+
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [step, setStep] = useState<'form' | 'invitees'>('form')
@@ -97,12 +112,12 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
     getSocialCircles(userId)
   }, [userId])
 
-  const dateTimeError =
-    fieldErrors.dateTime || fieldErrors.date || fieldErrors.time
+  // const dateTimeError =
+  //   fieldErrors.dateTime || fieldErrors.date || fieldErrors.time
 
-  const selectedDate = date ? dayjs(date) : null
-  const selectedTime = (date && time) ? dayjs(`${date}T${time}`) : null
-  const isSelectedDateToday = selectedDate?.isSame(dayjs(), 'day') ?? false
+  // const selectedDate = date ? dayjs(date) : null
+  // const selectedTime = (date && time) ? dayjs(`${date}T${time}`) : null
+  // const isSelectedDateToday = selectedDate?.isSame(dayjs(), 'day') ?? false
 
   const handleCancel = () => {
     onCancel?.()
@@ -111,13 +126,19 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
   const handleSubmit = async (event: React.SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault()
 
-    const validation = validatePullupForm({ title, date, time, inviteeIds })
+    const validation = validatePullupForm({
+      title: formData.title,
+      date: formData.date,
+      time: formData.time,
+      inviteeIds: formData.inviteeIds
+    })
+
     if (!validation.ok) {
       setFieldErrors(validation.fieldErrors)
       return
     }
 
-    const moderation = moderatePullupContent({ title, description })
+    const moderation = moderatePullupContent({ title: formData.title, description: formData.description })
     if (!moderation.ok) {
       setFieldErrors(moderation.fieldErrors)
       return
@@ -128,12 +149,12 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
 
     try {
       await createPullup({
-        title,
+        title: formData.title,
         dateTime: validation.dateTime,
-        location,
-        description,
-        plusOneAllowed,
-        inviteeIds,
+        location: formData.location,
+        description: formData.description,
+        plusOneAllowed: formData.plusOneAllowed,
+        inviteeIds: formData.inviteeIds,
       })
 
       onSuccess?.()
@@ -167,7 +188,16 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
         noValidate
       >
 
-        <div className='pullupField pullupTitle'>
+        <PullupEditor
+          formData={formData}
+          setFormData={setFormData}
+          friends={friends}
+          fieldErrors={fieldErrors}
+          onEditInvitees={() => setStep('invitees')}
+          isSubmitting={isSubmitting}
+        />
+
+        {/* <div className='pullupField pullupTitle'>
           <h2>Pullup title *</h2>
           <TextField
             id="pullup-title"
@@ -178,9 +208,9 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
             helperText={fieldErrors.title}
             fullWidth
           />
-        </div>
+        </div> */}
 
-        <div className='pullupField pullupDescription'>
+        {/* <div className='pullupField pullupDescription'>
           <h2>Description</h2>
           <TextField
             id="pullup-description"
@@ -194,9 +224,9 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
             maxRows={3}
             fullWidth
           />
-        </div>
+        </div> */}
         
-        <Box className="createWhenWhereRow">
+        {/* <Box className="createWhenWhereRow">
           <div className='pullupField pullupLocation'>
             <h2>Location</h2>
             <TextField
@@ -267,15 +297,15 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
               }}
             />
           </div>
-        </Box>
+        </Box> */}
 
-        {dateTimeError && (
+        {/* {dateTimeError && (
           <Typography variant="body2" color="error" className="createDateTimeMessage">
             {dateTimeError}
           </Typography>
-        )}
+        )} */}
 
-        <Box className="createAttendeesRow">
+        {/* <Box className="createAttendeesRow">
           <Box className="inviteesSelection pullupField">
             <h2>Invitees *</h2>
             <InviteePreview
@@ -303,7 +333,7 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
               sx={{ m: 0 }}
             />
           </Box>
-        </Box>
+        </Box> */}
 
         <Box className="formActions">
           <Button
@@ -334,10 +364,15 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
         <InviteePicker
           friends={friends}
           socialCircles={socialCircles}
-          selectedIds={inviteeIds}
+          selectedIds={formData.inviteeIds}
           onCancel={() => setStep('form')}
           onConfirm={(ids) => {
-            setInviteeIds(ids)
+            // setInviteeIds(ids)
+            setFormData((prev) => ({
+              ...prev,
+              inviteeIds: ids,
+            }))
+
             setStep('form')
           }}
         />
