@@ -1,3 +1,4 @@
+import { useModal } from '../modal/ModalContext';
 import PullupCard from './PullupCard'
 import './PullupList.css'
 
@@ -20,7 +21,6 @@ interface PullupListProps {
   userId: string;
   className: string;
   onRsvpChange?: (id: string, nextRsvpd: boolean) => any;
-  onPullupClick?: (id: string) => any;
 }
 
 function PullupList({
@@ -30,9 +30,11 @@ function PullupList({
   emptyMessage,
   userId,
   onRsvpChange,
-  onPullupClick,
   className = '',
 } : PullupListProps) {
+
+  const { openModal } = useModal()
+
   if (loading) {
     return <p className="pullupListMessage">Loading pullups…</p>
   }
@@ -53,7 +55,7 @@ function PullupList({
           {...pullup}
           userId={userId}
           onRsvpChange={onRsvpChange}
-          onClick={onPullupClick}
+          onClick={(id) => openModal('pullupDetails', {pullupId: id})}
         />
       ))}
 
