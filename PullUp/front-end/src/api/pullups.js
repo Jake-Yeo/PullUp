@@ -103,6 +103,18 @@ export const removeInvitations = async (pullupId, userIds) => {
     return response.json();
 };
 
+export const updateInvitations = async (pullupId, originalInviteeIds, updatedInviteeIds) => {
+    const addedInvitees = updatedInviteeIds.filter((id) => !originalInviteeIds.includes(id))
+    const removedInvitees = originalInviteeIds.filter((id) => !updatedInviteeIds.includes(id))
+
+    if (addedInvitees.length > 0) {
+        await createInvitation(pullupId, addedInvitees)
+    }
+    if (removedInvitees.length > 0) {
+        await removeInvitations(pullupId, removedInvitees)
+    }
+}
+
 export const updateInvitationRsvp = async (pullupId, invitationId, rsvp) => {
     const response = await fetch(`${API_URL}/pullups/${pullupId}/invitations/${invitationId}`, {
         method: "PATCH",
