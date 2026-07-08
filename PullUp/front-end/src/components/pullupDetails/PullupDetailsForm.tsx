@@ -13,7 +13,7 @@ interface PullupDetailsFormProps {
   onInviteFriend: () => void;
   onEdit: () => void;
   onInvite: () => void;
-  onRsvp: () => void;
+  onRsvp: (nextRsvp: boolean) => Promise<void>;
   isHost: boolean;
   isGoing: boolean;
 }

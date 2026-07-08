@@ -40,23 +40,6 @@ function PullupDetailsModal() {
 
   }
 
-  const handleRsvp = () => {
-    const helper = async () => {
-      if (!currentPullup || !currentUser._id) return
-
-      try {
-        if (rsvpdToCurrentPullup) {
-          await updateUserRsvp(currentUser._id, currentPullup._id, 'reject')
-        } else {
-          await updateUserRsvp(currentUser._id, currentPullup._id, 'accept')
-        }
-      } catch (error) {
-        console.error('Failed to update RSVP:', error)
-      }
-    }
-    helper()
-  }
-
   return (
     <Drawer
       className='pullupDrawer'
@@ -70,7 +53,10 @@ function PullupDetailsModal() {
         onInviteFriend={handleInviteFriend}
         onEdit={handleEdit}
         onInvite={handleInvite}
-        onRsvp={handleRsvp}
+        onRsvp={async (nextRsvpd) => {
+          if (!currentPullup || !currentUser._id) return
+          await updateUserRsvp(currentUser._id, currentPullup._id, nextRsvpd ? 'accept' : 'reject')
+        }}
         isHost={isHost}
         isGoing={rsvpdToCurrentPullup}
       />

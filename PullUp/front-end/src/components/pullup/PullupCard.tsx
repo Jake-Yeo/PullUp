@@ -1,4 +1,4 @@
-import React, { memo, useEffect, useState } from 'react'
+import { memo } from 'react'
 import { updateUserRsvp } from '../../redux/rsvp/rsvpActions'
 import RsvpButton from './RsvpButton'
 
@@ -35,35 +35,10 @@ function PullupCard({
   onRsvpChange,
   onClick,
 } : PullupCardProps) {
-  // const [isGoing, setIsGoing] = useState(hasRsvpd)
-  // const [isUpdating, setIsUpdating] = useState(false)
-
-  // useEffect(() => {
-  //   setIsGoing(hasRsvpd)
-  // }, [hasRsvpd])
 
   const handleCardClick = () => {
     onClick?.(id)
   }
-
-  // const handleRsvpClick = async (event: React.MouseEvent<Element, MouseEvent>) => {
-  //   event.stopPropagation()
-  //   if (isHost || isUpdating || !userId) return
-
-  //   const nextRsvpd = !isGoing
-  //   setIsGoing(nextRsvpd)
-  //   setIsUpdating(true)
-
-  //   try {
-  //     await updateUserRsvp(userId, id, nextRsvpd ? 'accept' : 'reject')
-  //     onRsvpChange?.(id, nextRsvpd)
-  //   } catch (err) {
-  //     console.error('Error updating RSVP:', err)
-  //     setIsGoing(!nextRsvpd)
-  //   } finally {
-  //     setIsUpdating(false)
-  //   }
-  // }
 
   return (
     <div
@@ -99,15 +74,6 @@ function PullupCard({
               onRsvpChange?.(id, nextRsvpd)
             }}
           />
-
-          {/* <button
-            type="button"
-            className={isGoing ? 'goingBtn' : 'rsvpBtn'}
-            onClick={handleRsvpClick}
-            disabled={isUpdating}
-          >
-            {isGoing ? "I'm Going" : 'RSVP'}
-          </button> */}
         </div>
       )}
     </div>
