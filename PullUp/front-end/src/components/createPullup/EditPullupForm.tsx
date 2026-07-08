@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import type { PullupFormData } from '../../types/PullupFormData';
 import { formatForDateInput, formatForTimeInput, validatePullupForm, type FieldErrors } from '../../lib/validatePullupForm';
 import { moderatePullupContent } from '../../lib/moderatePullupContent'
-import { updatePullup } from '../../api/pullups';
+import { updatePullup, updateInvitations } from '../../api/pullups';
 import { useToast } from '../toast/ToastProvider'
 
 import Box from '@mui/material/Box'
@@ -26,6 +26,7 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
   }
 
   const date = new Date(pullup.pullupDate)
+  const originalInviteeIds = pullup.invitees?.map((invitee: any) => String(invitee.inviteeId._id)) ?? []
 
   const [formData, setFormData] = useState<PullupFormData>({
     title: pullup.title,
@@ -84,6 +85,12 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
         undefined
       )
 
+      await updateInvitations(
+        pullup._id,
+        originalInviteeIds,
+        formData.inviteeIds
+      )
+
       onSuccess?.()
       showToast({
         message: 'Pullup edited successfully.',
@@ -92,7 +99,7 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
       })
     } catch (error : any) {
       // TODO: add EditPullupError
-      
+
       // if (error instanceof CreatePullupError && error.field) {
       //   setFieldErrors({ [error.field]: error.message })
       //   return
