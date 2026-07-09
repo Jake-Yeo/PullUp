@@ -12,8 +12,6 @@ import pullupsIcon from '../../assets/icons/pullups.svg'
 import pullupsIconFilled from '../../assets/icons/pullups-filled.svg'
 import mapIcon from '../../assets/icons/map.svg'
 import mapIconFilled from '../../assets/icons/map-filled.svg'
-import notificationIcon from '../../assets/icons/notification.svg'
-import notificationIconFilled from '../../assets/icons/notification-filled.svg'
 import profileIcon from '../../assets/icons/profile.svg'
 import profileIconFilled from '../../assets/icons/profile-filled.svg'
 
@@ -53,14 +51,6 @@ function Sidebar() {
           label="Map"
           icon={mapIcon}
           activeIcon={mapIconFilled}
-        />
-        {/* TODO: update badge with actual notification count */}
-        <SidebarNavItem
-          to="notifications"
-          label="Notifications"
-          icon={notificationIcon}
-          activeIcon={notificationIconFilled}
-          badge="6"
         />
         <SidebarNavItem
           to="profile"

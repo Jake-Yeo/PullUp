@@ -5,7 +5,6 @@ import AppLayout from './components/layout/AppLayout'
 import DashboardPage from './pages/DashboardPage'
 import FriendsPage from './pages/FriendsPage'
 import MapsPage from './pages/MapsPage'
-import NotificationsPage from './pages/NotificationsPage'
 import ProfilePage from './pages/ProfilePage'
 import PullupsPage from './pages/PullupsPage'
 
@@ -29,7 +28,6 @@ function App() {
               <Route path="friends" element={<FriendsPage />} />
               <Route path="pullups" element={<PullupsPage />} />
               <Route path="map" element={<MapsPage />} />
-              <Route path="notifications" element={<NotificationsPage />} />
               <Route path="profile" element={<ProfilePage />} />
             </Route>
           </Routes>
