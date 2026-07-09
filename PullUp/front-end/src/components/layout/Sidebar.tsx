@@ -3,6 +3,8 @@
 import SidebarNavItem from './SidebarNavItem'
 import './Sidebar.css'
 
+import { Link } from 'react-router-dom'
+
 import logo from '../../assets/icons/PullUp.svg'
 import homeIcon from '../../assets/icons/home.svg'
 import homeIconFilled from '../../assets/icons/home-filled.svg'
@@ -61,10 +63,10 @@ function Sidebar() {
       </nav>
 
       <div className="sidebarFooter">
-        <div className="sidebarUser">
+        <Link to="profile" className="sidebarUser">
           <img className="sidebarUserAvatar" src={avatarIcon} alt="" />
           <span className="sidebarUserName">{MOCK_USER.name}</span>
-        </div>
+        </Link>
       </div>
     </aside>
   )
