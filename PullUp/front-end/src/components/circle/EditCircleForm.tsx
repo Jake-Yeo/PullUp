@@ -16,8 +16,6 @@ import DialogActions from '@mui/material/DialogActions'
 import InviteePicker from '../invitee/InviteePicker.js'
 import InviteePreview from '../invitee/InviteePreview.js'
 
-
-
 import '../createPullup/ModalForm.css'
 
 function normalizeFriends(users: any[]) {
@@ -61,6 +59,7 @@ const EditCircleForm = ({ handleClose, circleName, circleId, circleMembers }: Ed
 
   const handleUpdateRequest = async () => {
     await updateSocialCircle(userId, circleId, selectedFriends)
+    handleClose() 
   }
 
   const handleDeleteClick = () => {
