@@ -76,6 +76,7 @@ const PullupDetailsForm = ({
     helper();
   }
 
+  // TODO: should be done in backend
   // Use location representation or placeholder
   const locationString = typeof pullup.location === 'string'
     ? pullup.location
