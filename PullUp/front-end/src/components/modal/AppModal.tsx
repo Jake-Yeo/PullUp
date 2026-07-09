@@ -1,6 +1,7 @@
 import Dialog from '@mui/material/Dialog'
 import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
+import IconButton from '@mui/material/IconButton'
 
 import './AppModal.css'
 
@@ -22,6 +23,20 @@ function AppModal({
       maxWidth="md"
       fullWidth
     >
+
+      <IconButton
+        aria-label="Close"
+        onClick={onClose}
+        className="appModalCloseButton"
+        sx={{
+          position: 'absolute',
+          top: 8,
+          right: 8,
+          fontSize: 20,
+        }}
+      >
+        ×
+      </IconButton>
 
       <DialogTitle>{title}</DialogTitle>
 
