@@ -11,20 +11,29 @@ import App from './App.jsx'
 import { ToastProvider } from './components/toast/ToastProvider.jsx'
 import { store } from './redux/Store.js'
 import { theme } from './theme.js'
+import { Auth0Provider } from '@auth0/auth0-react'
 
 createRoot(document.getElementById('root') as HTMLElement).render( // Will trust that 'root' is always defined
   <StrictMode>
-    <Provider store={store}>
-      <ThemeProvider theme={theme}>
-        <LocalizationProvider dateAdapter={AdapterDayjs}>
-          <CssBaseline />
-          <BrowserRouter>
-            <ToastProvider>
-              <App />
-            </ToastProvider>
-          </BrowserRouter>
-        </LocalizationProvider>
-      </ThemeProvider>
-    </Provider>
+    <Auth0Provider
+      domain={import.meta.env.VITE_AUTH0_DOMAIN}
+      clientId={import.meta.env.VITE_AUTH0_CLIENT_ID}
+      authorizationParams={{
+        redirect_uri: window.location.origin
+      }}
+    >
+      <Provider store={store}>
+        <ThemeProvider theme={theme}>
+          <LocalizationProvider dateAdapter={AdapterDayjs}>
+            <CssBaseline />
+            <BrowserRouter>
+              <ToastProvider>
+                <App />
+              </ToastProvider>
+            </BrowserRouter>
+          </LocalizationProvider>
+        </ThemeProvider>
+      </Provider>
+    </Auth0Provider>
   </StrictMode>,
 )
