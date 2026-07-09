@@ -18,6 +18,7 @@ import InviteePreview from '../invitee/InviteePreview.js'
 
 import '../createPullup/ModalForm.css'
 import { useToast } from '../toast/ToastProvider.js'
+import DeleteCircleDialog from './DeleteCircleDialog.js'
 
 function normalizeFriends(users: any[]) {
   return (users ?? []).map((user) => ({
@@ -64,15 +65,15 @@ const EditCircleForm = ({ handleClose, circleName, circleId, circleMembers }: Ed
     await updateSocialCircle(userId, circleId, selectedFriends)
     handleClose()
     showToast({
-        message: 'Circle updated.',
-        variant: 'success',
-        autoDismiss: true,
-      })
-  }
+      message: 'Circle updated.',
+      variant: 'success',
+      autoDismiss: true,
+    })
+  };
 
   const handleDeleteClick = () => {
     setDeleteConfirmOpen(true)
-  }
+  };
 
   const handleConfirmDelete = async () => {
     setDeleteConfirmOpen(false)
@@ -91,7 +92,7 @@ const EditCircleForm = ({ handleClose, circleName, circleId, circleMembers }: Ed
         autoDismiss: true,
       })
     }
-  }
+  };
 
   if (step === 'form') {
     return (
@@ -147,31 +148,23 @@ const EditCircleForm = ({ handleClose, circleName, circleId, circleMembers }: Ed
             >
               {submitting ? 'Updating…' : 'Update'}
             </Button>
-
-            <Button
+            {/* <Button
               type="button"
               variant="contained"
               className="deleteButton"
               onClick={handleDeleteClick}
-              fullWidth
             >
               Delete
-            </Button>
+            </Button> */}
           </Box>
         </Box>
 
-        <Dialog open={deleteConfirmOpen} onClose={() => setDeleteConfirmOpen(false)}>
-          <DialogTitle>Delete Circle?</DialogTitle>
-          <DialogContent>
-            Are you sure you want to delete "{circleName}"? This action cannot be undone.
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setDeleteConfirmOpen(false)}>Cancel</Button>
-            <Button onClick={handleConfirmDelete} color="error" variant="contained">
-              Delete
-            </Button>
-          </DialogActions>
-        </Dialog>
+        <DeleteCircleDialog
+          open={deleteConfirmOpen}
+          circleId={circleId}
+          circleName={circleName}
+          onClose={() => setDeleteConfirmOpen(false)}
+        />
       </>
     )
   } else if (step === 'invitee') {
