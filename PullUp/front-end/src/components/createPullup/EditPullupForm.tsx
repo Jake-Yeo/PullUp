@@ -74,11 +74,10 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
 
     try {
       // TODO: edit location
-      // TODO: something wrong with time
       await updatePullup(
         pullup._id,
         formData.title,
-        validation.dateTime,
+        validation.parsedDate?.toISOString(),
         formData.plusOneAllowed,
         formData.description,
         undefined,
