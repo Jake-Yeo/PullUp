@@ -3,17 +3,60 @@ import Button from '@mui/material/Button'
 import TextField from '@mui/material/TextField'
 
 import { MOCK_USER } from '../lib/mockUser'
+import { useState } from 'react'
+import { useToast } from '../components/toast/ToastProvider'
 
 import './ProfilePage.css'
 
 function ProfilePage() {
-
-  const handleDiscard = () => {
-    // TODO: discard any changes
+  
+  const initialProfile = {
+    displayName: MOCK_USER.name,
+    // Get these from db, filled in when user creates account
+    username: 'TODO: replace',
+    bio: 'TODO: replace'
   }
 
-  const handleSave = async () => {
+  const { showToast } = useToast()
+  
+  const [displayName, setDisplayName] = useState(initialProfile.displayName);
+  const [username, setUsername] = useState(initialProfile.username);
+  const [bio, setBio] = useState(initialProfile.bio);
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const handleDiscard = () => {
+    setDisplayName(initialProfile.displayName)
+    setUsername(initialProfile.username)
+    setBio(initialProfile.bio)
+  }
+
+  const handleSave = async (event: React.SyntheticEvent<HTMLFormElement>) => {
     // TODO: save changes
+    event.preventDefault()
+
+    const updatedProfile = { displayName, username, bio }
+
+    setIsSubmitting(true)
+
+    try {
+
+      // TODO: update db
+
+      showToast({
+        message: 'Profile updated successfully.',
+        variant: 'success',
+        autoDismiss: true,
+      })
+    } catch (error : any) {
+
+      showToast({
+        message: error.message ?? 'Something went wrong while updating your profile.',
+        variant: 'error',
+        autoDismiss: false,
+      })
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -30,19 +73,19 @@ function ProfilePage() {
         <div className="friendCardAvatar friendCardAvatarDefault profilePicture">{MOCK_USER.name.charAt(0)}</div>
         
         <div className='userDetails'>
-          <h1>{MOCK_USER.name}</h1>
-          {/* TODO: update # friends and date joined */}
-          <h2>15 friends  •  Joined on Sep 3, 2025</h2>
+          <h1>{displayName}</h1>
+          {/* TODO: get numbers from db (?) */}
+          <h2>15 friends  •  3 pullups hosted</h2>
         </div>
       </div>
 
       <div className='pullupField'>
         <h2>Display name</h2>
         <TextField
-          id="pullup-title"
-          value="title"
-          // onChange={(event) => setTitle(event.target.value)}
-          // disabled={isSubmitting}
+          id="profile-displayName"
+          value={displayName}
+          onChange={(event) => setDisplayName(event.target.value)}
+          disabled={isSubmitting}
           fullWidth
         />
       </div>
@@ -50,10 +93,10 @@ function ProfilePage() {
       <div className='pullupField'>
         <h2>Username</h2>
         <TextField
-          id="pullup-title"
-          value="title"
-          // onChange={(event) => setTitle(event.target.value)}
-          // disabled={isSubmitting}
+          id="profile-username"
+          value={username}
+          onChange={(event) => setUsername(event.target.value)}
+          disabled={isSubmitting}
           fullWidth
         />
       </div>
@@ -61,10 +104,10 @@ function ProfilePage() {
       <div className='pullupField'>
         <h2>Bio</h2>
         <TextField
-          id="pullup-description"
-          value="some description"
-          // onChange={(event) => setDescription(event.target.value)}
-          // disabled={isSubmitting}
+          id="profile-bio"
+          value={bio}
+          onChange={(event) => setBio(event.target.value)}
+          disabled={isSubmitting}
           multiline
           minRows={3}
           maxRows={3}
@@ -78,7 +121,7 @@ function ProfilePage() {
           variant="outlined"
           color="inherit"
           onClick={handleDiscard}
-          // disabled={isSubmitting}
+          disabled={isSubmitting}
           fullWidth
           >
             Discard
@@ -86,11 +129,10 @@ function ProfilePage() {
         <Button
           type="submit"
           variant="contained"
-          // disabled={isSubmitting}
+          disabled={isSubmitting}
           fullWidth
         >
-          Save
-          {/* {isSubmitting ? 'Saving…' : 'Save'} */}
+          {isSubmitting ? 'Saving…' : 'Save'}
         </Button>
       </Box>
 
