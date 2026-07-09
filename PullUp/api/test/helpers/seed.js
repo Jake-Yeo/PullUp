@@ -65,7 +65,7 @@ export async function seedDatabase() {
         {
             _id: id(SEED_IDS.morningRun),
             title: 'Morning Run',
-            pullupDate: new Date('2026-07-09T10:00:00.000Z'),
+            pullupDate: new Date('2026-07-20T10:00:00.000Z'),
             allowPlusOnes: true,
             creator: user1Id,
             location: {
