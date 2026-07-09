@@ -17,6 +17,7 @@ import InviteePicker from '../invitee/InviteePicker.js'
 import InviteePreview from '../invitee/InviteePreview.js'
 
 import '../createPullup/ModalForm.css'
+import { useToast } from '../toast/ToastProvider.js'
 
 function normalizeFriends(users: any[]) {
   return (users ?? []).map((user) => ({
@@ -40,12 +41,14 @@ interface FieldError {
 const EditCircleForm = ({ handleClose, circleName, circleId, circleMembers }: EditCircleFormProps) => {
   const userId = useSelector((state: any) => state.user.currentUser._id)
   const rawFriends = useSelector((state: any) => state.user.currentUser.friends)
-  const [selectedFriends, setSelectedFriends] = useState<string[]>(circleMembers?.map((member) => String(member._id)))
+  const [selectedFriends, setSelectedFriends] = useState<string[]>(circleMembers.map((member) => String(member._id)))
   const [fieldErrors, setFieldErrors] = useState<FieldError>({})
   const [submitting, setSubmitting] = useState(false)
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
-  const isUpdateDisabled = submitting || selectedFriends.length === 0
+  const isUpdateDisabled = submitting || selectedFriends.length < 2
   const [step, setStep] = useState<'form' | 'invitee'>('form')
+  const { showToast } = useToast()
+
 
   const friends = useMemo(
     () => (isMockApiEnabled() ? MOCK_FRIENDS : normalizeFriends(rawFriends)),
@@ -59,7 +62,12 @@ const EditCircleForm = ({ handleClose, circleName, circleId, circleMembers }: Ed
 
   const handleUpdateRequest = async () => {
     await updateSocialCircle(userId, circleId, selectedFriends)
-    handleClose() 
+    handleClose()
+    showToast({
+        message: 'Circle updated.',
+        variant: 'success',
+        autoDismiss: true,
+      })
   }
 
   const handleDeleteClick = () => {
@@ -71,8 +79,17 @@ const EditCircleForm = ({ handleClose, circleName, circleId, circleMembers }: Ed
     try {
       await deleteSocialCircle(userId, circleId)
       handleClose()
+      showToast({
+        message: 'Circle deleted.',
+        variant: 'success',
+        autoDismiss: true,
+      })
     } catch (error: any) {
-      setFieldErrors({ submit: error.message || 'Failed to delete circle' })
+      showToast({
+        message: 'An error occurred. Circle was not deleted.',
+        variant: 'error',
+        autoDismiss: true,
+      })
     }
   }
 

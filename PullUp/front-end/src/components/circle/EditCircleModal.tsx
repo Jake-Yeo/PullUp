@@ -13,14 +13,14 @@ function EditCircleModal() {
       onClose={closeModal}
       title="Edit Circle"
     >
-
-      <EditCircleForm
-        handleClose={closeModal}
-        circleId={modalData?.circleId}
-        circleName={modalData?.circleName}
-        circleMembers={modalData?.circleMembers}
-      />
-
+      {isOpen && modalData &&
+        <EditCircleForm
+          handleClose={closeModal}
+          circleId={modalData.circleId}
+          circleName={modalData.circleName}
+          circleMembers={modalData.circleMembers}
+        />
+      }
     </AppModal>
   )
 }
