@@ -288,8 +288,8 @@ export const updateSocialCircle = async (req, res) => {
         const social_circle_id = req.validatedSocialCircleId;
         const { members } = req.body;
 
-        if (!members || !Array.isArray(members)) {
-            return res.status(400).json({ error: "body must be an array of member IDs" });
+        if (!Array.isArray(members) || members?.length < 2) {
+            return res.status(400).json({ error: "body must be an array of 2 or more member IDs" });
         }
 
         for (const member_id of members) {

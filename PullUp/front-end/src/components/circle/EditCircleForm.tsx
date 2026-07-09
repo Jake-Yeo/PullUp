@@ -16,9 +16,9 @@ import DialogActions from '@mui/material/DialogActions'
 import InviteePicker from '../invitee/InviteePicker.js'
 import InviteePreview from '../invitee/InviteePreview.js'
 
-
-
 import '../createPullup/ModalForm.css'
+import { useToast } from '../toast/ToastProvider.js'
+import DeleteCircleDialog from './DeleteCircleDialog.js'
 
 function normalizeFriends(users: any[]) {
   return (users ?? []).map((user) => ({
@@ -42,12 +42,14 @@ interface FieldError {
 const EditCircleForm = ({ handleClose, circleName, circleId, circleMembers }: EditCircleFormProps) => {
   const userId = useSelector((state: any) => state.user.currentUser._id)
   const rawFriends = useSelector((state: any) => state.user.currentUser.friends)
-  const [selectedFriends, setSelectedFriends] = useState<string[]>(circleMembers?.map((member) => String(member._id)))
+  const [selectedFriends, setSelectedFriends] = useState<string[]>(circleMembers.map((member) => String(member._id)))
   const [fieldErrors, setFieldErrors] = useState<FieldError>({})
   const [submitting, setSubmitting] = useState(false)
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
-  const isUpdateDisabled = submitting || selectedFriends.length === 0
+  const isUpdateDisabled = submitting || selectedFriends.length < 2
   const [step, setStep] = useState<'form' | 'invitee'>('form')
+  const { showToast } = useToast()
+
 
   const friends = useMemo(
     () => (isMockApiEnabled() ? MOCK_FRIENDS : normalizeFriends(rawFriends)),
@@ -61,21 +63,36 @@ const EditCircleForm = ({ handleClose, circleName, circleId, circleMembers }: Ed
 
   const handleUpdateRequest = async () => {
     await updateSocialCircle(userId, circleId, selectedFriends)
-  }
+    handleClose()
+    showToast({
+      message: 'Circle updated.',
+      variant: 'success',
+      autoDismiss: true,
+    })
+  };
 
   const handleDeleteClick = () => {
     setDeleteConfirmOpen(true)
-  }
+  };
 
   const handleConfirmDelete = async () => {
     setDeleteConfirmOpen(false)
     try {
       await deleteSocialCircle(userId, circleId)
       handleClose()
+      showToast({
+        message: 'Circle deleted.',
+        variant: 'success',
+        autoDismiss: true,
+      })
     } catch (error: any) {
-      setFieldErrors({ submit: error.message || 'Failed to delete circle' })
+      showToast({
+        message: 'An error occurred. Circle was not deleted.',
+        variant: 'error',
+        autoDismiss: true,
+      })
     }
-  }
+  };
 
   if (step === 'form') {
     return (
@@ -131,31 +148,23 @@ const EditCircleForm = ({ handleClose, circleName, circleId, circleMembers }: Ed
             >
               {submitting ? 'Updating…' : 'Update'}
             </Button>
-
-            <Button
+            {/* <Button
               type="button"
               variant="contained"
               className="deleteButton"
               onClick={handleDeleteClick}
-              fullWidth
             >
               Delete
-            </Button>
+            </Button> */}
           </Box>
         </Box>
 
-        <Dialog open={deleteConfirmOpen} onClose={() => setDeleteConfirmOpen(false)}>
-          <DialogTitle>Delete Circle?</DialogTitle>
-          <DialogContent>
-            Are you sure you want to delete "{circleName}"? This action cannot be undone.
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setDeleteConfirmOpen(false)}>Cancel</Button>
-            <Button onClick={handleConfirmDelete} color="error" variant="contained">
-              Delete
-            </Button>
-          </DialogActions>
-        </Dialog>
+        <DeleteCircleDialog
+          open={deleteConfirmOpen}
+          circleId={circleId}
+          circleName={circleName}
+          onClose={() => setDeleteConfirmOpen(false)}
+        />
       </>
     )
   } else if (step === 'invitee') {
