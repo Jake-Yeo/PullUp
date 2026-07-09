@@ -1,54 +1,64 @@
-import Dialog from '@mui/material/Dialog'
-import { IconButton } from '@mui/material'
-import DialogContent from '@mui/material/DialogContent'
-import DialogTitle from '@mui/material/DialogTitle'
-import { useInviteModal } from './InviteModalContext'
-import InviteePreview from '../invitee/InviteePreview'
 import { getAllFriendIds } from '../../lib/mockUser';
 import { isMockApiEnabled } from '../../api/createPullup';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import InviteePicker from '../invitee/InviteePicker'
+
+
+import { useSelector } from 'react-redux'
+import { MOCK_FRIENDS, MOCK_SOCIAL_CIRCLES, MOCK_USER } from '../../lib/mockUser'
+import { getFriends } from '../../redux/friend/friendActions'
+import AppModal from '../modal/AppModal'
+import { useModal } from '../modal/ModalContext';
+
+function normalizeFriends(users: any[]) {
+  return (users ?? []).map((user) => ({
+    id: String(user._id ?? user.id),
+    name: user.name,
+  }))
+}
 
 function InviteModal() {
-  const { isOpen, closeInviteModal } = useInviteModal()
-  const [inviteeIds, setInviteeIds] = useState(() =>
-        isMockApiEnabled() ? getAllFriendIds() : [],
-    )
+  const { activeModal, closeModal } = useModal()
+  const isOpen = (activeModal === 'invitePlusOne')
 
+  const [inviteeIds, setInviteeIds] = useState(() =>
+    isMockApiEnabled() ? getAllFriendIds() : [],
+  )
+
+  const userId = useSelector((state : any) => state.user.currentUser._id) || MOCK_USER.id
+  const rawFriends = useSelector((state : any) => state.user.currentUser.friends)
+
+  const friends = useMemo(
+    () => (isMockApiEnabled() ? MOCK_FRIENDS : normalizeFriends(rawFriends)),
+    [rawFriends],
+  )
+
+  useEffect(() => {
+    if (isMockApiEnabled() || !userId) return
+    getFriends(userId)
+  }, [userId])
+    
   return (
-    <Dialog
-      open={isOpen}
-      maxWidth="md"
-      fullWidth
-      aria-labelledby="invite-modal"
+    <AppModal
+      isOpen={isOpen}
+      onClose={closeModal}
+      title='Invite Plus-One'
     >
-        <DialogTitle id="invite-modal">Invite to Pullup</DialogTitle>
-        <IconButton
-            aria-label="close"
-            onClick={closeInviteModal}
-            sx={(theme) => ({
-                position: 'absolute',
-                right: 8,
-                top: 8,
-                color: theme.palette.grey[500],
-            })}
-            >
-                x
-            </IconButton>
-        <DialogContent dividers>
-            {/* TODO: fixing this modal for the next PR */}
-            placeholder
-            {/* <InviteePreview
-                selectedIds={inviteeIds}
-                onChange={setInviteeIds}
-                error={undefined}
-            /> */}
-        </DialogContent>
-        <div className="button-row" style={{width: '40%', padding:'8px'}}>
-            <button className="invite-button" onClick={closeInviteModal} >
-                Confirm
-            </button>
-        </div>
-    </Dialog>
+
+      {/* TODO: limit to 1 person only */}
+      {/* TODO: send request after selection */}
+      <InviteePicker
+        friends={friends}
+        socialCircles={[]}
+        selectedIds={inviteeIds}
+        onCancel={closeModal}
+        onConfirm={(ids) => {
+          setInviteeIds(ids);
+          closeModal()
+        }}
+      />
+
+    </AppModal>
   )
 }
 

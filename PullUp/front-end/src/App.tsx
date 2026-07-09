@@ -1,29 +1,27 @@
 import { Routes, Route } from 'react-router-dom'
+import { ModalProvider } from './components/modal/ModalContext'
 
 import AppLayout from './components/layout/AppLayout'
-import AppModal from './components/modal/AppModal'
 import DashboardPage from './pages/DashboardPage'
 import FriendsPage from './pages/FriendsPage'
-import PullupsPage from './pages/PullupsPage'
 import MapsPage from './pages/MapsPage'
 import NotificationsPage from './pages/NotificationsPage'
 import ProfilePage from './pages/ProfilePage'
-import CreateCircleModal from './components/circle/CreateCircleModal'
+import PullupsPage from './pages/PullupsPage'
 
+import CreateCircleModal from './components/circle/CreateCircleModal'
 import CreatePullupModal from './components/createPullup/CreatePullupModal'
+import InviteModal from './components/pullupDetails/InviteModal'
 import PullupDetailsModal from './components/pullupDetails/PullupDetailsModal'
-import { PullupDetailsModalProvider } from './components/pullupDetails/PullupDetailsModalContext'
 
 import AppDataLoader from './redux/AppDataLoader'
 
 import './App.css'
-import { ModalProvider } from './components/modal/ModalContext'
 
 function App() {
   return (
     <AppDataLoader>
       <ModalProvider>
-        <PullupDetailsModalProvider>
           <Routes>
             <Route path='/' element={<DashboardPage />} />
 
@@ -39,8 +37,8 @@ function App() {
           <CreatePullupModal />
           <CreateCircleModal />
           <PullupDetailsModal />
+          <InviteModal />
           
-        </PullupDetailsModalProvider>
       </ModalProvider>
     </AppDataLoader>
   )

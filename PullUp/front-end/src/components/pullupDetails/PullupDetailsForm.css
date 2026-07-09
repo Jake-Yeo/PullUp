@@ -1,18 +1,14 @@
 .pullup-details-container {
   display: flex;
   flex-direction: column;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  color: #1a1a1a;
-  width: 100%;
   min-height: 100%;
 }
 
-.pullup-header h2 {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 700;
+.pullup-section {
+  margin-bottom: 24px;
 }
 
+/* TODO: next pr for edit modals */
 .edit-button-icon {
   background: none;
   border: none;
@@ -31,23 +27,6 @@
   color: #1a1a1a;
 }
 
-.pullup-header p {
-  margin: 6px 0 24px 0;
-  color: #666;
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.pullup-section {
-  margin-bottom: 24px;
-}
-
-.pullup-section h3 {
-  font-size: 14px;
-  font-weight: 700;
-  margin: 0 0 16px 0;
-}
-
 .attendees-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -58,8 +37,8 @@
   display: flex;
   align-items: center;
   background-color: #f1f2f4;
-  border-radius: 20px;
-  padding: 4px 10px 4px 4px;
+  border-radius: 8px;
+  padding: 8px 10px 8px 8px;
   font-size: 13px;
   font-weight: 600;
   gap: 8px;
@@ -95,34 +74,16 @@
 .info-row {
   display: flex;
   gap: 16px;
-  margin-bottom: 20px;
-  align-items: flex-start;
-}
-
-.info-icon {
-  color: #1a1a1a;
-  display: flex;
+  margin-bottom: 8px;
   align-items: center;
-  justify-content: center;
-  padding-top: 2px;
 }
 
-.info-text {
-  display: flex;
-  flex-direction: column;
-  font-size: 13px;
-  color: #1a1a1a;
+.info-row p {
   font-weight: 500;
-  line-height: 1.5;
-}
-
-.description-section {
-  margin-bottom: 32px;
 }
 
 .description-section p {
-  font-size: 13px;
-  color: #1a1a1a;
+  color: var(--text-secondary);
   font-weight: 500;
   line-height: 1.5;
   margin: 0;
@@ -130,60 +91,24 @@
 
 .button-row {
   display: flex;
-  gap: 12px;
+  flex-direction: column;
   margin-top: auto;
-  align-self: center;
-  width: 100%;
+  gap: 8px;
 }
 
-.rsvp-button {
-  width: 100%;
-  color: var(--text-secondary);
-  background-color: var(--btn-fill);
-  border: var(--btn-border);
-  border-radius: 12px;
-  padding: 16px 32px;
-  font-size: 15px;
+.button-row button {
+  padding: 12px;
   font-weight: 600;
-  cursor: pointer;
-  flex: 1;
-  transition: background-color 0.2s;
-}
-
-.rsvp-button.going {
-  color: white;
-  background-color: var(--accent);
-  border: 2px solid var(--accent);
-}
-
-.rsvp-button:hover {
-  opacity: 0.9;
 }
 
 .invite-button {
-  background-color: #555555;
-  color: white;
-  border: var(--btn-border);
-  border-radius: 12px;
-  padding: 16px 32px;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  align-self: center;
-  transition: background-color 0.2s;
-  flex: 1;
-}
-
-.invite-button:hover {
-  background-color: #333333;
+  background-color: var(--text-secondary);
+  border: 2px solid var(--text-secondary);
 }
 
 .invite-button:disabled {
-  background-color: #cccccc;
-  color: #666666;
+  background-color: #CCCCCC;
+  border: 2px solid #CCCCCC;
+  color: var(--text-secondary);
   cursor: default;
-}
-
-.invite-button:disabled:hover {
-  background-color: #cccccc;
 }
