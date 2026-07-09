@@ -1,182 +1,253 @@
-// import { useEffect, useRef, useState } from 'react'
-// import './MapsPage.css'
+/**
+ * Map page: plots upcoming pullups with locations, date filters, place search,
+ * and opt-in geolocation to center on the user (falls back to UBC Bookstore).
+ */
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useSelector } from 'react-redux'
+import dayjs from 'dayjs'
+import PlaceAutocompleteWidget from '../components/location/PlaceAutocompleteWidget'
+import { useGoogleMaps } from '../hooks/useGoogleMaps'
+import { formatLocationLabel, hasCoordinates, type PullupLocation } from '../lib/locationTypes'
+import { filterPullupsByDate, filterPullupsWithLocation, MAP_DATE_FILTERS, type MapDateFilterKey } from '../lib/filterPullupsByDate'
+import { MOCK_USER } from '../lib/mockUser'
+import { getUserRsvps } from '../redux/rsvp/rsvpActions'
+import { useModal } from '../components/modal/ModalContext'
+import './MapsPage.css'
 
-// const UBC_BOOKSTORE = { lat: 49.2606, lng: -123.2460 }
-// const DEFAULT_ZOOM = 15
+const UBC_BOOKSTORE = { lat: 49.2606, lng: -123.2460 }
+const DEFAULT_ZOOM = 15
 
-// const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY
+function MapsPage() {
+  const mapRef = useRef<HTMLDivElement>(null)
+  const mapInstanceRef = useRef<google.maps.Map | null>(null)
+  const userMarkerRef = useRef<google.maps.Marker | null>(null)
+  const pullupMarkersRef = useRef(new Map<string, google.maps.Marker>())
+  const infoWindowRef = useRef<google.maps.InfoWindow | null>(null)
+  const watchIdRef = useRef<number | null>(null)
 
-// function MapsPage() {
-//   const mapRef = useRef(null)
-//   const mapInstanceRef = useRef(null)
-//   const searchBoxRef = useRef(null)
-//   const markerRef = useRef(null)
-//   const watchIdRef = useRef(null)
+  const { isLoaded, loadError } = useGoogleMaps()
+  const { openModal } = useModal()
 
-//   const [locationStatus, setLocationStatus] = useState('pending')
-//   const [searchQuery, setSearchQuery] = useState('')
+  const upcomingRaw = useSelector((state: any) => state.rsvp.listsByType.upcoming)
 
-//   useEffect(() => {
-//     if (window.google?.maps) {
-//       initMap()
-//       return
-//     }
+  const [locationStatus, setLocationStatus] = useState('pending')
+  const [dateFilter, setDateFilter] = useState<MapDateFilterKey>('thisWeek')
 
-//     if (document.getElementById('google-maps-script')) {
-//       document.getElementById('google-maps-script').addEventListener('load', initMap)
-//       return
-//     }
+  useEffect(() => {
+    getUserRsvps(MOCK_USER.id, 'upcoming').catch((err) => {
+      console.error('Failed to load pullups for map:', err)
+    })
+  }, [])
 
-//     const script = document.createElement('script')
-//     script.id = 'google-maps-script'
-//     script.src = `https://maps.googleapis.com/maps/api/js?key=${GOOGLE_MAPS_API_KEY}&libraries=places`
-//     script.async = true
-//     script.defer = true
-//     script.onload = initMap
-//     document.head.appendChild(script)
+  const pullupsWithLocation = useMemo(() => {
+    const withCoords = filterPullupsWithLocation(upcomingRaw)
+    return filterPullupsByDate(withCoords, dateFilter)
+  }, [upcomingRaw, dateFilter])
 
-//     return () => {
-//       if (watchIdRef.current) navigator.geolocation.clearWatch(watchIdRef.current)
-//       if (markerRef.current) markerRef.current.setMap(null)
-//       document.querySelectorAll('.pac-container').forEach(el => el.remove()) // ← add this
-//     }
-//   }, [])
+  const requestUserLocation = useCallback((map: google.maps.Map) => {
+    if (!navigator.geolocation) {
+      setLocationStatus('denied')
+      return
+    }
 
-//   const initMap = () => {
-//     if (!mapRef.current || mapInstanceRef.current) return
+    watchIdRef.current = navigator.geolocation.watchPosition(
+      (position) => {
+        const userCoords = {
+          lat: position.coords.latitude,
+          lng: position.coords.longitude,
+        }
 
-//     const map = new window.google.maps.Map(mapRef.current, {
-//       center: UBC_BOOKSTORE,
-//       zoom: DEFAULT_ZOOM,
-//       mapTypeId: 'roadmap',
-//       mapTypeControl: false,
-//       streetViewControl: false,
-//       fullscreenControl: false,
-//       styles: [
-//         { featureType: 'poi', elementType: 'labels', stylers: [{ visibility: 'off' }] },
-//       ],
-//     })
+        map.setCenter(userCoords)
+        map.setZoom(DEFAULT_ZOOM)
 
-//     mapInstanceRef.current = map
+        if (userMarkerRef.current) userMarkerRef.current.setMap(null)
+        userMarkerRef.current = new window.google.maps.Marker({
+          position: userCoords,
+          map,
+          title: 'Your location',
+          icon: {
+            path: window.google.maps.SymbolPath.CIRCLE,
+            scale: 8,
+            fillColor: '#3B6FE8',
+            fillOpacity: 1,
+            strokeColor: '#ffffff',
+            strokeWeight: 2,
+          },
+        })
 
-//     const autocomplete = new window.google.maps.places.Autocomplete(searchBoxRef.current, {
-//       types: ['geocode', 'establishment'],
-//     })
+        setLocationStatus('granted')
+      },
+      () => {
+        setLocationStatus('denied')
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+      },
+    )
+  }, [])
 
-//     autocomplete.addListener('place_changed', () => {
-//       const place = autocomplete.getPlace()
-//       if (!place.geometry || !place.geometry.location) return
+  const initMap = useCallback(() => {
+    if (!mapRef.current || mapInstanceRef.current || !window.google?.maps) return
 
-//       map.setCenter(place.geometry.location)
-//       map.setZoom(DEFAULT_ZOOM)
+    const map = new window.google.maps.Map(mapRef.current, {
+      center: UBC_BOOKSTORE,
+      zoom: DEFAULT_ZOOM,
+      mapTypeId: 'roadmap',
+      mapTypeControl: false,
+      streetViewControl: false,
+      fullscreenControl: false,
+      styles: [
+        { featureType: 'poi', elementType: 'labels', stylers: [{ visibility: 'off' }] },
+      ],
+    })
 
-//       if (markerRef.current) markerRef.current.setMap(null)
-//       markerRef.current = new window.google.maps.Marker({
-//         position: place.geometry.location,
-//         map,
-//         title: place.name,
-//       })
+    mapInstanceRef.current = map
+    infoWindowRef.current = new window.google.maps.InfoWindow()
+    requestUserLocation(map)
+  }, [requestUserLocation])
 
-//       setSearchQuery(place.name || '')
-//     })
+  useEffect(() => {
+    if (isLoaded) {
+      initMap()
+    }
+  }, [isLoaded, initMap])
 
-//     requestUserLocation(map)
-//   }
+  useEffect(() => {
+    return () => {
+      if (watchIdRef.current != null) navigator.geolocation.clearWatch(watchIdRef.current)
+      if (userMarkerRef.current) userMarkerRef.current.setMap(null)
+      pullupMarkersRef.current.forEach((marker) => marker.setMap(null))
+      pullupMarkersRef.current.clear()
+    }
+  }, [])
 
-//   const requestUserLocation = (map) => {
-//     if (!navigator.geolocation) {
-//       setLocationStatus('denied')
-//       return
-//     }
+  const handlePlaceSelect = useCallback((location: PullupLocation) => {
+    const map = mapInstanceRef.current
+    if (!map || !hasCoordinates(location)) return
 
-//     watchIdRef.current = navigator.geolocation.watchPosition(
-//       (position) => {
-//         const userCoords = {
-//           lat: position.coords.latitude,
-//           lng: position.coords.longitude,
-//         }
+    const position = { lat: location.lat, lng: location.lng }
+    map.setCenter(position)
+    map.setZoom(DEFAULT_ZOOM)
 
-//         map.setCenter(userCoords)
-//         map.setZoom(DEFAULT_ZOOM)
+    if (userMarkerRef.current) userMarkerRef.current.setMap(null)
+    userMarkerRef.current = new window.google.maps.Marker({
+      position,
+      map,
+      title: location.name || location.address,
+    })
+  }, [])
 
-//         if (markerRef.current) markerRef.current.setMap(null)
-//         markerRef.current = new window.google.maps.Marker({
-//           position: userCoords,
-//           map,
-//           title: 'Your location',
-//           icon: {
-//             path: window.google.maps.SymbolPath.CIRCLE,
-//             scale: 8,
-//             fillColor: '#3B6FE8',
-//             fillOpacity: 1,
-//             strokeColor: '#ffffff',
-//             strokeWeight: 2,
-//           },
-//         })
+  useEffect(() => {
+    const map = mapInstanceRef.current
+    if (!map || !isLoaded) return
 
-//         setLocationStatus('granted')
-//       },
-//       () => {
-//         setLocationStatus('denied')
-//       },
-//       {
-//         enableHighAccuracy: true,
-//         timeout: 10000,
-//       }
-//     )
-//   }
+    pullupMarkersRef.current.forEach((marker) => marker.setMap(null))
+    pullupMarkersRef.current.clear()
 
-//   const handleSearchKeyDown = (e) => {
-//     if (e.key === 'Enter') e.preventDefault()
-//   }
+    if (pullupsWithLocation.length === 0) return
 
-//   return (
-//     <div className="mapsPage">
-//       <div className="mapsSearchBar">
-//         <span className="mapsSearchIcon">
-//           <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-//             <circle cx="6.5" cy="6.5" r="5" stroke="currentColor" strokeWidth="1.5" />
-//             <path d="M10.5 10.5L14 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-//           </svg>
-//         </span>
-//         <input
-//           ref={searchBoxRef}
-//           type="text"
-//           className="mapsSearchInput"
-//           placeholder="Search for a location..."
-//           value={searchQuery}
-//           onChange={(e) => setSearchQuery(e.target.value)}
-//           onKeyDown={handleSearchKeyDown}
-//         />
-//         {searchQuery && (
-//           <button
-//             className="mapsSearchClear"
-//             onClick={() => {
-//               setSearchQuery('')
-//               searchBoxRef.current.value = ''
-//               searchBoxRef.current.focus()
-//             }}
-//           >
-//             ✕
-//           </button>
-//         )}
-//       </div>
+    const bounds = new window.google.maps.LatLngBounds()
 
-//       {locationStatus === 'denied' && (
-//         <div className="mapsLocationBanner">
-//           📍 Showing UBC Bookstore — allow location access to center on you
-//         </div>
-//       )}
+    pullupsWithLocation.forEach((pullup: any) => {
+      const position = {
+        lat: pullup.location.lat,
+        lng: pullup.location.lng,
+      }
 
-//       <div ref={mapRef} className="mapsContainer" />
-//     </div>
-//   )
-// }
+      const marker = new window.google.maps.Marker({
+        position,
+        map,
+        title: pullup.title,
+      })
 
-// export default MapsPage
+      marker.addListener('click', () => {
+        const date = dayjs(pullup.pullupDate)
+        const formattedDate = date.isValid() ? date.format('MMM D, YYYY h:mm A') : ''
+        const address = formatLocationLabel(pullup.location)
 
-export default function MapsPage() {
+        const content = document.createElement('div')
+        content.className = 'mapsInfoWindow'
+        content.innerHTML = `
+          <strong>${pullup.title}</strong>
+          <p>${formattedDate}</p>
+          <p>${address}</p>
+        `
+
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.className = 'mapsInfoWindowButton'
+        button.textContent = 'View details'
+        button.addEventListener('click', () => {
+          openModal('pullupDetails', { pullupId: pullup._id })
+          infoWindowRef.current?.close()
+        })
+        content.appendChild(button)
+
+        infoWindowRef.current?.setContent(content)
+        infoWindowRef.current?.open({ map, anchor: marker })
+      })
+
+      pullupMarkersRef.current.set(String(pullup._id), marker)
+      bounds.extend(position)
+    })
+
+    if (pullupsWithLocation.length > 1) {
+      map.fitBounds(bounds, { padding: 60 })
+    } else if (pullupsWithLocation.length === 1) {
+      map.setCenter({
+        lat: pullupsWithLocation[0].location.lat,
+        lng: pullupsWithLocation[0].location.lng,
+      })
+      map.setZoom(DEFAULT_ZOOM)
+    }
+  }, [pullupsWithLocation, isLoaded, openModal])
+
   return (
-    <h1>Map</h1>
-  );
+    <div className="mapsPage">
+      <div className="mapsControls">
+        <div className="mapsSearchBar">
+          {isLoaded && !loadError ? (
+            <PlaceAutocompleteWidget
+              placeholder="Search for a location..."
+              onPlaceSelect={handlePlaceSelect}
+            />
+          ) : (
+            <p className="mapsSearchUnavailable">
+              {loadError ?? 'Loading maps…'}
+            </p>
+          )}
+        </div>
+
+        <div className="mapsFilterBar">
+          {Object.entries(MAP_DATE_FILTERS).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              className={`mapsFilterButton${dateFilter === key ? ' mapsFilterButtonActive' : ''}`}
+              onClick={() => setDateFilter(key as MapDateFilterKey)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {loadError && (
+        <div className="mapsLocationBanner mapsErrorBanner">
+          {loadError}
+        </div>
+      )}
+
+      {locationStatus === 'denied' && !loadError && (
+        <div className="mapsLocationBanner">
+          Showing UBC Bookstore — allow location access to center on you
+        </div>
+      )}
+
+      <div ref={mapRef} className="mapsContainer" />
+    </div>
+  )
 }
+
+export default MapsPage

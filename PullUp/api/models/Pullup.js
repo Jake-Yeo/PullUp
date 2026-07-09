@@ -41,9 +41,12 @@ const pullupSchema = new Schema(
             required: false,
             trim: true,
         },
-        location: { // (e.g.) { lat: -34.397, lng: 150.644 }
+        location: {
             lat: Number,
-            lng: Number
+            lng: Number,
+            address: String,
+            name: String,
+            placeId: String,
         },
         invitees: [inviteeSchema],
         creator: {

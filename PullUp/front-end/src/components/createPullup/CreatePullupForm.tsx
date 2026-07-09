@@ -1,6 +1,8 @@
 // Create-only form for now. A shared PullupEditor (create + edit) will be
 // extracted when the edit pullup flow is in scope.
 import { createPullup, CreatePullupError, isMockApiEnabled } from '../../api/createPullup'
+import LocationPicker from '../location/LocationPicker'
+import type { PullupLocation } from '../../lib/locationTypes'
 import { DatePicker } from '@mui/x-date-pickers/DatePicker'
 import { formatForDateInput, formatForTimeInput, validatePullupForm, type FieldErrors, } from '../../lib/validatePullupForm'
 import { getAllFriendIds, getDefaultPullupTitle, } from '../../lib/mockUser'
@@ -19,7 +21,6 @@ import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Checkbox from '@mui/material/Checkbox'
 import FormControlLabel from '@mui/material/FormControlLabel'
-import InputAdornment from '@mui/material/InputAdornment'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 
@@ -28,7 +29,6 @@ import InviteePreview from '../invitee/InviteePreview'
 
 import calendarIcon from '../../assets/icons/calendar.svg'
 import clockIcon from '../../assets/icons/clock.svg'
-import locationPinIcon from '../../assets/icons/location-pin.svg'
 
 import './ModalForm.css'
 
@@ -59,7 +59,7 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
   const [title, setTitle] = useState('')
   const [date, setDate] = useState('')
   const [time, setTime] = useState('')
-  const [location, setLocation] = useState('')
+  const [location, setLocation] = useState<PullupLocation | null>(null)
   const [description, setDescription] = useState('')
   const [plusOneAllowed, setPlusOneAllowed] = useState(false)
   const [inviteeIds, setInviteeIds] = useState(() =>
@@ -199,26 +199,13 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
         <Box className="createWhenWhereRow">
           <div className='pullupField pullupLocation'>
             <h2>Location</h2>
-            <TextField
+            <LocationPicker
               id="pullup-location"
               value={location}
-              onChange={(event) => setLocation(event.target.value)}
+              onChange={setLocation}
               disabled={isSubmitting}
-              fullWidth
-              slotProps={{
-                input: {
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <Box
-                        component="img"
-                        src={locationPinIcon}
-                        alt=""
-                        sx={{ width: 20, height: 20, mr: "0px" }}
-                      />
-                    </InputAdornment>
-                  ),
-                },
-              }}
+              placeholder="Add location"
+              label=""
             />
           </div>
           

@@ -1,27 +1,54 @@
+/**
+ * Create-pullup API client used by CreatePullupForm.
+ * Builds the POST payload (including optional PullupLocation) with mock or live API.
+ */
 import { MOCK_USER } from '../lib/mockUser'
+import { hasCoordinates, type PullupLocation } from '../lib/locationTypes'
 import { API_BASE_URL } from './apiBaseUrl'
 
 const USE_MOCK = import.meta.env.VITE_USE_MOCK_API !== 'false'
 const MOCK_DELAY_MS = 500
 
 export class CreatePullupError extends Error {
-  constructor(message, field) {
+  field?: string
+
+  constructor(message: string, field?: string) {
     super(message)
     this.name = 'CreatePullupError'
     this.field = field
   }
 }
 
-function buildPayload(formData) {
+export interface CreatePullupFormData {
+  title: string
+  dateTime: string
+  description?: string
+  location?: PullupLocation | null
+  plusOneAllowed: boolean
+  inviteeIds: string[]
+}
+
+interface CreatePullupPayload {
+  title: string
+  pullupDate: string
+  allowPlusOnes: boolean
+  description: string
+  invitees: string[]
+  creator: string
+  location?: PullupLocation
+}
+
+function buildPayload(formData: CreatePullupFormData): CreatePullupPayload {
   const {
     title,
     dateTime,
     description,
+    location,
     plusOneAllowed,
     inviteeIds,
   } = formData
 
-  return {
+  const payload: CreatePullupPayload = {
     title: title.trim(),
     pullupDate: new Date(dateTime).toISOString(),
     allowPlusOnes: plusOneAllowed,
@@ -29,9 +56,15 @@ function buildPayload(formData) {
     invitees: inviteeIds,
     creator: MOCK_USER.id,
   }
+
+  if (hasCoordinates(location)) {
+    payload.location = location
+  }
+
+  return payload
 }
 
-async function mockCreatePullup(payload) {
+async function mockCreatePullup(payload: CreatePullupPayload) {
   await new Promise((resolve) => setTimeout(resolve, MOCK_DELAY_MS))
 
   if (payload.title.includes('SERVER_ERROR')) {
@@ -46,7 +79,7 @@ async function mockCreatePullup(payload) {
   }
 }
 
-async function realCreatePullup(payload) {
+async function realCreatePullup(payload: CreatePullupPayload) {
   const response = await fetch(`${API_BASE_URL}/pullups`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -55,7 +88,7 @@ async function realCreatePullup(payload) {
 
   if (!response.ok) {
     let message = 'Something went wrong while creating the pull-up. Please try again.'
-    let field
+    let field: string | undefined
     try {
       const data = await response.json()
       if (data?.message) message = data.message
@@ -70,7 +103,7 @@ async function realCreatePullup(payload) {
   return response.json()
 }
 
-export async function createPullup(formData) {
+export async function createPullup(formData: CreatePullupFormData) {
   const payload = buildPayload(formData)
 
   if (USE_MOCK) {

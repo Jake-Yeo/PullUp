@@ -8,64 +8,75 @@
   flex: 1;
 }
 
-/* Search bar floats above the map */
-.mapsSearchBar {
+.mapsControls {
   position: absolute;
   top: 16px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 10;
   display: flex;
+  flex-direction: column;
   align-items: center;
   gap: 8px;
+  width: min(480px, calc(100% - 48px));
+}
+
+/* Search bar floats above the map */
+.mapsSearchBar {
+  display: flex;
+  align-items: center;
   background: #ffffff;
   border: var(--item-border);
   border-radius: 10px;
-  padding: 10px 14px;
-  width: min(480px, calc(100% - 48px));
+  padding: 6px 10px;
+  width: 100%;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
   box-sizing: border-box;
 }
 
-.mapsSearchIcon {
-  color: var(--text-secondary);
-  display: flex;
-  align-items: center;
-  flex-shrink: 0;
-}
-
-.mapsSearchInput {
-  flex: 1;
-  border: none;
-  outline: none;
+.mapsSearchUnavailable {
+  margin: 0;
+  width: 100%;
   font-family: var(--sans);
   font-size: 14px;
-  font-weight: 500;
-  color: var(--text-primary);
-  background: transparent;
-  min-width: 0;
-}
-
-.mapsSearchInput::placeholder {
   color: var(--text-secondary);
-  font-weight: 400;
 }
 
-.mapsSearchClear {
-  background: none;
+.mapsFilterBar {
+  display: flex;
+  gap: 6px;
+  background: #ffffff;
+  border: var(--item-border);
+  border-radius: 10px;
+  padding: 6px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+}
+
+.mapsFilterButton {
   border: none;
-  cursor: pointer;
-  color: var(--text-secondary);
+  background: transparent;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-family: var(--sans);
   font-size: 12px;
-  padding: 2px 4px;
-  border-radius: 4px;
-  flex-shrink: 0;
-  line-height: 1;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
 }
 
-.mapsSearchClear:hover {
-  color: var(--text-primary);
+.mapsFilterButton:hover {
   background: var(--btn-fill);
+  color: var(--text-primary);
+}
+
+.mapsFilterButtonActive {
+  background: #3b6fe8;
+  color: #ffffff;
+}
+
+.mapsFilterButtonActive:hover {
+  background: #3b6fe8;
+  color: #ffffff;
 }
 
 /* Location denied banner */
@@ -85,6 +96,39 @@
   color: var(--text-secondary);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   white-space: nowrap;
+}
+
+.mapsErrorBanner {
+  color: #b42318;
+}
+
+.mapsInfoWindow {
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.4;
+  max-width: 220px;
+}
+
+.mapsInfoWindow p {
+  margin: 4px 0;
+  color: var(--text-secondary);
+}
+
+.mapsInfoWindowButton {
+  margin-top: 8px;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  background: #3b6fe8;
+  color: #ffffff;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mapsInfoWindowButton:hover {
+  background: #2f5bc4;
 }
 
 /* Map fills the rest of the page */

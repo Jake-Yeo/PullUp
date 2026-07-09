@@ -1,9 +1,12 @@
 import { useState, useEffect } from 'react';
 import './PullupDetailsForm.css';
-import InviteButton from './InviteButton.js'
-import InviteModal from './InviteModal.js';
-import { updatePullup } from '../../redux/pullup/pullupActions.js';
+import InviteButton from './InviteButton'
+import InviteModal from './InviteModal';
+import LocationPicker from '../location/LocationPicker';
+import PullupLocationMap from '../location/PullupLocationMap';
+import { updatePullup } from '../../redux/pullup/pullupActions';
 import RsvpButton from '../pullup/RsvpButton';
+import { formatLocationLabel, hasCoordinates, type PullupLocation } from '../../lib/locationTypes';
 
 import calendarIcon from '../../assets/icons/calendar.svg'
 import locationPinIcon from '../../assets/icons/location-pin.svg'
@@ -16,6 +19,13 @@ interface PullupDetailsFormProps {
   onRsvp: (nextRsvp: boolean) => Promise<void>;
   isHost: boolean;
   isGoing: boolean;
+}
+
+function toEditableLocation(location: unknown): PullupLocation | null {
+  if (hasCoordinates(location)) {
+    return location
+  }
+  return null
 }
 
 const PullupDetailsForm = ({
@@ -33,7 +43,7 @@ const PullupDetailsForm = ({
   const [editTitle, setEditTitle] = useState('');
   const [editDate, setEditDate] = useState('');
   const [editTime, setEditTime] = useState('');
-  const [editLocation, setEditLocation] = useState('');
+  const [editLocation, setEditLocation] = useState<PullupLocation | null>(null);
   const [editDescription, setEditDescription] = useState('');
 
   useEffect(() => {
@@ -43,10 +53,7 @@ const PullupDetailsForm = ({
       setEditDate(dateObj.toISOString().split('T')[0]);
       const timeStr = dateObj.toTimeString().substring(0, 5);
       setEditTime(timeStr);
-      setEditLocation(typeof pullup.location === 'string' 
-        ? pullup.location 
-        : pullup.location?.lat ? `${pullup.location.lat}, ${pullup.location.lng}` 
-        : '');
+      setEditLocation(toEditableLocation(pullup.location));
       setEditDescription(pullup.description || '');
     }
   }, [pullup]);
@@ -63,7 +70,14 @@ const PullupDetailsForm = ({
         try {
           const combinedDateTime = new Date(`${editDate}T${editTime}`).toISOString();
 
-          await updatePullup(pullup._id, editTitle, combinedDateTime, pullup.allowPlusOnes, editDescription, undefined, undefined);
+          await updatePullup(
+            pullup._id,
+            editTitle,
+            combinedDateTime,
+            pullup.allowPlusOnes,
+            editDescription,
+            editLocation,
+          );
 
           setIsEditing(false);
         } catch (error) {
@@ -76,12 +90,8 @@ const PullupDetailsForm = ({
     helper();
   }
 
-  // TODO: should be done in backend
-  // Use location representation or placeholder
-  const locationString = typeof pullup.location === 'string'
-    ? pullup.location
-    : pullup.location?.lat ? `${pullup.location.lat}, ${pullup.location.lng}`
-      : "Location not specified";
+  const locationString = formatLocationLabel(pullup.location);
+  const showLocation = isEditing || hasCoordinates(pullup.location);
 
   // Filter attendees: host sees all, others see only RSVP'd
   const displayAttendees = isHost
@@ -156,7 +166,7 @@ const PullupDetailsForm = ({
         <h2>Pullup details</h2>
 
         <div className="info-row">
-          <img src={calendarIcon} />
+          <img src={calendarIcon} alt="" />
           <div className="info-text">
             {isEditing ? (
               <>
@@ -172,17 +182,26 @@ const PullupDetailsForm = ({
           </div>
         </div>
 
-        <div className="info-row">
-          <img src={locationPinIcon}/>
-          
-          <div className="info-text">
-            {isEditing ? (
-              <input value={editLocation} onChange={(e) => setEditLocation(e.target.value)} style={{ width: '100%', padding: '4px', border: '1px solid #ccc', borderRadius: '4px', boxSizing: 'border-box', backgroundColor: 'white', color: 'black' }} />
-            ) : (
-              <p>{locationString}</p>
-            )}
+        {showLocation && (
+          <div className="info-row">
+            <img src={locationPinIcon} alt="" />
+
+            <div className="info-text">
+              {isEditing ? (
+                <LocationPicker
+                  value={editLocation}
+                  onChange={setEditLocation}
+                  placeholder="Add location"
+                  label=""
+                />
+              ) : hasCoordinates(pullup.location) ? (
+                <PullupLocationMap location={pullup.location} />
+              ) : (
+                <p>{locationString}</p>
+              )}
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
     {(pullup.description || isEditing) && (
