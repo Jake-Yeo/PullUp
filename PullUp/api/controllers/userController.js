@@ -555,3 +555,23 @@ export const handleFriendRequest = async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 };
+
+export const getFriendSocialCircles = async (req, res) => {
+    try {
+        const userId = req.validatedUserId;
+        const friendId = req.params.friendId;
+
+        const user = await User.findById(userId).populate('socialCircles.members', 'name');
+
+        if (!user) {
+            return res.status(404).json({ error: 'User not found' });
+        }
+
+        const friendCircles = user.socialCircles.filter((circle) =>
+            circle.members.some((member) => String(member._id) === friendId)
+        )
+        res.status(200).json(friendCircles);
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};

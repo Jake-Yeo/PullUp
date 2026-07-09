@@ -65,6 +65,9 @@ router.delete("/:user_id/friends/:friend_id", validateUserParam, userController.
 // GET /users/:user_id/friend_requests - user can retrieve their list of incoming and outgoing friend requests
 router.get("/:user_id/friend_requests", validateUserParam, userController.getFriendRequests);
 
+// GET /users/:user_id/:friend_id/social_circles - user can retrieve the list of social circles that a friend is in
+router.get("/:user_id/:friend_id/social_circles", validateUserParam, userController.getFriendSocialCircles);
+
 // DELETE /users/:user_id/friend_requests/:request_id - user can accept a friend request, or reject it, they can also rescind any friend request they've sent
 router.delete("/:user_id/friend_requests/:request_id", validateUserParam, userController.handleFriendRequest);
 
