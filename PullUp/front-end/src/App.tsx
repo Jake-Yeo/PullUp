@@ -33,40 +33,40 @@ function App() {
   return (
     <AppDataLoader>
       <ModalProvider>
-          <Routes>
-            <Route path='/' element={<DashboardPage />} />
-
-            <Route element={<AppLayout />}>
-              <Route path="friends" element={<FriendsPage />} />
-              <Route path="pullups" element={<PullupsPage />} />
-              <Route path="map" element={<MapsPage />} />
-              <Route path="profile" element={<ProfilePage />} />
-            </Route>
-          </Routes>
         <Routes>
+          {/* Public Routes */}
           <Route path='/auth' element={<AuthPage />} />
           <Route path='/onboarding' element={<OnboardingPage />} />
-          <Route path='/' element={
-            <ProtectedRoute>
-              <DashboardPage />
-            </ProtectedRoute>} />
-          <Route element={
-            <ProtectedRoute>
-              <AppLayout />
-            </ProtectedRoute>}>
+
+          {/* Protected Routes */}
+          <Route
+            path='/'
+            element={
+              <ProtectedRoute>
+                <DashboardPage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            element={
+              <ProtectedRoute>
+                <AppLayout />
+              </ProtectedRoute>
+            }
+          >
             <Route path="friends" element={<FriendsPage />} />
             <Route path="pullups" element={<PullupsPage />} />
             <Route path="map" element={<MapsPage />} />
-            <Route path="notifications" element={<NotificationsPage />} />
             <Route path="profile" element={<ProfilePage />} />
           </Route>
         </Routes>
 
+        {/* Modals */}
         <CreatePullupModal />
         <CreateCircleModal />
         <PullupDetailsModal />
         <InviteModal />
-
       </ModalProvider>
     </AppDataLoader>
   )
