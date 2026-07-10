@@ -1,16 +1,19 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { getUserViaAuthId } from "./user/userActions";
 import { getFriends, getFriendRequests } from "./friend/friendActions";
 import { getSocialCircles } from "./socialcircle/socialCircleActions";
 import { getUserRsvps } from "./rsvp/rsvpActions";
 import { useAuth0 } from "@auth0/auth0-react";
 import { useToast } from "../components/toast/ToastProvider";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 
 const AppDataLoader = ({ children }: any) => {
     const { isAuthenticated, isLoading, user: auth0User } = useAuth0();
     const { showToast } = useToast();
     const navigate = useNavigate();
+    const location = useLocation();
+
+    const [isDataLoaded, setIsDataLoaded] = useState(false);
 
     useEffect(() => {
         const helper = async () => {
@@ -18,6 +21,7 @@ const AppDataLoader = ({ children }: any) => {
                 const data = await getUserViaAuthId(auth0User?.sub);
 
                 if (data?.exists === false) {
+                    setIsDataLoaded(true);
                     navigate("/onboarding");
                     return;
                 }
@@ -34,8 +38,10 @@ const AppDataLoader = ({ children }: any) => {
                         getUserRsvps(userId, 'upcoming'),
                         getUserRsvps(userId, 'hosted'),
                     ]);
+
+                    setIsDataLoaded(true);
                 } else {
-                    showToast("Authentication failed Please try again.");
+                    showToast("Authentication failed. Please try again.");
                 }
 
             } catch (error) {
@@ -46,11 +52,13 @@ const AppDataLoader = ({ children }: any) => {
 
         if (isAuthenticated && !isLoading && auth0User?.sub) {
             helper();
+        } else if (!isLoading && !isAuthenticated) {
+            setIsDataLoaded(true);
         }
     }, [isLoading, isAuthenticated, auth0User, navigate]);
 
-    if (isLoading) {
-        return <div>Loading authentication session...</div>;
+    if (isLoading || (!isDataLoaded && location.pathname !== "/onboarding" && location.pathname !== "/auth")) {
+        return <div>Loading user context...</div>;
     }
 
     return children;

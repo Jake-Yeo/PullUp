@@ -13,7 +13,7 @@ import './FriendsPage.css'
 import '../components/Button.css'
 
 function FriendsPage() {
-  const { _id: userId, friends, socialCircles: circles } = useSelector((state: any) => state.user.currentUser)
+  const { _id: userId, friends = [], socialCircles: circles = [] } = useSelector((state: any) => state.user.currentUser)
   const friendRequests = useSelector((state: any) => state.friend.incomingRequests)
 
   useEffect(() => {
