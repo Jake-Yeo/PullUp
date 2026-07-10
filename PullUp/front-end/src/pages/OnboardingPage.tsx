@@ -49,11 +49,19 @@ const OnboardingPage = () => {
                 parsedAge
             );
 
-            showToast("Profile created successfully!");
+            showToast({
+                message: 'Profile created successfully',
+                variant: 'success',
+                autoDismiss: false,
+            })
             navigate("/");
         } catch (error: any) {
             console.error(error);
-            showToast(error?.message || "Failed to create profile. Please try again.");
+            showToast({
+                message: "Failed to create profile. Please try again.",
+                variant: 'error',
+                autoDismiss: false,
+            })
         } finally {
             setIsSubmitting(false);
         }

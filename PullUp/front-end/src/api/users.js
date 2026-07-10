@@ -29,7 +29,7 @@ export const updateUser = async (userId, name, username) => {
         headers: {
             "Content-Type": "application/json",
         },
-        body: JSON.stringify(name, username),
+        body: JSON.stringify({ name, username }),
     });
     if (!response.ok) await handleError(response, "Failed to update user");
     return response.json();
