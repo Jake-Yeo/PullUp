@@ -7,9 +7,18 @@ import './PhotoCard.css'
 interface ReactionPopoverProps {
   anchorEl: HTMLElement | null;
   onClose: () => void;
+  onReactionSelect: (reaction: string) => void;
+  onDownload: () => void;
 }
 
-const ReactionPopover = ({ anchorEl, onClose } : ReactionPopoverProps) => {
+const ReactionPopover = ({ anchorEl, onClose, onReactionSelect, onDownload } : ReactionPopoverProps) => {
+
+  const reactions = ['🩷', '🔥', '👍']
+  
+  const handleDownloadClick = () => {
+    onDownload()
+    onClose()
+  }
 
   return (
     <Popover
@@ -27,14 +36,25 @@ const ReactionPopover = ({ anchorEl, onClose } : ReactionPopoverProps) => {
       }}
     >
       <Box className='uploadActions'>
-        <img src={downloadIcon}/>
-        
-        <p className='actionDivider'>|</p>
+        <button className='downloadBtn' onClick={handleDownloadClick}>
+          <img src={downloadIcon}/>
+        </button>
+
+        <div className='actionDivider'/>
 
         <div className='reactions'>
-          <p>🩷</p>
-          <p>🔥</p>
-          <p>👍</p>
+          {reactions.map((reaction) => (
+            <button
+              key={reaction}
+              className='reactionBtn'
+              onClick={() => {
+                onReactionSelect(reaction)
+                onClose()
+              }}
+            >
+              {reaction}
+            </button>
+          ))}
         </div>
 
       </Box>
