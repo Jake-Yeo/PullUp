@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { Pullup } from '../models/Pullup.js';
+import User from '../models/User.js';
 import { auth } from 'express-oauth2-jwt-bearer';
 
 /**
@@ -19,6 +20,8 @@ export const validateUserParam = (req, res, next) => {
     }
 
     if (!mongoose.Types.ObjectId.isValid(idStr)) {
+        console.log("idStr: ", idStr)
+        console.log("user_id: ", user_id)
         return res.status(400).json({ error: "Invalid user_id format" });
     }
 
@@ -91,7 +94,7 @@ export const validatePullupExists = async (req, res, next) => {
  */
 export const validateUserOwnership = async (req, res, next) => {
     try {
-        const { user_id } = req.params;
+        const user_id = req.validatedUserId;
         
         const tokenAuthId = req.auth?.payload?.sub; 
 

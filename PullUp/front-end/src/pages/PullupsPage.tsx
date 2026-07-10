@@ -3,18 +3,24 @@ import PullupList from '../components/pullup/PullupList'
 
 import { useUserPullups } from '../hooks/useUserPullups'
 import { DEV_USER_ID } from '../lib/mockUser'
+import { useSelector } from 'react-redux'
 
 import './PullupsPage.css'
 
 function PullupsPage() {
-  const { upcoming, hosted, loading, error } = useUserPullups(DEV_USER_ID)
+
+  const { _id: userId } = useSelector(
+    (state: any) => state.user.currentUser,
+  )
+
+  const { upcoming, hosted, loading, error } = useUserPullups(userId)
 
   return (
     <>
       <div className='newSection myPullups'>
         <div className='header'>
           <h1>My Pullups</h1>
-          <CreatePullupButton label="Create"/>
+          <CreatePullupButton label="Create" />
         </div>
 
         <PullupList
@@ -22,7 +28,7 @@ function PullupsPage() {
           loading={loading}
           error={error}
           emptyMessage="No hosted pullups"
-          userId={DEV_USER_ID}
+          userId={userId}
           className="pullups"
         />
       </div>
@@ -37,7 +43,7 @@ function PullupsPage() {
           loading={loading}
           error={error}
           emptyMessage="No upcoming pullups"
-          userId={DEV_USER_ID}
+          userId={userId}
           className="pullups"
         />
       </div>

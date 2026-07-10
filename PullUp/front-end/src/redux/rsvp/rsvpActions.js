@@ -18,5 +18,6 @@ export const getUserRsvps = async (userId, type) => {
 // "accept" (Accept an invitation to a pullup)
 // "reject" (Reject an invitation to a pullup)
 export const updateUserRsvp = async (userId, pullupId, action) => {
+    console.log(userId)
     return await store.dispatch(updateUserRsvpThunk({ userId, pullupId, action })).unwrap();
 };

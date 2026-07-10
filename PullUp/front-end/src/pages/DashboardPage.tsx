@@ -22,7 +22,7 @@ function DashboardPage() {
     (state : any) => state.user.currentUser,
   )
 
-  const { upcoming, loading, error } = useUserPullups(DEV_USER_ID)
+  const { upcoming, loading, error } = useUserPullups(userId)
 
   useEffect(() => {
     if (!userId) return
@@ -49,7 +49,7 @@ function DashboardPage() {
                 loading={loading}
                 error={error}
                 emptyMessage="No upcoming pullups"
-                userId={DEV_USER_ID}
+                userId={userId}
                 className="pullupResults"
               />
             </div>

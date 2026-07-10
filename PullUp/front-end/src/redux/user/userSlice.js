@@ -88,7 +88,9 @@ const userSlice = createSlice({
                 state.currentUser = action.payload;
             })
             .addCase(getUserViaAuthIdThunk.fulfilled, (state, action) => {
-                state.currentUser = action.payload;
+                if (action.payload?.exists && action.payload?.user) {
+                    state.currentUser = action.payload.user;
+                }
             })
             .addCase(updateUserThunk.fulfilled, (state, action) => {
                 state.currentUser = action.payload;

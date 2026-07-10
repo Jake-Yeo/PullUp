@@ -21,7 +21,7 @@ router.get("/auth/:auth_id", userController.getUserByAuthId);
 /**
  * Shared middleware for all /:user_id routes
  */
-router.use("/:user_id", [ validateUserOwnership, validateUserParam]);
+router.use("/:user_id", [validateUserParam, validateUserOwnership]);
 router.use("/:user_id/social_circles/:social_circle_id", [validateSocialCircleParam]);
 
 // PATCH /users/:user_id - Update a users information (name, age, email, etc)
