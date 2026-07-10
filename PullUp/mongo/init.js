@@ -36,6 +36,7 @@ db.users.insertMany([
     {
         _id: user1Id,
         name: "Alice",
+        authId: user1Id,
         email: "alice@example.com",
         age: 25,
         friends: [user3Id, user5Id, user6Id],
@@ -45,11 +46,11 @@ db.users.insertMany([
             { _id: circle3Id, name: "Weekend Crew", members: [user3Id, user6Id] },
         ],
     },
-    { _id: user2Id, name: "Bob", email: "bob@example.com", age: 28, friends: [], socialCircles: [] },
-    { _id: user3Id, name: "Charlie", email: "charlie@example.com", age: 30, friends: [user1Id], socialCircles: [] },
-    { _id: user4Id, name: "Joe", email: "joe@example.com", age: 34, friends: [], socialCircles: [] },
-    { _id: user5Id, name: "Diana", email: "diana@example.com", age: 27, friends: [user1Id], socialCircles: [] },
-    { _id: user6Id, name: "Eve", email: "eve@example.com", age: 29, friends: [user1Id], socialCircles: [] },
+    { _id: user2Id, authId: user2Id, name: "Bob", email: "bob@example.com", age: 28, friends: [], socialCircles: [] },
+    { _id: user3Id, authId: user3Id, name: "Charlie", email: "charlie@example.com", age: 30, friends: [user1Id], socialCircles: [] },
+    { _id: user4Id, authId: user4Id, name: "Joe", email: "joe@example.com", age: 34, friends: [], socialCircles: [] },
+    { _id: user5Id, authId: user5Id, name: "Diana", email: "diana@example.com", age: 27, friends: [user1Id], socialCircles: [] },
+    { _id: user6Id, authId: user6Id, name: "Eve", email: "eve@example.com", age: 29, friends: [user1Id], socialCircles: [] },
 ]);
 
 db.friendrequests.insertMany([
