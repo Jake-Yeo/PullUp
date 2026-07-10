@@ -1,11 +1,18 @@
+.photoCard {
+  display: flex;
+}
+
 .photoUpload {
-  background-color: red;
   width: 230px;
   aspect-ratio: 1 / 0.75;
   border-radius: 12px;
+  overflow: auto;
+  position: relative
 }
 
-
+.photoUpload img {
+  width: 100%;
+}
 
 
 /* Popover styling */
@@ -21,4 +28,37 @@
 .reactions {
   display: flex;
   gap: 8px;
+}
+
+.reactions p {
+  font-size: 12px;
+}
+
+
+/* Header styling */
+.reactionHeader {
+  display: flex;
+  height: fit-content;
+  gap: 8px;
+
+  /* TODO: overlay */
+  position: absolute;
+
+  /* top: 0; */
+  /* right: 0; */
+}
+
+.reactionDisplay {
+  width: fit-content;
+  /* TODO: opacity 0.5 when clicked */
+  background-color: rgb(0, 0, 0, 0.2);  
+  padding: 0 6px;
+  border-radius: 8px;
+  backdrop-filter: blur(10px);
+}
+
+.reactionDisplay p {
+  font-size: 14px;
+  font-weight: 400;
+  color: white;
 }
