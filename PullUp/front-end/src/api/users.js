@@ -9,13 +9,13 @@ const handleError = async (response, backupResponse) => {
     }
 };
 
-export const createUser = async (name, email, age) => {
+export const createUser = async (name, authId, email, age) => {
     const response = await fetch(`${API_URL}/users`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
         },
-        body: JSON.stringify({ name, email, age }),
+        body: JSON.stringify({ name, authId, email, age }),
     });
     if (!response.ok) await handleError(response, "Failed to create user");
     return response.json();
@@ -41,6 +41,25 @@ export const getUser = async (userId) => {
         },
     });
     if (!response.ok) await handleError(response, "Failed to get user");
+    return response.json();
+};
+
+export const getUserViaAuthId = async (authId) => {
+    const response = await fetch(`${API_URL}/users/auth/${authId}`, {
+        method: "GET",
+        headers: {
+            "Content-Type": "application/json",
+        },
+    });
+
+    if (response.status === 404) {
+        return response.json();
+    }
+
+    if (!response.ok) {
+        await handleError(response, "Failed to get user");
+    }
+
     return response.json();
 };
 

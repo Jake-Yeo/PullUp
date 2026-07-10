@@ -7,8 +7,8 @@ import {
     getUserViaAuthIdThunk
 } from "./userSlice";
 
-export const createUser = async (name, email, age) => {
-    return await store.dispatch(createUserThunk({ name, email, age })).unwrap();
+export const createUser = async (name, authId, email, age) => {
+    return await store.dispatch(createUserThunk({ name, authId, email, age })).unwrap();
 };
 
 export const updateUser = async (userId, userData) => {

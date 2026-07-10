@@ -3,9 +3,9 @@ import * as userApi from "../../api/users";
 
 export const createUserThunk = createAsyncThunk(
     "user/createUser",
-    async ({ name, email, age }, thunkAPI) => {
+    async ({ name, authId, email, age }, thunkAPI) => {
         try {
-            return await userApi.createUser(name, email, age);
+            return await userApi.createUser(name, authId, email, age);
         } catch (error) {
             return thunkAPI.rejectWithValue(error.message);
         }

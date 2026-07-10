@@ -81,7 +81,7 @@ export const getUserByAuthId = async (req, res) => {
     try {
         const { auth_id } = req.params;
 
-        if (!authId) {
+        if (!auth_id) {
             return res.status(400).json({ error: "AuthId is missing from request validation" });
         }
 
