@@ -6,6 +6,10 @@
 # Don't commit node_modules; users should install packages themselves
 node_modules/
 
+# Test coverage output (c8)
+coverage/
+**/coverage/
+
 # Named volume from docker 
 mongodb_data
 .cursor/mcp.json

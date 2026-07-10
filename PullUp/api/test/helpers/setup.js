@@ -6,20 +6,26 @@ import { seedDatabase } from './seed.js';
 let mongoServer;
 let app;
 let setupPromise = null;
+// Prevent duplicate after() hooks when multiple test files call setupIntegrationTests().
 let teardownRegistered = false;
+
+async function runSetup() {
+    mongoServer = await MongoMemoryServer.create();
+    process.env.MONGO_URI = mongoServer.getUri();
+
+    if (mongoose.connection.readyState !== 0) {
+        await mongoose.disconnect();
+    }
+    await mongoose.connect(process.env.MONGO_URI);
+
+    app = createApp();
+}
 
 async function ensureSetup() {
     if (!setupPromise) {
-        setupPromise = (async () => {
-            mongoServer = await MongoMemoryServer.create();
-            process.env.MONGO_URI = mongoServer.getUri();
-            if (mongoose.connection.readyState === 0) {
-                await mongoose.connect(process.env.MONGO_URI);
-            }
-            app = createApp();
-        })();
+        setupPromise = runSetup();
     }
-    return setupPromise;
+    await setupPromise;
 }
 
 export function getTestApp() {
