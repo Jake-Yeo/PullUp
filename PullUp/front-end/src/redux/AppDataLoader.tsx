@@ -6,14 +6,22 @@ import { getUserRsvps } from "./rsvp/rsvpActions";
 import { useAuth0 } from "@auth0/auth0-react";
 import { useToast } from "../components/toast/ToastProvider";
 import { useNavigate, useLocation } from "react-router-dom";
+import { setAuthTokenGetter } from "../api/secureFetch";
 
 const AppDataLoader = ({ children }: any) => {
-    const { isAuthenticated, isLoading, user: auth0User } = useAuth0();
+    const { isAuthenticated, isLoading, user: auth0User, getAccessTokenSilently } = useAuth0();
+
     const { showToast } = useToast();
     const navigate = useNavigate();
     const location = useLocation();
 
     const [isDataLoaded, setIsDataLoaded] = useState(false);
+
+    useEffect(() => {
+        if (!isLoading) {
+            setAuthTokenGetter(getAccessTokenSilently);
+        }
+    }, [isLoading, getAccessTokenSilently]);
 
     useEffect(() => {
         const helper = async () => {

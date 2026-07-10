@@ -1,3 +1,5 @@
+import { secureFetch } from "./secureFetch";
+
 export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
 const handleError = async (response, backupResponse) => {
@@ -10,7 +12,7 @@ const handleError = async (response, backupResponse) => {
 };
 
 export const getSocialCircles = async (userId) => {
-    const response = await fetch(`${API_URL}/users/${userId}/social_circles`, {
+    const response = await secureFetch(`${API_URL}/users/${userId}/social_circles`, {
         method: "GET",
         headers: {
             "Content-Type": "application/json",
@@ -21,7 +23,7 @@ export const getSocialCircles = async (userId) => {
 };
 
 export const createSocialCircle = async (userId, name, circleMembers) => {
-    const response = await fetch(`${API_URL}/users/${userId}/social_circles`, {
+    const response = await secureFetch(`${API_URL}/users/${userId}/social_circles`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -33,7 +35,7 @@ export const createSocialCircle = async (userId, name, circleMembers) => {
 };
 
 export const getSocialCircleMembers = async (userId, socialCircleId) => {
-    const response = await fetch(`${API_URL}/users/${userId}/social_circles/${socialCircleId}`, {
+    const response = await secureFetch(`${API_URL}/users/${userId}/social_circles/${socialCircleId}`, {
         method: "GET",
         headers: {
             "Content-Type": "application/json",
@@ -56,7 +58,7 @@ export const updateSocialCircle = async (userId, socialCircleId, action, memberI
 };
 
 export const deleteSocialCircle = async (userId, socialCircleId) => {
-    const response = await fetch(`${API_URL}/users/${userId}/social_circles/${socialCircleId}`, {
+    const response = await secureFetch(`${API_URL}/users/${userId}/social_circles/${socialCircleId}`, {
         method: "DELETE",
         headers: {
             "Content-Type": "application/json",

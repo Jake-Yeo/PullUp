@@ -1,3 +1,5 @@
+import { secureFetch } from "./secureFetch";
+
 export const API_URL = import.meta.env.VITE_API_URL;
 
 const handleError = async (response, backupResponse) => {
@@ -10,7 +12,7 @@ const handleError = async (response, backupResponse) => {
 };
 
 export const createUser = async (name, authId, email, age) => {
-    const response = await fetch(`${API_URL}/users`, {
+    const response = await secureFetch(`${API_URL}/users`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -22,7 +24,7 @@ export const createUser = async (name, authId, email, age) => {
 };
 
 export const updateUser = async (userId, userData) => {
-    const response = await fetch(`${API_URL}/users/${userId}`, {
+    const response = await secureFetch(`${API_URL}/users/${userId}`, {
         method: "PATCH",
         headers: {
             "Content-Type": "application/json",
@@ -34,7 +36,7 @@ export const updateUser = async (userId, userData) => {
 };
 
 export const getUser = async (userId) => {
-    const response = await fetch(`${API_URL}/users/${userId}`, {
+    const response = await secureFetch(`${API_URL}/users/${userId}`, {
         method: "GET",
         headers: {
             "Content-Type": "application/json",
@@ -45,7 +47,7 @@ export const getUser = async (userId) => {
 };
 
 export const getUserViaAuthId = async (authId) => {
-    const response = await fetch(`${API_URL}/users/auth/${authId}`, {
+    const response = await secureFetch(`${API_URL}/users/auth/${authId}`, {
         method: "GET",
         headers: {
             "Content-Type": "application/json",
@@ -64,7 +66,7 @@ export const getUserViaAuthId = async (authId) => {
 };
 
 export const deleteUser = async (userId) => {
-    const response = await fetch(`${API_URL}/users/${userId}`, {
+    const response = await secureFetch(`${API_URL}/users/${userId}`, {
         method: "DELETE",
         headers: {
             "Content-Type": "application/json",

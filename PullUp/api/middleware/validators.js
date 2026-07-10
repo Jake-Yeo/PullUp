@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
-import {Pullup} from '../models/Pullup.js';
+import { Pullup } from '../models/Pullup.js';
+import { auth } from 'express-oauth2-jwt-bearer';
 
 /**
  * Middleware to validate user_id parameter
@@ -84,3 +85,13 @@ export const validatePullupExists = async (req, res, next) => {
     }
     next()
 }
+
+/**
+ * Middleware to validate incoming Auth0 Bearer tokens.
+ * Automatically throws a 401 Unauthorized if missing, expired, or tampered with.
+ */
+export const validateToken = auth({
+    audience: process.env.AUTH0_AUDIENCE || 'http://localhost:4000',
+    issuerBaseURL: process.env.AUTH0_ISSUER_BASE_URL || 'https://YOUR_://auth0.com',
+    tokenSigningAlg: 'RS256'
+});

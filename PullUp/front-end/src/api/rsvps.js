@@ -1,3 +1,5 @@
+import { secureFetch } from "./secureFetch";
+
 export const API_URL = import.meta.env.VITE_API_URL;
 
 const handleError = async (response, backupResponse) => {
@@ -10,7 +12,7 @@ const handleError = async (response, backupResponse) => {
 };
 
 export const getUserRsvps = async (userId, type) => {
-    const response = await fetch(`${API_URL}/users/${userId}/rsvps?type=${type}`, {
+    const response = await secureFetch(`${API_URL}/users/${userId}/rsvps?type=${type}`, {
         method: "GET",
         headers: {
             "Content-Type": "application/json",
@@ -21,7 +23,7 @@ export const getUserRsvps = async (userId, type) => {
 };
 
 export const updateUserRsvp = async (userId, pullupId, action) => {
-    const response = await fetch(`${API_URL}/users/${userId}/rsvps/${pullupId}`, {
+    const response = await secureFetch(`${API_URL}/users/${userId}/rsvps/${pullupId}`, {
         method: "PATCH",
         headers: {
             "Content-Type": "application/json",
