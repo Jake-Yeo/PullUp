@@ -14,27 +14,24 @@ function ProfilePage() {
     displayName: MOCK_USER.name,
     // Get these from db, filled in when user creates account
     username: 'TODO: replace',
-    bio: 'TODO: replace'
   }
 
   const { showToast } = useToast()
   
   const [displayName, setDisplayName] = useState(initialProfile.displayName);
   const [username, setUsername] = useState(initialProfile.username);
-  const [bio, setBio] = useState(initialProfile.bio);
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const handleDiscard = () => {
     setDisplayName(initialProfile.displayName)
     setUsername(initialProfile.username)
-    setBio(initialProfile.bio)
   }
 
   const handleSave = async (event: React.SyntheticEvent<HTMLFormElement>) => {
     // TODO: save changes
     event.preventDefault()
 
-    const updatedProfile = { displayName, username, bio }
+    const updatedProfile = { displayName, username }
 
     setIsSubmitting(true)
 
@@ -97,20 +94,6 @@ function ProfilePage() {
           value={username}
           onChange={(event) => setUsername(event.target.value)}
           disabled={isSubmitting}
-          fullWidth
-        />
-      </div>
-
-      <div className='pullupField'>
-        <h2>Bio</h2>
-        <TextField
-          id="profile-bio"
-          value={bio}
-          onChange={(event) => setBio(event.target.value)}
-          disabled={isSubmitting}
-          multiline
-          minRows={3}
-          maxRows={3}
           fullWidth
         />
       </div>
