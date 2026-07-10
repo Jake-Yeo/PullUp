@@ -29,7 +29,7 @@ export default function AuthPage() {
                         variant="contained"
                         color="primary"
                         size="large"
-                        onClick={() => loginWithRedirect()}
+                        onClick={() => loginWithRedirect({ authorizationParams: { prompt: 'login' } })}
                     >
                         Log In
                     </Button>
@@ -38,7 +38,7 @@ export default function AuthPage() {
                         variant="outlined"
                         color="primary"
                         size="large"
-                        onClick={() => loginWithRedirect({ authorizationParams: { screen_hint: 'signup' } })}
+                        onClick={() => loginWithRedirect({ authorizationParams: { screen_hint: 'signup', prompt: 'login' } })}
                     >
                         Sign Up
                     </Button>
