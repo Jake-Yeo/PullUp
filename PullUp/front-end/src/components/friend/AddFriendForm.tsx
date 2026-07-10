@@ -4,6 +4,7 @@ import Button from "@mui/material/Button"
 import { useState } from "react"
 import { sendFriendRequest } from "../../redux/friend/friendActions.js"
 import { useSelector } from "react-redux"
+import { useToast } from "../toast/ToastProvider.js"
 
 const style = {
     position: 'absolute',
@@ -22,20 +23,37 @@ const style = {
 };
 
 interface AddFriendFormProps {
-    handleClose : () => void;
+    handleClose: () => void;
 }
 
-const AddFriendForm = ({ handleClose } : AddFriendFormProps) => {
+const AddFriendForm = ({ handleClose }: AddFriendFormProps) => {
     const userId = useSelector((state: any) => state.user.currentUser._id)
     const [username, setUsername] = useState('')
+    const { showToast } = useToast()
 
     const handleSendRequest = () => {
         if (username.trim()) {
             console.log('Sending friend request to:', username)
             sendFriendRequest(userId, username)
-            setUsername('')
-        }
-        handleClose()
+                .then(() => {
+                    setUsername('')
+                    showToast({
+                        message: 'Friend request sent!',
+                        variant: 'success',
+                        autoDismiss: true,
+                    })
+                    handleClose()
+                })
+                .catch((error) => {
+                    const message = typeof error === 'string' ? error : error?.message
+                    console.error('Failed to send friend request:', message)
+                    showToast({
+                        message: message || 'Failed to send friend request.',
+                        variant: 'error',
+                        autoDismiss: true,
+                    })
+                })
+                }
     }
 
     return (
@@ -43,11 +61,11 @@ const AddFriendForm = ({ handleClose } : AddFriendFormProps) => {
             <h1>Add Friend</h1>
             <TextField
                 fullWidth
-                label="Search Username"
+                label="Enter numeric friend_id"
                 variant="outlined"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="Enter username to search"
+                placeholder="Enter friend_id to search"
             />
             <Button
                 fullWidth
