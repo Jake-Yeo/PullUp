@@ -6,6 +6,7 @@ import dayjs from 'dayjs'
 import type { PullupLocation } from './locationTypes'
 
 export const MAP_DATE_FILTERS = {
+  all: 'All',
   today: 'Today',
   thisWeek: 'This Week',
   thisMonth: 'This Month',
@@ -29,6 +30,8 @@ export function filterPullupsByDate<T extends PullupWithDate>(
     if (!date.isValid()) return false
 
     switch (filterKey) {
+      case 'all':
+        return true
       case 'today':
         return date.isSame(now, 'day')
       case 'thisWeek':
