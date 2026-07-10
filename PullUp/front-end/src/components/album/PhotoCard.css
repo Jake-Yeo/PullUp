@@ -1,0 +1,24 @@
+.photoUpload {
+  background-color: red;
+  width: 230px;
+  aspect-ratio: 1 / 0.75;
+  border-radius: 12px;
+}
+
+
+
+
+/* Popover styling */
+.uploadActions {
+  display: flex;
+  gap: 8px;
+}
+
+.actionDivider {
+  color: #D2D4DD;
+}
+
+.reactions {
+  display: flex;
+  gap: 8px;
+}
