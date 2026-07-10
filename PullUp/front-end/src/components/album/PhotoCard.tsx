@@ -17,9 +17,11 @@ function PhotoCard() {
 
   return (
     <div className='photoCard'>
-      <img className="photoUpload" src={placeholder} onClick={handleClick}/>
 
-      <Reactions />
+      <div className='photoContainer'>
+        <img className="photoUpload" src={placeholder} onClick={handleClick}/>
+        <Reactions />
+      </div>
 
       <ActionPopover 
         anchorEl={anchorEl}

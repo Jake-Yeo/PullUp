@@ -1,6 +1,4 @@
-import { useState } from 'react'
 import { Popover, Box } from '@mui/material'
-
 
 import downloadIcon from '../../assets/icons/download.svg'
 
@@ -13,9 +11,6 @@ interface ReactionPopoverProps {
 
 const ReactionPopover = ({ anchorEl, onClose } : ReactionPopoverProps) => {
 
-
-  // const [anchorEl, setAnchorEl ] = useState<HTMLElement | null>(null);
-    
   return (
     <Popover
       className='uploadActionPopover'
@@ -33,7 +28,9 @@ const ReactionPopover = ({ anchorEl, onClose } : ReactionPopoverProps) => {
     >
       <Box className='uploadActions'>
         <img src={downloadIcon}/>
+        
         <p className='actionDivider'>|</p>
+
         <div className='reactions'>
           <p>🩷</p>
           <p>🔥</p>
