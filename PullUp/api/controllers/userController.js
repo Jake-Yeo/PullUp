@@ -287,11 +287,6 @@ export const updateSocialCircle = async (req, res) => {
         const user_id = req.validatedUserId;
         const social_circle_id = req.validatedSocialCircleId;
         const { members } = req.body;
-
-        if (!Array.isArray(members) || members?.length < 2) {
-            return res.status(400).json({ error: "body must be an array of 2 or more member IDs" });
-        }
-
         for (const member_id of members) {
             if (!mongoose.Types.ObjectId.isValid(member_id)) {
                 return res.status(400).json({ error: `Invalid member_id format: ${member_id}` });
@@ -299,18 +294,20 @@ export const updateSocialCircle = async (req, res) => {
         }
 
         const user = await User.findById(user_id);
-
         if (!user) {
             return res.status(404).json({ error: "User not found" });
         }
 
         const circle = user.socialCircles.id(social_circle_id);
-
         if (!circle) {
             return res.status(404).json({ error: "Social circle not found" });
         }
 
-        circle.members = members;
+        const uniqueMembers = [...new Set(members)];
+        if (uniqueMembers.length < 2) {
+            return res.status(400).json({ error: "body must be an array of 2 or more member IDs" });
+        }
+        circle.members = uniqueMembers;
 
         const updatedUser = await user.save();
 
@@ -559,7 +556,11 @@ export const handleFriendRequest = async (req, res) => {
 export const getFriendSocialCircles = async (req, res) => {
     try {
         const userId = req.validatedUserId;
-        const friendId = req.params.friendId;
+        const { friend_id } = req.params;
+
+        if (!mongoose.Types.ObjectId.isValid(friend_id)) {
+            return res.status(400).json({ error: 'Invalid friendID' });
+        }
 
         const user = await User.findById(userId).populate('socialCircles.members', 'name');
 
@@ -568,7 +569,7 @@ export const getFriendSocialCircles = async (req, res) => {
         }
 
         const friendCircles = user.socialCircles.filter((circle) =>
-            circle.members.some((member) => String(member._id) === friendId)
+            circle.members.some((member) => String(member._id) === String(friend_id))
         )
         res.status(200).json(friendCircles);
     } catch (error) {

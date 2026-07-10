@@ -13,14 +13,13 @@ function ManageFriendModal() {
       onClose={closeModal}
       title="Manage Friend"
     >
-
-      <ManageFriendForm
+      {isOpen && modalData && 
+        <ManageFriendForm
         handleClose={closeModal}
-        friendId={modalData?.friendId}
-        friendName={modalData?.friendName}
-        friendCircles={modalData?.friendCircles}
-      />
-
+        friendId={modalData.friendId}
+        friendName={modalData.friendName}
+        />
+      }
     </AppModal>
   )
 }

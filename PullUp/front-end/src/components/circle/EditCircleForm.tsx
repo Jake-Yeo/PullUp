@@ -1,4 +1,4 @@
-import { getSocialCircleMembers, updateSocialCircle, deleteSocialCircle } from '../../redux/socialcircle/socialCircleActions.js'
+import { getSocialCircleMembers, updateSocialCircle } from '../../redux/socialcircle/socialCircleActions.js'
 import { isMockApiEnabled } from '../../api/createPullup.js'
 import { MOCK_FRIENDS } from '../../lib/mockUser.js'
 import { useEffect, useMemo, useState } from 'react'
@@ -69,29 +69,6 @@ const EditCircleForm = ({ handleClose, circleName, circleId, circleMembers }: Ed
       variant: 'success',
       autoDismiss: true,
     })
-  };
-
-  const handleDeleteClick = () => {
-    setDeleteConfirmOpen(true)
-  };
-
-  const handleConfirmDelete = async () => {
-    setDeleteConfirmOpen(false)
-    try {
-      await deleteSocialCircle(userId, circleId)
-      handleClose()
-      showToast({
-        message: 'Circle deleted.',
-        variant: 'success',
-        autoDismiss: true,
-      })
-    } catch (error: any) {
-      showToast({
-        message: 'An error occurred. Circle was not deleted.',
-        variant: 'error',
-        autoDismiss: true,
-      })
-    }
   };
 
   if (step === 'form') {
