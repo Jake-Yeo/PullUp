@@ -20,8 +20,7 @@ createRoot(document.getElementById('root') as HTMLElement).render( // Will trust
       clientId={import.meta.env.VITE_AUTH0_CLIENT_ID}
       authorizationParams={{
         redirect_uri: window.location.origin,
-        audience: import.meta.env.VITE_API_URL,
-        scope: "openid profile email offline_access"
+        scope: "openid profile email"
       }}
       cacheLocation="localstorage"
       useRefreshTokens={true}

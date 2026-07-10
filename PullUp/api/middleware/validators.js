@@ -87,11 +87,78 @@ export const validatePullupExists = async (req, res, next) => {
 }
 
 /**
+ * Middleware to check that users authID equals the authID in the JWT
+ */
+export const validateUserOwnership = async (req, res, next) => {
+    try {
+        const { user_id } = req.params;
+        
+        const tokenAuthId = req.auth?.payload?.sub; 
+
+        if (!tokenAuthId) {
+            return res.status(401).json({ message: "Unauthorized: Invalid or missing token payload." });
+        }
+
+        const user = await User.findById(user_id);
+
+        if (!user) {
+            return res.status(404).json({ message: "User not found." });
+        }
+
+        if (user.authId !== tokenAuthId) {
+            return res.status(403).json({ message: "Forbidden: You do not have permission to modify this resource." });
+        }
+
+        next();
+    } catch (error) {
+        console.error("Ownership validation error:", error);
+        return res.status(500).json({ message: "Internal server error during authorization verification." });
+    }
+};
+
+/**
+ * Middleware to check that the owner of the token's authId is the creator of the pullup
+ */
+export const validatePullupOwnership = async (req, res, next) => {
+    try {
+
+        const { pullup_id } = req.params;
+        const tokenAuthId = req.auth?.payload?.sub;
+
+        if (!tokenAuthId) {
+            return res.status(401).json({ message: "Unauthorized: Invalid or missing token payload." });
+        }
+
+        if (!pullup_id) {
+            return res.status(400).json({ message: "Bad Request: Missing pullup ID parameter." });
+        }
+
+        const user = await User.findOne({ authId: tokenAuthId });
+        if (!user) {
+            return res.status(404).json({ message: "Authenticated user context not found in database." });
+        }
+
+        const pullup = await Pullup.findById(pullup_id);
+        if (!pullup) {
+            return res.status(404).json({ message: "Pullup not found." });
+        }
+
+        if (!pullup.creator.equals(user._id)) {
+            return res.status(403).json({ message: "Forbidden: You are not the creator of this pullup." });
+        }
+
+        next();
+    } catch (error) {
+        console.error("Pullup ownership validation error:", error);
+        return res.status(500).json({ message: "Internal server error during ownership verification." });
+    }
+};
+/**
  * Middleware to validate incoming Auth0 Bearer tokens.
  * Automatically throws a 401 Unauthorized if missing, expired, or tampered with.
  */
 export const validateToken = auth({
-    audience: process.env.AUTH0_AUDIENCE || 'http://localhost:4000',
-    issuerBaseURL: process.env.AUTH0_ISSUER_BASE_URL || 'https://YOUR_://auth0.com',
+    audience: process.env.AUTH0_CLIENT_ID,
+    issuerBaseURL: process.env.AUTH0_ISSUER_BASE_URL,
     tokenSigningAlg: 'RS256'
 });
