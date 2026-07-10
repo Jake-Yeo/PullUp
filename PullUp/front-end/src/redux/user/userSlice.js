@@ -34,6 +34,18 @@ export const getUserThunk = createAsyncThunk(
     }
 );
 
+export const getUserViaAuthIdThunk = createAsyncThunk(
+    "user/getUserViaAuthId",
+    async (authId, thunkAPI) => {
+        try {
+            return await userApi.getUserViaAuthId(authId);
+        } catch (error) {
+            return thunkAPI.rejectWithValue(error.message);
+        }
+    }
+);
+
+
 export const deleteUserThunk = createAsyncThunk(
     "user/deleteUser",
     async (userId, thunkAPI) => {
@@ -73,6 +85,9 @@ const userSlice = createSlice({
                 state.currentUser = action.payload;
             })
             .addCase(getUserThunk.fulfilled, (state, action) => {
+                state.currentUser = action.payload;
+            })
+            .addCase(getUserViaAuthIdThunk.fulfilled, (state, action) => {
                 state.currentUser = action.payload;
             })
             .addCase(updateUserThunk.fulfilled, (state, action) => {

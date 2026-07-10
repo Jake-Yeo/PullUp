@@ -68,4 +68,10 @@ router.get("/:user_id/friend_requests", validateUserParam, userController.getFri
 // DELETE /users/:user_id/friend_requests/:request_id - user can accept a friend request, or reject it, they can also rescind any friend request they've sent
 router.delete("/:user_id/friend_requests/:request_id", validateUserParam, userController.handleFriendRequest);
 
+/**
+ *  User Auth Endpoints
+ */
+// GET /users/auth/:auth_id
+router.get("/auth/:auth_id", userController.getUserByAuthId);
+
 export default router;

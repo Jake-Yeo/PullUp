@@ -3,7 +3,8 @@ import {
     createUserThunk,
     updateUserThunk,
     getUserThunk,
-    deleteUserThunk
+    deleteUserThunk,
+    getUserViaAuthIdThunk
 } from "./userSlice";
 
 export const createUser = async (name, email, age) => {
@@ -16,6 +17,10 @@ export const updateUser = async (userId, userData) => {
 
 export const getUser = async (userId) => {
     return await store.dispatch(getUserThunk(userId)).unwrap();
+};
+
+export const getUserViaAuthId = async (authId) => {
+    return await store.dispatch(getUserViaAuthIdThunk(authId)).unwrap();
 };
 
 export const deleteUser = async (userId) => {

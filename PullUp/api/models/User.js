@@ -36,6 +36,12 @@ const userSchema = new Schema(
             lowercase: true,
             trim: true,
         },
+        authId: {
+            type: String,
+            required: true,
+            unique: true,
+            trim: true,
+        },
         age: {
             type: Number,
             min: 0,

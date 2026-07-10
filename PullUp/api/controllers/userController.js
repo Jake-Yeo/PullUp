@@ -5,16 +5,25 @@ import { Pullup } from '../models/Pullup.js';
 
 export const createUser = async (req, res) => {
     try {
-        const { name, email, age } = req.body;
+        const { name, email, age, authId } = req.body;
 
-        if (!name || !email || age === undefined || age === null) {
-            return res.status(400).json({ error: "Missing either name, email, or age" });
+        if (!name || !email || age === undefined || age === null || !authId) {
+            return res.status(400).json({ error: "Missing either name, email, authId, or age" });
+        }
+
+        const existingUser = await User.findOne({
+            $or: [{ authId }, { email }]
+        });
+
+        if (existingUser) {
+            return res.status(409).json({ error: "A user with this Auth0 ID or email already exists" });
         }
 
         const user = new User({
             name,
             email,
             age,
+            authId,
             friends: [],
             socialCircles: []
         });
@@ -63,6 +72,28 @@ export const updateUser = async (req, res) => {
         }
 
         res.status(200).json(updatedUser);
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
+export const getUserByAuthId = async (req, res) => {
+    try {
+        const { auth_id } = req.params;
+
+        if (!authId) {
+            return res.status(400).json({ error: "AuthId is missing from request validation" });
+        }
+
+        const user = await User.findOne({ authId: auth_id })
+            .populate("friends", "name")
+            .populate("socialCircles", "name");
+
+        if (!user) {
+            return res.status(404).json({ exists: false, error: "User not found in database" });
+        }
+
+        res.status(200).json({ exists: true, user });
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
