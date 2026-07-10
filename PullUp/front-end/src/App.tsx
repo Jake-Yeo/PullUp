@@ -5,7 +5,6 @@ import AppLayout from './components/layout/AppLayout'
 import DashboardPage from './pages/DashboardPage'
 import FriendsPage from './pages/FriendsPage'
 import MapsPage from './pages/MapsPage'
-import NotificationsPage from './pages/NotificationsPage'
 import ProfilePage from './pages/ProfilePage'
 import PullupsPage from './pages/PullupsPage'
 
@@ -34,6 +33,16 @@ function App() {
   return (
     <AppDataLoader>
       <ModalProvider>
+          <Routes>
+            <Route path='/' element={<DashboardPage />} />
+
+            <Route element={<AppLayout />}>
+              <Route path="friends" element={<FriendsPage />} />
+              <Route path="pullups" element={<PullupsPage />} />
+              <Route path="map" element={<MapsPage />} />
+              <Route path="profile" element={<ProfilePage />} />
+            </Route>
+          </Routes>
         <Routes>
           <Route path='/auth' element={<AuthPage />} />
           <Route path='/onboarding' element={<OnboardingPage />} />
