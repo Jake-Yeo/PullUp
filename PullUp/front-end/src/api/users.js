@@ -11,25 +11,25 @@ const handleError = async (response, backupResponse) => {
     }
 };
 
-export const createUser = async (name, authId, email, age) => {
+export const createUser = async (name, username, email, age) => {
     const response = await secureFetch(`${API_URL}/users`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
         },
-        body: JSON.stringify({ name, authId, email, age }),
+        body: JSON.stringify({ name, username, email, age }),
     });
     if (!response.ok) await handleError(response, "Failed to create user");
     return response.json();
 };
 
-export const updateUser = async (userId, userData) => {
+export const updateUser = async (userId, name, username) => {
     const response = await secureFetch(`${API_URL}/users/${userId}`, {
         method: "PATCH",
         headers: {
             "Content-Type": "application/json",
         },
-        body: JSON.stringify(userData),
+        body: JSON.stringify(name, username),
     });
     if (!response.ok) await handleError(response, "Failed to update user");
     return response.json();

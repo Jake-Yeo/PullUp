@@ -3,9 +3,9 @@ import * as userApi from "../../api/users";
 
 export const createUserThunk = createAsyncThunk(
     "user/createUser",
-    async ({ name, authId, email, age }, thunkAPI) => {
+    async ({ name, username, email, age }, thunkAPI) => {
         try {
-            return await userApi.createUser(name, authId, email, age);
+            return await userApi.createUser(name, username, email, age);
         } catch (error) {
             return thunkAPI.rejectWithValue(error.message);
         }
@@ -14,9 +14,9 @@ export const createUserThunk = createAsyncThunk(
 
 export const updateUserThunk = createAsyncThunk(
     "user/updateUser",
-    async ({ userId, userData }, thunkAPI) => {
+    async ({ userId, name, username }, thunkAPI) => {
         try {
-            return await userApi.updateUser(userId, userData);
+            return await userApi.updateUser(userId, name, username);
         } catch (error) {
             return thunkAPI.rejectWithValue(error.message);
         }

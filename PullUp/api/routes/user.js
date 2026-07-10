@@ -9,18 +9,19 @@ const router = express.Router();
  **/
 
 // POST /users - Create a new user
+router.use("/", [validateToken]);
 router.post("/", userController.createUser);
 
 /**
  *  User Auth Endpoints
  */
 // GET /users/auth/:auth_id (must be before /:user_id middleware)
-router.get("/auth/:auth_id", validateToken, userController.getUserByAuthId);
+router.get("/auth/:auth_id", userController.getUserByAuthId);
 
 /**
  * Shared middleware for all /:user_id routes
  */
-router.use("/:user_id", [validateToken, validateUserOwnership, validateUserParam]);
+router.use("/:user_id", [ validateUserOwnership, validateUserParam]);
 router.use("/:user_id/social_circles/:social_circle_id", [validateSocialCircleParam]);
 
 // PATCH /users/:user_id - Update a users information (name, age, email, etc)

@@ -11,7 +11,8 @@ const OnboardingPage = () => {
     const navigate = useNavigate();
 
     const [formData, setFormData] = useState({
-        name: auth0User?.name || "",
+        name: "",
+        username: "",
         age: ""
     });
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -26,8 +27,8 @@ const OnboardingPage = () => {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        
-        if (!formData.name.trim() || !formData.age || !auth0User?.sub || !auth0User?.email) {
+
+        if (!formData.name.trim() || !formData.username.trim() || !formData.age || !auth0User?.sub || !auth0User?.email) {
             showToast("Missing required profile information.");
             return;
         }
@@ -40,10 +41,10 @@ const OnboardingPage = () => {
 
         try {
             setIsSubmitting(true);
-            
+
             await createUser(
                 formData.name.trim(),
-                auth0User.sub,
+                formData.username.trim(),
                 auth0User.email.trim(),
                 parsedAge
             );
@@ -88,6 +89,19 @@ const OnboardingPage = () => {
                         />
                     </div>
 
+                    {/* New Username Field */}
+                    <div className="form-group">
+                        <label htmlFor="username">Username</label>
+                        <input
+                            type="text"
+                            id="username"
+                            name="username"
+                            value={formData.username}
+                            onChange={handleChange}
+                            required
+                        />
+                    </div>
+
                     <div className="form-group">
                         <label htmlFor="age">Age</label>
                         <input
@@ -101,17 +115,17 @@ const OnboardingPage = () => {
                         />
                     </div>
 
-                    <button 
-                        type="submit" 
-                        className="submit-btn" 
+                    <button
+                        type="submit"
+                        className="submit-btn"
                         disabled={isSubmitting}
                     >
                         {isSubmitting ? "Creating Profile..." : "Finish Onboarding"}
                     </button>
                 </form>
 
-                <button 
-                    onClick={() => logout({ logoutParams: { returnTo: window.location.origin } })} 
+                <button
+                    onClick={() => logout({ logoutParams: { returnTo: window.location.origin } })}
                     className="cancel-btn"
                 >
                     Cancel & Log Out

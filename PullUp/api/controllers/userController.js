@@ -5,10 +5,16 @@ import { Pullup } from '../models/Pullup.js';
 
 export const createUser = async (req, res) => {
     try {
-        const { name, email, age, authId } = req.body;
+        const { name, username, email, age } = req.body;
 
-        if (!name || !email || age === undefined || age === null || !authId) {
-            return res.status(400).json({ error: "Missing either name, email, authId, or age" });
+        const authId = req.authId;
+
+        if (!name || !email || age === undefined || age === null || !username) {
+            return res.status(400).json({ error: "Missing either name, username, email, or age" });
+        }
+
+        if (!authId) {
+            return res.status(400).json({ error: "Authentication token missing" });
         }
 
         const existingUser = await User.findOne({
@@ -21,6 +27,7 @@ export const createUser = async (req, res) => {
 
         const user = new User({
             name,
+            username,
             email,
             age,
             authId,
@@ -38,11 +45,14 @@ export const updateUser = async (req, res) => {
     try {
         const user_id = req.validatedUserId;
 
-        const { name, email, age } = req.body;
+        const { name, email, age, username } = req.body;
         const update = {};
 
         if (name !== undefined) {
             update.name = name;
+        }
+        if (username !== undefined) {
+            update.username = username;
         }
         if (email !== undefined) {
             update.email = email;
