@@ -1,23 +1,26 @@
-import React from 'react'
-
+import { REACTIONS, type Reaction } from './reaction.ts'
 import './PhotoCard.css'
 
-const Reactions = () => {
+interface ReactionsProps {
+  reactions: Reaction[];
+}
+
+const Reactions = ({reactions} : ReactionsProps) => {
+  const visibleReactions = reactions.filter(
+    (reaction) => reaction.count > 0
+  )
+
+  if (visibleReactions.length === 0) {
+    return null;
+  }
+
   return (
     <div className='reactionHeader'>
-      <div className='reactionDisplay'>
-        <p>🩷 1</p>
-      </div>
-
-      <div className='reactionDisplay'>
-        <p>🔥 10</p>
-      </div>
-
-      <div className='reactionDisplay'>
-        <p>👍 6</p>
-      </div>
-        
-
+      {visibleReactions.map((reaction) => (
+          <div key={reaction.id} className='reactionDisplay'>
+            <p>{REACTIONS[reaction.id]} {reaction.count}</p>
+          </div>
+      ))}
     </div>
   )
 }

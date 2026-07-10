@@ -1,4 +1,5 @@
 import { Popover, Box } from '@mui/material'
+import { REACTIONS, type Reaction, type ReactionId } from './reaction.ts'
 
 import downloadIcon from '../../assets/icons/download.svg'
 
@@ -7,14 +8,14 @@ import './PhotoCard.css'
 interface ReactionPopoverProps {
   anchorEl: HTMLElement | null;
   onClose: () => void;
-  onReactionSelect: (reaction: string) => void;
+  onReactionSelect: (reaction: Reaction['id']) => void;
   onDownload: () => void;
 }
 
 const ReactionPopover = ({ anchorEl, onClose, onReactionSelect, onDownload } : ReactionPopoverProps) => {
 
-  const reactions = ['🩷', '🔥', '👍']
-  
+  const reactionOptions = Object.entries(REACTIONS)
+
   const handleDownloadClick = () => {
     onDownload()
     onClose()
@@ -43,16 +44,16 @@ const ReactionPopover = ({ anchorEl, onClose, onReactionSelect, onDownload } : R
         <div className='actionDivider'/>
 
         <div className='reactions'>
-          {reactions.map((reaction) => (
+          {reactionOptions.map(([id, emoji]) => (
             <button
-              key={reaction}
+              key={id}
               className='reactionBtn'
               onClick={() => {
-                onReactionSelect(reaction)
+                onReactionSelect(id as ReactionId)
                 onClose()
               }}
             >
-              {reaction}
+              {emoji}
             </button>
           ))}
         </div>
