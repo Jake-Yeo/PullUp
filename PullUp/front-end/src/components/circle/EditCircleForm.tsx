@@ -116,23 +116,8 @@ const EditCircleForm = ({ handleClose, circleName, circleId, circleMembers }: Ed
             >
               {submitting ? 'Updating…' : 'Update'}
             </Button>
-            {/* <Button
-              type="button"
-              variant="contained"
-              className="deleteButton"
-              onClick={handleDeleteClick}
-            >
-              Delete
-            </Button> */}
           </Box>
         </Box>
-
-        <DeleteCircleDialog
-          open={deleteConfirmOpen}
-          circleId={circleId}
-          circleName={circleName}
-          onClose={() => setDeleteConfirmOpen(false)}
-        />
       </>
     )
   } else if (step === 'invitee') {

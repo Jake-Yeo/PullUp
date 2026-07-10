@@ -19,6 +19,7 @@ import AppDataLoader from './redux/AppDataLoader'
 
 import './App.css'
 import { ModalProvider } from './components/modal/ModalContext'
+import DeleteCircleDialogModal from './components/circle/DeleteCircleDialogModal'
 
 function App() {
   return (
@@ -39,6 +40,7 @@ function App() {
 
           <CreatePullupModal />
           <CreateCircleModal />
+          <DeleteCircleDialogModal />
           <PullupDetailsModal />
           <EditCircleModal />
         </PullupDetailsModalProvider>
