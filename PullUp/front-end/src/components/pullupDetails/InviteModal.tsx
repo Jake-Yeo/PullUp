@@ -41,7 +41,7 @@ function InviteModal() {
     setInviteeIds(ids);
 
     showToast({
-      message: "Waiting for host to accept invitee.",
+      message: "Waiting for host to accept invite.",
       variant: 'success',
       autoDismiss: true,
     })
