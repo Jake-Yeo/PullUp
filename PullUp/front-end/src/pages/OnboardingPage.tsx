@@ -29,13 +29,21 @@ const OnboardingPage = () => {
         e.preventDefault();
 
         if (!formData.name.trim() || !formData.username.trim() || !formData.age || !auth0User?.sub || !auth0User?.email) {
-            showToast("Missing required profile information.");
+            showToast({
+                message: "Missing required profile information",
+                variant: 'error',
+                autoDismiss: true,
+            })
             return;
         }
 
         const parsedAge = parseInt(formData.age, 10);
-        if (isNaN(parsedAge) || parsedAge <= 0) {
-            showToast("Please enter a valid age.");
+        if (isNaN(parsedAge) || parsedAge < 16) {
+            showToast({
+                message: "Age must be 16 or greater!",
+                variant: 'error',
+                autoDismiss: true,
+            })
             return;
         }
 
@@ -52,7 +60,7 @@ const OnboardingPage = () => {
             showToast({
                 message: 'Profile created successfully',
                 variant: 'success',
-                autoDismiss: false,
+                autoDismiss: true,
             })
             navigate("/");
         } catch (error: any) {
@@ -60,7 +68,7 @@ const OnboardingPage = () => {
             showToast({
                 message: "Failed to create profile. Please try again.",
                 variant: 'error',
-                autoDismiss: false,
+                autoDismiss: true,
             })
         } finally {
             setIsSubmitting(false);
@@ -118,7 +126,7 @@ const OnboardingPage = () => {
                             name="age"
                             value={formData.age}
                             onChange={handleChange}
-                            min="1"
+                            min="16"
                             required
                         />
                     </div>
