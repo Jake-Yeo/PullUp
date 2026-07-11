@@ -5,6 +5,7 @@
   "scripts": {
     "test": "mocha",
     "test:coverage": "c8 mocha",
+    "test:api": "powershell -ExecutionPolicy Bypass -File ./test/run-api-test.ps1",
     "start": "node server.js"
   },
   "type": "module",

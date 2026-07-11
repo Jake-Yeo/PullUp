@@ -1,4 +1,4 @@
-# PullUp manual API test runner (test-plan.md §5)
+# PullUp API test runner (test-plan.md §5) — requires Docker stack at localhost:4000
 $Base = "http://localhost:4000"
 $Pass = 0
 $Fail = 0

@@ -215,7 +215,13 @@ Expected output: Mocha reporter summary with passing tests and zero failures. Co
 npm run test:coverage
 ```
 
-Tests run against an in-memory MongoDB — **Docker is not required** for `npm test`. For full 40-case API regression, continue using the `.http` suites (§4.1) or `test/run-manual-tests.ps1` against a running Docker stack.
+Tests run against an in-memory MongoDB — **Docker is not required** for `npm test`. For full 40-case API regression against a running Docker stack:
+
+```bash
+npm run test:api
+```
+
+Or continue using the `.http` suites (§4.1) or `test/run-api-test.ps1` directly.
 
 **Current status:** `npm test` runs 17 automated cases (unit + integration). Circles, friends, RSVPs, and invitations remain in the manual suites until follow-up issues port test-plan §5.2–§5.5.
 
