@@ -1,5 +1,5 @@
 import { isMockApiEnabled } from '../../api/createPullup';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useSelector } from 'react-redux'
 import { MOCK_FRIENDS, MOCK_SOCIAL_CIRCLES, MOCK_USER } from '../../lib/mockUser'
 import { getFriends } from '../../redux/friend/friendActions'
@@ -32,7 +32,6 @@ function EditPullupModal() {
 
   const activePullupId = modalData?.pullupId
   const pullups = useSelector((state: any) => state.pullup.pullups)
-  const currentUser = useSelector((state: any) => state.user.currentUser)
 
   const currentPullup = pullups.find(
     (pullup: any) => String(pullup._id) === String(activePullupId),
