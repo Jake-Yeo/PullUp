@@ -73,9 +73,9 @@ function ProfilePage() {
         variant: 'success',
         autoDismiss: true,
       })
-    } catch (error: any) {
+    } catch (error) {
       showToast({
-        message: error.message ?? 'Something went wrong while updating your profile.',
+        message: error ?? 'Something went wrong while updating your profile.',
         variant: 'error',
         autoDismiss: false,
       })

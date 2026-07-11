@@ -66,7 +66,7 @@ const OnboardingPage = () => {
         } catch (error: any) {
             console.error(error);
             showToast({
-                message: "Failed to create profile. Please try again.",
+                message: error,
                 variant: 'error',
                 autoDismiss: true,
             })

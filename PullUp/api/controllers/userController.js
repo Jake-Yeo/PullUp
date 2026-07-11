@@ -18,11 +18,22 @@ export const createUser = async (req, res) => {
         }
 
         const existingUser = await User.findOne({
-            $or: [{ authId }, { email }]
+            $or: [
+                { authId },
+                { email: { $regex: new RegExp(`^${email}$`, 'i') } }
+            ]
         });
 
         if (existingUser) {
-            return res.status(409).json({ error: "A user with this Auth0 ID or email already exists" });
+            return res.status(409).json({ error: "Error your email is already connect to an account." });
+        }
+
+        const existingUsername = await User.findOne({
+            username: { $regex: new RegExp(`^${username}$`, 'i') }
+        });
+
+        if (existingUsername) {
+            return res.status(409).json({ error: "Error username already exists." });
         }
 
         const user = new User({
@@ -67,9 +78,23 @@ export const updateUser = async (req, res) => {
 
         // Check email is not used by another user
         if (update.email) {
-            const existing = await User.findOne({ email: update.email.toLowerCase(), _id: { $ne: user_id } });
+            const existing = await User.findOne({
+                email: update.email,
+                _id: { $ne: user_id }
+            }).collation({ locale: 'en', strength: 2 });
             if (existing) {
                 return res.status(409).json({ error: "Email already in use" });
+            }
+        }
+
+        if (update.username) {
+            const existingUsername = await User.findOne({
+                username: update.username,
+                _id: { $ne: user_id }
+            }).collation({ locale: 'en', strength: 2 });
+
+            if (existingUsername) {
+                return res.status(409).json({ error: "Error username already exists." });
             }
         }
 
