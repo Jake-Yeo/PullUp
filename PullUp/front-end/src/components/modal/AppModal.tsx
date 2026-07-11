@@ -24,20 +24,6 @@ function AppModal({
       fullWidth
     >
 
-      <IconButton
-        aria-label="Close"
-        onClick={onClose}
-        className="appModalCloseButton"
-        sx={{
-          position: 'absolute',
-          top: 8,
-          right: 8,
-          fontSize: 20,
-        }}
-      >
-        ×
-      </IconButton>
-
       <DialogTitle>{title}</DialogTitle>
 
       <DialogContent>{children}</DialogContent>
