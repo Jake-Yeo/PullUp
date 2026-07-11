@@ -2,9 +2,9 @@ import Circle from '../components/circle/Circle.js'
 import CreateCircleButton from '../components/circle/CreateCircleButton.js'
 import AddFriendButton from '../components/friend/AddFriendButton.js'
 import FriendCard from '../components/friend/FriendCard.js'
-import FriendInvite from '../components/friend/FriendInvite.js'
+import FriendRequest from '../components/friend/FriendRequest.js'
 
-import { useState, useEffect } from 'react'
+import { useEffect } from 'react'
 import { useSelector } from 'react-redux'
 import { getFriends, getFriendRequests } from '../redux/friend/friendActions.js'
 import { getSocialCircles } from '../redux/socialcircle/socialCircleActions.js'
@@ -15,7 +15,8 @@ import { useModal } from '../components/modal/ModalContext.js'
 
 function FriendsPage() {
   const { _id: userId, friends, socialCircles: circles } = useSelector((state: any) => state.user.currentUser)
-  const friendRequests = useSelector((state: any) => state.friend.incomingRequests)
+  const incomingFriendRequests = useSelector((state: any) => state.friend.incomingRequests)
+  const outgoingFriendRequests = useSelector((state: any) => state.friend.outgoingRequests)
   const { openModal } = useModal()
 
   // Get friends list, circles, and friend requests for given user 
@@ -28,6 +29,9 @@ function FriendsPage() {
     getSocialCircles(userId)
     getFriendRequests(userId, 'incoming')
   }, [userId])
+
+  console.log('outgoingFriendRequests:', outgoingFriendRequests)
+
 
   return (
     <>
@@ -58,30 +62,49 @@ function FriendsPage() {
             <p className='emptyMsg'>No friends added</p>
             :
             friends.map((friend: any) => (
-              <FriendCard 
-                key={friend._id} 
-                name={friend.name} 
+              <FriendCard
+                key={friend._id}
+                name={friend.name}
                 onClick={() => openModal("manageFriend", {
                   friendId: friend._id,
                   friendName: friend.name,
-                })} 
+                })}
               /> // TODO: Update interface in FriendCard.tsx when adding img prop
             ))}
         </div>
       </div>
 
-      {friendRequests.length > 0 &&
-        <div className='newSection friendRequests'>
-          <h1>Friend Requests</h1>
-
-          {/* TODO: get friend requests list for user from api and dynamically render */}
+      <div className='newSection friendRequests'>
+        <h1>Incoming Friend Requests</h1>
+        {incomingFriendRequests.length === 0 ?
+          <h2>No incoming friend requests</h2> :
           <div className="friendsGrid">
-            {friendRequests.map((request: any) => (
-              <FriendInvite key={request._id} name={request.requesterId.name} />  // TODO: Update interface in FriendInvite.tsx when adding img prop
+            {incomingFriendRequests.map((request: any) => (
+              <FriendRequest
+                key={request._id}
+                name={request.requesterId.name}
+                type="incoming"
+                requestId={request._id} />  // TODO: Update interface in FriendRequest.tsx when adding img prop
             ))}
           </div>
-        </div>
-      }
+        }
+      </div>
+
+      <div className='newSection friendRequests'>
+        <h1>Outgoing Friend Requests</h1>
+        {outgoingFriendRequests.length === 0 ? 
+          <h2>No outgoing friend requests</h2> : 
+          <div className="friendsGrid">
+            {outgoingFriendRequests.map((request: any) => (
+              <FriendRequest
+                key={request._id}
+                name={request.requesteeId.name}
+                type="outgoing"
+                requestId={request._id} />  // TODO: Update interface in FriendRequest.tsx when adding img prop
+            ))}
+          </div>
+        }
+      </div>
     </>
   )
 }

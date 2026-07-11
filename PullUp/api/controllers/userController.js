@@ -399,7 +399,8 @@ export const sendFriendRequest = async (req, res) => {
             requesterId: user_id
         });
 
-        const savedRequest = await newFriendRequest.save();
+        const savedRequest = (await newFriendRequest.save())
+        await savedRequest.populate('requesteeId requesterId', 'name');
         res.status(201).json(savedRequest);
     } catch (error) {
         res.status(500).json({ error: error.message });
