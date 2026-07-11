@@ -48,7 +48,7 @@ const PullupDetailsForm = ({
     <div className="pullup-details-container">
       <div className="pullup-header">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-          <h1>{pullup.title || "Untitled Pullup"}</h1>
+          <h1 className='pullup-title'>{pullup.title || "Untitled Pullup"}</h1>
           {isHost && (
             <button className="edit-button-icon" onClick={onEdit} aria-label="Edit Event">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="grey" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -107,14 +107,15 @@ const PullupDetailsForm = ({
           <img src={locationPinIcon}/>
           
           <div className="info-text">
-            <p>{locationString}</p>
+            <p className='pullup-location'>{locationString}</p>
           </div>
         </div>
       </div>
 
     {pullup.description && (
       <div className="pullup-section description-section">
-        <p>{pullup.description}</p>
+        <h2>Description</h2>
+        <p className='pullup-description'>{pullup.description}</p>
       </div>
     )}
 
