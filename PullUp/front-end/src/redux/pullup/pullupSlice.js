@@ -3,9 +3,9 @@ import * as pullupApi from "../../api/pullups";
 
 export const createPullupThunk = createAsyncThunk(
     "pullup/createPullup",
-    async ({ title, pullupDate, allowPlusOnes, description, lat, lng, creator, invitees }, thunkAPI) => {
+    async ({ title, pullupDate, allowPlusOnes, description, location, creator, invitees }, thunkAPI) => {
         try {
-            const response = await pullupApi.createPullup(title, pullupDate, allowPlusOnes, description, lat, lng, creator, invitees);
+            const response = await pullupApi.createPullup(title, pullupDate, allowPlusOnes, description, location, creator, invitees);
             const pullupId = response.id;
             const pullup = await pullupApi.getPullup(pullupId);
             return pullup;
@@ -28,9 +28,9 @@ export const getPullupThunk = createAsyncThunk(
 
 export const updatePullupThunk = createAsyncThunk(
     "pullup/updatePullup",
-    async ({ pullupId, title, pullupDate, allowPlusOnes, description, lat, lng }, thunkAPI) => {
+    async ({ pullupId, title, pullupDate, allowPlusOnes, description, location }, thunkAPI) => {
         try {
-            return await pullupApi.updatePullup(pullupId, title, pullupDate, allowPlusOnes, description, lat, lng);
+            return await pullupApi.updatePullup(pullupId, title, pullupDate, allowPlusOnes, description, location);
         } catch (error) {
             return thunkAPI.rejectWithValue(error.message);
         }

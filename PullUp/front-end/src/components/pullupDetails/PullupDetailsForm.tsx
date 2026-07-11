@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react';
 import './PullupDetailsForm.css';
-import InviteButton from './InviteButton.js'
-import InviteModal from './InviteModal.js';
+import InviteButton from './InviteButton'
+import InviteModal from './InviteModal';
+import PullupLocationMap from '../location/PullupLocationMap';
 import RsvpButton from '../pullup/RsvpButton';
+import { formatLocationLabel, hasCoordinates } from '../../lib/locationTypes';
 
 import calendarIcon from '../../assets/icons/calendar.svg'
 import locationPinIcon from '../../assets/icons/location-pin.svg'
@@ -31,12 +32,8 @@ const PullupDetailsForm = ({
   const formattedDate = dateObject.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
   const formattedTime = dateObject.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 
-  // TODO: should be done in backend
-  // Use location representation or placeholder
-  const locationString = typeof pullup.location === 'string'
-    ? pullup.location
-    : pullup.location?.lat ? `${pullup.location.lat}, ${pullup.location.lng}`
-      : "Location not specified";
+  const locationString = formatLocationLabel(pullup.location);
+  const showMap = hasCoordinates(pullup.location);
 
   // Filter attendees: host sees all, others see only RSVP'd
   const displayAttendees = isHost
@@ -96,7 +93,7 @@ const PullupDetailsForm = ({
         <h2>Pullup details</h2>
 
         <div className="info-row">
-          <img src={calendarIcon} />
+          <img src={calendarIcon} alt="" />
           <div className="info-text">
             <p>{formattedDate}</p>
             <p>{formattedTime}</p>
@@ -104,10 +101,14 @@ const PullupDetailsForm = ({
         </div>
 
         <div className="info-row">
-          <img src={locationPinIcon}/>
-          
+          <img src={locationPinIcon} alt="" />
+
           <div className="info-text">
-            <p className='pullup-location'>{locationString}</p>
+            {showMap ? (
+              <PullupLocationMap location={pullup.location} />
+            ) : (
+              <p className='pullup-location'>{locationString}</p>
+            )}
           </div>
         </div>
       </div>

@@ -1,34 +1,22 @@
 // from https://www.geeksforgeeks.org/node-js/how-to-connect-express-application-to-mongodb-and-mysql/
-import express from 'express';
 import mongoose from 'mongoose';
-import cors from 'cors';
-import useRoutes from './startup/routes.js'
+import { createApp } from './app.js';
 
-const app = express()
-const PORT = 4000
-const mongoDBURL = process.env.MONGO_URI
-
-app.use(cors())
-app.use(express.json())
-
-useRoutes(app);
-
-app.use((err, req, res, next) => {
-    console.error(err);
-    res.status(500).json({ error: err.message })
-});
+const app = createApp();
+const PORT = 4000;
+const mongoDBURL = process.env.MONGO_URI;
 
 mongoose.connect(mongoDBURL)
     .then(() => {
-        console.log('Connection Successful')
-        const server = app.listen(PORT, () => console.log(`Server started at port ${PORT}`))
+        console.log('Connection Successful');
+        const server = app.listen(PORT, () => console.log(`Server started at port ${PORT}`));
 
         process.on('SIGTERM', () => {
-            console.log('Received SIGTERM, server shutting down')
+            console.log('Received SIGTERM, server shutting down');
             server.close(() => {
-                mongoose.connection.close()
-                process.exit(0)
-            })
-        })
+                mongoose.connection.close();
+                process.exit(0);
+            });
+        });
     })
-    .catch((err) => console.error('Connection Error:', err))
+    .catch((err) => console.error('Connection Error:', err));

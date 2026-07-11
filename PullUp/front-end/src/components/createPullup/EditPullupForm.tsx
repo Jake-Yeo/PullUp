@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import type { PullupFormData } from '../../types/PullupFormData';
 import { formatForDateInput, formatForTimeInput, validatePullupForm, type FieldErrors } from '../../lib/validatePullupForm';
 import { moderatePullupContent } from '../../lib/moderatePullupContent'
+import { hasCoordinates } from '../../lib/locationTypes'
 import { updatePullup, updateInvitations } from '../../api/pullups';
 import { useToast } from '../toast/ToastProvider'
 
@@ -31,8 +32,7 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
   const [formData, setFormData] = useState<PullupFormData>({
     title: pullup.title,
     description: pullup.description ?? "",
-    location:
-      typeof pullup.location === "string" ? pullup.location : "",
+    location: hasCoordinates(pullup.location) ? pullup.location : null,
     date: formatForDateInput(date),
     time: formatForTimeInput(date),
     plusOneAllowed: pullup.allowPlusOnes,
@@ -73,15 +73,13 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
     setIsSubmitting(true)
 
     try {
-      // TODO: edit location
       await updatePullup(
         pullup._id,
         formData.title,
-        validation.parsedDate?.toISOString(),
+        validation.parsedDate!.toISOString(),
         formData.plusOneAllowed,
         formData.description,
-        undefined,
-        undefined
+        formData.location,
       )
 
       await updateInvitations(

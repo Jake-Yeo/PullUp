@@ -1,6 +1,6 @@
 import { createPullup, CreatePullupError, isMockApiEnabled } from '../../api/createPullup'
-import { formatForDateInput, formatForTimeInput, validatePullupForm, type FieldErrors, } from '../../lib/validatePullupForm'
-import { getAllFriendIds, getDefaultPullupTitle, } from '../../lib/mockUser'
+import { validatePullupForm, type FieldErrors, } from '../../lib/validatePullupForm'
+import { getAllFriendIds, } from '../../lib/mockUser'
 import { getFriends } from '../../redux/friend/friendActions'
 import { getSocialCircles } from '../../redux/socialcircle/socialCircleActions'
 import { moderatePullupContent } from '../../lib/moderatePullupContent'
@@ -48,12 +48,11 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
     title: '',
     date: '',
     time: '',
-    location: '',
+    location: null,
     description: '',
     plusOneAllowed: false,
     inviteeIds: isMockApiEnabled() ? getAllFriendIds() : [],
   })
-
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [step, setStep] = useState<'form' | 'invitees'>('form')

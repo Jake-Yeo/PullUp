@@ -1,13 +1,15 @@
-import { Schema } from "mongoose"; 
+import mongoose from "mongoose"; 
 
-const photoSchema = new Schema( //  TODO: stub for MVP. Finalize in future milestone
+const { Schema } = mongoose;
+
+const photoSchema = new Schema(
     {
         creator: {
             type: Schema.Types.ObjectId,
             required: true,
             ref: "User"
         },
-        s3FilePath: {
+        fileKey: {
             type: String,
             required: true,
             trim: true
@@ -19,4 +21,5 @@ const photoSchema = new Schema( //  TODO: stub for MVP. Finalize in future miles
     }
 );
 
+export const Photo = mongoose.model("Photo", photoSchema);
 export default photoSchema;

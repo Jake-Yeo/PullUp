@@ -1,5 +1,8 @@
 import mongoose from 'mongoose';
+import { randomUUID } from 'node:crypto';
+import { storageService } from '../services/s3StorageService.js';
 import { Pullup, Invitee } from '../models/Pullup.js';
+import {Photo} from '../models/Photo.js';
 import { moderatePullupFields } from '../utils/moderateContent.js';
 
 /**
@@ -85,15 +88,23 @@ export const getPullup = async (req, res) => {
  * Delete a pullup by ID
  */
 export const deletePullup = async (req, res) => {
-    try {    
-        // TODO (Post M2): This also needs to delete any subresources (e.g. photos so we don't have a memory leak kinda situation)
-        const pullup = req.pullup;
-
+    const deleteInvitees = async (invitees) => {
         const promises = [];
-        pullup.invitees.forEach(invitee => {
+        invitees.forEach(invitee => {
             promises.push(invitee.deleteOne());
         });
+        await Promise.all(promises);
+    }
 
+    const deletePhotos = async (photos) => {
+        await Promise.all(photos.map((photo) => storageService.deleteFile(photo.fileKey)));
+        await Photo.deleteMany({ _id: { $in: photos.map(photo => photo._id) } });
+    }
+
+    try {    
+        const pullup = await req.pullup.populate('photos');
+
+        const promises = [deleteInvitees(pullup.invitees), deletePhotos(pullup.photos)];
         await Promise.all(promises);
         const deleteResponse = await pullup.deleteOne();
         
@@ -288,3 +299,54 @@ export const updateInvitationRsvp = async (req, res) => {
         return res.status(500).json({ error: error.message });
     }
 };
+
+/**
+ * Get a collection of presigned URLs to an album for a particular Pullup
+ */
+export const getPullupPhotos = async (req, res) => {
+    try {
+        const pullup = req.pullup;
+        const ttl = 300; // ttl for presignedURL in seconds
+        
+        const validPhotos = await Photo.find({ _id: { $in: pullup.photos } });
+        const photos = await Promise.all(
+            validPhotos.map(async (photo) => {            
+                return {
+                    id: photo._id,
+                    creator: photo.creator,
+                    presignedUrl: await storageService.getDownloadUrl(photo.fileKey, ttl),
+                };
+            }));
+
+        return res.status(200).json(photos);
+    } catch (error) {
+        return res.status(500).json({ error: error.message });
+    }
+}
+
+/**
+ * Upload a photo to a particular Pullup
+ * @returns a presigned URL to upload the photo
+ */
+export const uploadPullupPhoto = async (req, res) => {
+    try {
+        const pullup = req.pullup;
+        const { mimeType, creator } = req.body;
+        const fileKey = `${randomUUID()}.${storageService.getFileExtension(mimeType)}`;
+        const photo = await Photo.create({
+            creator,
+            fileKey,
+        });
+
+        pullup.photos.push(photo._id);
+
+        await pullup.save();
+
+        const ttl = 120; // ttl for presignedURL in seconds
+        const presignedUrl = await storageService.getUploadUrl(fileKey, ttl, mimeType);
+
+        return res.status(201).json({ id: photo._id, presignedUrl });
+    } catch (error) {
+        return res.status(500).json({ error: error.message });
+    }
+}

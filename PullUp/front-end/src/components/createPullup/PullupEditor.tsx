@@ -8,15 +8,14 @@ import dayjs from 'dayjs'
 import Box from '@mui/material/Box'
 import Checkbox from '@mui/material/Checkbox'
 import FormControlLabel from '@mui/material/FormControlLabel'
-import InputAdornment from '@mui/material/InputAdornment'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 
 import InviteePreview from '../invitee/InviteePreview'
+import LocationPicker from '../location/LocationPicker'
 
 import calendarIcon from '../../assets/icons/calendar.svg'
 import clockIcon from '../../assets/icons/clock.svg'
-import locationPinIcon from '../../assets/icons/location-pin.svg'
 
 interface PullupEditorProps {
   formData: PullupFormData;
@@ -94,31 +93,18 @@ function PullupEditor({
       <Box className="createWhenWhereRow">
         <div className='pullupField pullupLocation'>
           <h2>Location</h2>
-          <TextField
+          <LocationPicker
             id="pullup-location"
             value={formData.location}
-            onChange={(event) =>
+            onChange={(location) =>
               setFormData((prev) => ({
                 ...prev,
-                location: event.target.value,
+                location,
               }))
             }
             disabled={isSubmitting}
-            fullWidth
-            slotProps={{
-              input: {
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <Box
-                      component="img"
-                      src={locationPinIcon}
-                      alt=""
-                      sx={{ width: 20, height: 20, mr: "0px" }}
-                    />
-                  </InputAdornment>
-                ),
-              },
-            }}
+            placeholder="Add location"
+            label=""
           />
         </div>
         

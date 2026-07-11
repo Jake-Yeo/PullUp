@@ -12,6 +12,11 @@ dist
 dist-ssr
 *.local
 
+# Local env files (contain secrets like VITE_GOOGLE_MAPS_API_KEY)
+.env
+.env.*
+!.env.example
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

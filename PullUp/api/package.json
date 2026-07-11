@@ -3,16 +3,28 @@
   "version": "1.0.0",
   "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "mocha",
+    "test:coverage": "c8 mocha",
+    "test:api": "powershell -ExecutionPolicy Bypass -File ./test/run-api-test.ps1",
     "start": "node server.js"
   },
   "type": "module",
   "author": "",
   "license": "MIT",
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1076.0",
+    "@aws-sdk/s3-presigned-post": "^3.1081.0",
+    "@aws-sdk/s3-request-presigner": "^3.1081.0",
     "bad-words": "^4.0.0",
     "cors": "^2.8.6",
     "express": "^5.2.1",
     "mongoose": "^9.7.0"
+  },
+  "devDependencies": {
+    "c8": "^11.0.0",
+    "chai": "^6.2.2",
+    "mocha": "^11.7.6",
+    "mongodb-memory-server": "^11.2.0",
+    "supertest": "^7.2.2"
   }
 }
