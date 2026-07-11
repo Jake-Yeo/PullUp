@@ -143,3 +143,19 @@ export const updateInvitationRsvp = async (pullupId: string, invitationId: strin
   if (!response.ok) await handleError(response, 'Failed to update RSVP')
   return response.json()
 }
+
+export const updateInvitations = async (
+  pullupId: string,
+  originalInviteeIds: string[],
+  updatedInviteeIds: string[],
+) => {
+  const addedInvitees = updatedInviteeIds.filter((id) => !originalInviteeIds.includes(id))
+  const removedInvitees = originalInviteeIds.filter((id) => !updatedInviteeIds.includes(id))
+
+  if (addedInvitees.length > 0) {
+    await createInvitation(pullupId, addedInvitees)
+  }
+  if (removedInvitees.length > 0) {
+    await removeInvitations(pullupId, removedInvitees)
+  }
+}

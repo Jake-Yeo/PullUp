@@ -8,16 +8,27 @@
   margin-bottom: 24px;
 }
 
-/* TODO: next pr for edit modals */
+.pullup-header .pullup-title,
+.pullup-section .pullup-description,
+.pullup-section .pullup-location {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.pullup-section .pullup-location {
+  line-height: 1;
+}
+
 .edit-button-icon {
   background: none;
   border: none;
-  color: #666;
   cursor: pointer;
-  padding: 4px;
+  padding-left: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
+  position: relative;
   border-radius: 50%;
   transition: background-color 0.2s, color 0.2s;
 }

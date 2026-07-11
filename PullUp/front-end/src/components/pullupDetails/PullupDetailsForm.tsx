@@ -1,19 +1,15 @@
-import { useState, useEffect } from 'react';
 import './PullupDetailsForm.css';
 import InviteButton from './InviteButton'
 import InviteModal from './InviteModal';
-import LocationPicker from '../location/LocationPicker';
 import PullupLocationMap from '../location/PullupLocationMap';
-import { updatePullup } from '../../redux/pullup/pullupActions';
 import RsvpButton from '../pullup/RsvpButton';
-import { formatLocationLabel, hasCoordinates, type PullupLocation } from '../../lib/locationTypes';
+import { formatLocationLabel, hasCoordinates } from '../../lib/locationTypes';
 
 import calendarIcon from '../../assets/icons/calendar.svg'
 import locationPinIcon from '../../assets/icons/location-pin.svg'
 
 interface PullupDetailsFormProps {
   pullup: any;
-  onInviteFriend: () => void;
   onEdit: () => void;
   onInvite: () => void;
   onRsvp: (nextRsvp: boolean) => Promise<void>;
@@ -21,16 +17,8 @@ interface PullupDetailsFormProps {
   isGoing: boolean;
 }
 
-function toEditableLocation(location: unknown): PullupLocation | null {
-  if (hasCoordinates(location)) {
-    return location
-  }
-  return null
-}
-
 const PullupDetailsForm = ({
   pullup,
-  onInviteFriend,
   onEdit,
   onInvite,
   onRsvp,
@@ -38,60 +26,14 @@ const PullupDetailsForm = ({
   isGoing,
 } : PullupDetailsFormProps) => {
 
-  const [isEditing, setIsEditing] = useState(false);
-
-  const [editTitle, setEditTitle] = useState('');
-  const [editDate, setEditDate] = useState('');
-  const [editTime, setEditTime] = useState('');
-  const [editLocation, setEditLocation] = useState<PullupLocation | null>(null);
-  const [editDescription, setEditDescription] = useState('');
-
-  useEffect(() => {
-    if (pullup) {
-      const dateObj = new Date(pullup.pullupDate || Date.now());
-      setEditTitle(pullup.title || '');
-      setEditDate(dateObj.toISOString().split('T')[0]);
-      const timeStr = dateObj.toTimeString().substring(0, 5);
-      setEditTime(timeStr);
-      setEditLocation(toEditableLocation(pullup.location));
-      setEditDescription(pullup.description || '');
-    }
-  }, [pullup]);
-
   if (!pullup) return <div className="pullup-details-container">Loading...</div>;
 
   const dateObject = new Date(pullup.pullupDate || Date.now());
   const formattedDate = dateObject.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
   const formattedTime = dateObject.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 
-  const onEditClick = () => {
-    const helper = async () => {
-      if (isEditing) {
-        try {
-          const combinedDateTime = new Date(`${editDate}T${editTime}`).toISOString();
-
-          await updatePullup(
-            pullup._id,
-            editTitle,
-            combinedDateTime,
-            pullup.allowPlusOnes,
-            editDescription,
-            editLocation,
-          );
-
-          setIsEditing(false);
-        } catch (error) {
-          console.error("Failed to update pullup:", error);
-        }
-      } else {
-        setIsEditing(true);
-      }
-    }
-    helper();
-  }
-
   const locationString = formatLocationLabel(pullup.location);
-  const showLocation = isEditing || hasCoordinates(pullup.location);
+  const showMap = hasCoordinates(pullup.location);
 
   // Filter attendees: host sees all, others see only RSVP'd
   const displayAttendees = isHost
@@ -99,32 +41,17 @@ const PullupDetailsForm = ({
     : pullup.invitees?.filter((i : any) => i.rsvp);
 
 
-  // TODO: fix editing stuff
   return (
     <div className="pullup-details-container">
       <div className="pullup-header">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-          {isEditing ? (
-            <input
-              value={editTitle}
-              onChange={(e) => setEditTitle(e.target.value)}
-              style={{ fontSize: '20px', fontWeight: 700, width: '100%', marginBottom: '8px', padding: '4px', border: '1px solid #ccc', borderRadius: '4px', backgroundColor: 'white', color: 'black' }}
-            />
-          ) : (
-            <h1>{pullup.title || "Untitled Pullup"}</h1>
-          )}
+          <h1 className='pullup-title'>{pullup.title || "Untitled Pullup"}</h1>
           {isHost && (
-            <button className="edit-button-icon" onClick={onEditClick} aria-label="Edit Event">
-              {isEditing ? (
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="green" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <polyline points="20 6 9 17 4 12"></polyline>
-                </svg>
-              ) : (
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                </svg>
-              )}
+            <button className="edit-button-icon" onClick={onEdit} aria-label="Edit Event">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="grey" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+              </svg>
             </button>
           )}
         </div>
@@ -168,55 +95,29 @@ const PullupDetailsForm = ({
         <div className="info-row">
           <img src={calendarIcon} alt="" />
           <div className="info-text">
-            {isEditing ? (
-              <>
-                <input type="date" value={editDate} onChange={(e) => setEditDate(e.target.value)} style={{ marginBottom: '4px', padding: '2px', border: '1px solid #ccc', borderRadius: '4px', backgroundColor: 'white', color: 'black' }} />
-                <input type="time" value={editTime} onChange={(e) => setEditTime(e.target.value)} style={{ padding: '2px', border: '1px solid #ccc', borderRadius: '4px', backgroundColor: 'white', color: 'black' }} />
-              </>
-            ) : (
-              <>
-                <p>{formattedDate}</p>
-                <p>{formattedTime}</p>
-              </>
-            )}
+            <p>{formattedDate}</p>
+            <p>{formattedTime}</p>
           </div>
         </div>
 
-        {showLocation && (
-          <div className="info-row">
-            <img src={locationPinIcon} alt="" />
+        <div className="info-row">
+          <img src={locationPinIcon} alt="" />
 
-            <div className="info-text">
-              {isEditing ? (
-                <LocationPicker
-                  value={editLocation}
-                  onChange={setEditLocation}
-                  placeholder="Add location"
-                  label=""
-                />
-              ) : hasCoordinates(pullup.location) ? (
-                <PullupLocationMap location={pullup.location} />
-              ) : (
-                <p>{locationString}</p>
-              )}
-            </div>
+          <div className="info-text">
+            {showMap ? (
+              <PullupLocationMap location={pullup.location} />
+            ) : (
+              <p className='pullup-location'>{locationString}</p>
+            )}
           </div>
-        )}
+        </div>
       </div>
 
-    {(pullup.description || isEditing) && (
-    <div className="pullup-section description-section">
-      {isEditing ? (
-        <textarea
-          value={editDescription}
-          onChange={(e) => setEditDescription(e.target.value)}
-          style={{ width: '100%', minHeight: '60px', fontFamily: 'inherit', resize: 'vertical', padding: '8px', border: '1px solid #ccc', borderRadius: '4px', boxSizing: 'border-box', backgroundColor: 'white', color: 'black' }}
-          placeholder="Description"
-        />
-      ) : (
-        <p>{pullup.description}</p>
-      )}
-    </div>
+    {pullup.description && (
+      <div className="pullup-section description-section">
+        <h2>Description</h2>
+        <p className='pullup-description'>{pullup.description}</p>
+      </div>
     )}
 
     {!isHost && (

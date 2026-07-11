@@ -1,4 +1,4 @@
-import { useModal } from '../modal/ModalContext';
+import { useModal, MODALS } from '../modal/ModalContext';
 import './PullupDetailsForm.css';
 
 interface InviteButtonProps {
@@ -12,7 +12,7 @@ export default function InviteButton({isGoing} : InviteButtonProps) {
   return (
     <button
       className="invite-button"
-      onClick={() => openModal('invitePlusOne')}
+      onClick={() => openModal(MODALS.INVITE_PLUS_ONE)}
       disabled={!isGoing}
       title={!isGoing ? "You must RSVP before you can invite a plus-one" : "Forward this invite to one of your friends"}
     >
