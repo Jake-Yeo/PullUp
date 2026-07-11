@@ -3,11 +3,11 @@ import CreatePullupForm from './CreatePullupForm'
 import AppModal from '../modal/AppModal'
 
 function CreatePullupModal() {
-  const { activeModal, closeModal, notifyPullupCreated } = useModal();
+  const { activeModal, closeModal, notifyPullupAction } = useModal();
   const isOpen = (activeModal === MODALS.CREATE_PULLUP);
 
   const handleSuccess = () => {
-    notifyPullupCreated()
+    notifyPullupAction()
     closeModal()
   }
 

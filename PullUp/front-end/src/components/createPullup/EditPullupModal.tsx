@@ -27,7 +27,7 @@ function normalizeSocialCircles(circles: any[]) {
 }
 
 function EditPullupModal() {
-  const { activeModal, modalData, closeModal } = useModal()
+  const { activeModal, modalData, closeModal, notifyPullupAction } = useModal()
   const isOpen = (activeModal === MODALS.EDIT_PULLUP)
 
   const activePullupId = modalData?.pullupId
@@ -51,6 +51,11 @@ function EditPullupModal() {
     [rawCircles],
   )
 
+  const handleSuccess = () => {
+    notifyPullupAction()
+    closeModal()
+  }
+
   useEffect(() => {
     if (isMockApiEnabled() || !userId) return
     getFriends(userId)
@@ -69,7 +74,7 @@ function EditPullupModal() {
       friends={friends}
       socialCircles={socialCircles}
       onCancel={closeModal}
-      onSuccess={closeModal}
+      onSuccess={handleSuccess}
     />
 
     </AppModal>

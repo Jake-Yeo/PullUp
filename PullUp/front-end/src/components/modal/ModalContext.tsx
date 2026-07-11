@@ -29,7 +29,7 @@ export function ModalProvider({ children } : any) {
     setModalData(null)
   }, [])
 
-  const notifyPullupCreated = useCallback(() => {
+  const notifyPullupAction = useCallback(() => {
     setPullupsRefreshKey((key) => key + 1)
   }, [])
 
@@ -40,9 +40,9 @@ export function ModalProvider({ children } : any) {
       openModal,
       closeModal,
       pullupsRefreshKey,
-      notifyPullupCreated,
+      notifyPullupAction,
     }),
-    [activeModal, modalData, openModal, closeModal, pullupsRefreshKey, notifyPullupCreated],
+    [activeModal, modalData, openModal, closeModal, pullupsRefreshKey, notifyPullupAction],
   )
 
   return (
