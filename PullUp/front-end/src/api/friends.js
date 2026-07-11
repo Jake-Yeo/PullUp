@@ -22,8 +22,8 @@ export const getFriends = async (userId) => {
     return response.json();
 };
 
-export const sendFriendRequest = async (userId, friendId) => {
-    const response = await secureFetch(`${API_URL}/users/${userId}/friends/${friendId}`, {
+export const sendFriendRequest = async (userId, friendUsername) => {
+    const response = await secureFetch(`${API_URL}/users/${userId}/friends/${friendUsername}`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",

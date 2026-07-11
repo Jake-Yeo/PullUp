@@ -17,9 +17,9 @@ export const getFriendsThunk = createAsyncThunk(
 
 export const sendFriendRequestThunk = createAsyncThunk(
     "friend/sendFriendRequest",
-    async ({ userId, friendId }, thunkAPI) => {
+    async ({ userId, friendUsername }, thunkAPI) => {
         try {
-            return await friendApi.sendFriendRequest(userId, friendId);
+            return await friendApi.sendFriendRequest(userId, friendUsername);
         } catch (error) {
             return thunkAPI.rejectWithValue(error.message);
         }

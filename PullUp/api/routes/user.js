@@ -69,8 +69,8 @@ router.delete("/:user_id/social_circles/:social_circle_id", userController.delet
 // GET /users/:user_id/friends - List all friends for a user
 router.get("/:user_id/friends", userController.getFriends);
 
-// POST /users/:user_id/friends/:friend_id - Send a friend request to a user
-router.post("/:user_id/friends/:friend_id", userController.sendFriendRequest);
+// POST /users/:user_id/friends/:friend_username - Send a friend request to a user
+router.post("/:user_id/friends/:friend_username", userController.sendFriendRequest);
 
 // DELETE /users/:user_id/friends/:friend_id - Remove a friend
 router.delete("/:user_id/friends/:friend_id", userController.removeFriend);

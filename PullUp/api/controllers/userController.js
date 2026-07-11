@@ -442,9 +442,23 @@ export const sendFriendRequest = async (req, res) => {
     try {
 
         const user_id = req.validatedUserId;
-        const { friend_id } = req.params;
+        const { friend_username } = req.params;
 
-        if (user_id === friend_id) {
+        if (!friend_username) {
+            return res.status(400).json({ error: "Missing friend username" });
+        }
+
+        const friend = await User.findOne({
+            username: { $regex: new RegExp(`^${friend_username}$`, 'i') }
+        });
+
+        if (!friend) {
+            return res.status(404).json({ error: "Friend does not exist" });
+        }
+
+        const friend_id = friend._id;
+
+        if (user_id === friend_id.toString()) {
             return res.status(400).json({ error: "Cannot send friend request to yourself" });
         }
 

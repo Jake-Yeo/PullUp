@@ -99,23 +99,23 @@ export const validateUserOwnership = async (req, res, next) => {
         const tokenAuthId = req.auth?.payload?.sub; 
 
         if (!tokenAuthId) {
-            return res.status(401).json({ message: "Unauthorized: Invalid or missing token payload." });
+            return res.status(401).json({ error: "Unauthorized: Invalid or missing token payload." });
         }
 
         const user = await User.findById(user_id);
 
         if (!user) {
-            return res.status(404).json({ message: "User not found." });
+            return res.status(404).json({ error: "User not found." });
         }
 
         if (user.authId !== tokenAuthId) {
-            return res.status(403).json({ message: "Forbidden: You do not have permission to modify this resource." });
+            return res.status(403).json({ error: "Forbidden: You do not have permission to modify this resource." });
         }
 
         next();
     } catch (error) {
         console.error("Ownership validation error:", error);
-        return res.status(500).json({ message: "Internal server error during authorization verification." });
+        return res.status(500).json({ error: "Internal server error during authorization verification." });
     }
 };
 
@@ -129,31 +129,31 @@ export const validatePullupOwnership = async (req, res, next) => {
         const tokenAuthId = req.auth?.payload?.sub;
 
         if (!tokenAuthId) {
-            return res.status(401).json({ message: "Unauthorized: Invalid or missing token payload." });
+            return res.status(401).json({ error: "Unauthorized: Invalid or missing token payload." });
         }
 
         if (!pullup_id) {
-            return res.status(400).json({ message: "Bad Request: Missing pullup ID parameter." });
+            return res.status(400).json({ error: "Bad Request: Missing pullup ID parameter." });
         }
 
         const user = await User.findOne({ authId: tokenAuthId });
         if (!user) {
-            return res.status(404).json({ message: "Authenticated user context not found in database." });
+            return res.status(404).json({ error: "Authenticated user context not found in database." });
         }
 
         const pullup = await Pullup.findById(pullup_id);
         if (!pullup) {
-            return res.status(404).json({ message: "Pullup not found." });
+            return res.status(404).json({ error: "Pullup not found." });
         }
 
         if (!pullup.creator.equals(user._id)) {
-            return res.status(403).json({ message: "Forbidden: You are not the creator of this pullup." });
+            return res.status(403).json({ error: "Forbidden: You are not the creator of this pullup." });
         }
 
         next();
     } catch (error) {
         console.error("Pullup ownership validation error:", error);
-        return res.status(500).json({ message: "Internal server error during ownership verification." });
+        return res.status(500).json({ error: "Internal server error during ownership verification." });
     }
 };
 /**
