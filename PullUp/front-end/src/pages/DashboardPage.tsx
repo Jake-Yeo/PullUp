@@ -18,9 +18,9 @@ import Sidebar from '../components/layout/Sidebar'
 import './DashboardPage.css'
 import '../components/Button.css'
 
-function DashboardPage() {  
+function DashboardPage() {
   const { _id: userId, friends, socialCircles: circles } = useSelector(
-    (state : any) => state.user.currentUser,
+    (state: any) => state.user.currentUser,
   )
   const { openDetailsModal } = usePullupDetailsModal()
   const { upcoming, loading, error } = useUserPullups(DEV_USER_ID)
@@ -73,17 +73,17 @@ function DashboardPage() {
 
             <div className='box vertScroll' style={{ gridArea: 'box-3' }}>
               <h1>Friends</h1>
-
-              {/* TODO: remove message once ts migration is done and moved frineds/circles to separate list componenet */}
-              <p className='emptyMsg'>No friends or circles added</p>
-
-              {/* <div className="friendsDashboardHeader">
+              <div className="friendsDashboardHeader">
                 <h2>My Circles</h2>
                 <CreateCircleButton label="Create" />
               </div>
               <div className="circlesContainerDashboard">
-                {circles.map((circle) => (
-                  <Circle key={circle._id} name={circle.name} />
+                {circles.map((circle: any) => (
+                  <Circle
+                    key={circle._id}
+                    id={circle._id}
+                    name={circle.name}
+                    members={circle.members} />
                 ))}
               </div>
               <h2>My Friends</h2>
@@ -92,11 +92,11 @@ function DashboardPage() {
                   {friends.length === 0 ?
                     <h1>No friends yet</h1>
                     :
-                    friends.map((friend) => (
+                    friends.map((friend: any) => (
                       <FriendCard key={friend._id} name={friend.name} />
                     ))}
                 </div>
-              </div> */}
+              </div>
             </div>
           </div>
         </main>
