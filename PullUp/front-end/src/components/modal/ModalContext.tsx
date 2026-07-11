@@ -17,7 +17,7 @@ export function ModalProvider({ children } : any) {
   const [activeModal, setActiveModal] = useState<ModalName | null>(null)
   const [modalData, setModalData] = useState<any>(null)
   
-  // const [refreshKeys, setRefreshKeys] = useState({pullups: 0, circles: 0})
+  const [pullupsRefreshKey, setPullupsRefreshKey] = useState(0)
 
   const openModal = useCallback((name: ModalName, data?: any) => {
     setActiveModal(name)
@@ -29,17 +29,9 @@ export function ModalProvider({ children } : any) {
     setModalData(null)
   }, [])
 
-  // TODO: need to implement notify
-  // original
-  // const [pullupsRefreshKey, setPullupsRefreshKey] = useState(0)
-  // const notifyPullupCreated = useCallback(() => {
-  //   setPullupsRefreshKey((key) => key + 1)
-  // }, [])
-
-  // new
-  // const notify = useCallback(() => {
-  //   
-  // }, [])
+  const notifyPullupCreated = useCallback(() => {
+    setPullupsRefreshKey((key) => key + 1)
+  }, [])
 
   const value = useMemo(
     () => ({
@@ -47,11 +39,10 @@ export function ModalProvider({ children } : any) {
       modalData,
       openModal,
       closeModal,
-      // refreshKeys,
-      // notify,
+      pullupsRefreshKey,
+      notifyPullupCreated,
     }),
-    // [activeModal, modalData, openModal, closeModal, refreshKeys, notify],
-    [activeModal, modalData, openModal, closeModal],
+    [activeModal, modalData, openModal, closeModal, pullupsRefreshKey, notifyPullupCreated],
   )
 
   return (
