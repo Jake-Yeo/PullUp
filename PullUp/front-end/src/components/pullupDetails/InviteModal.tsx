@@ -3,9 +3,9 @@ import { isMockApiEnabled } from '../../api/createPullup';
 import { useEffect, useMemo, useState } from 'react';
 import InviteePicker from '../invitee/InviteePicker'
 
-
+import { useToast } from '../toast/ToastProvider';
 import { useSelector } from 'react-redux'
-import { MOCK_FRIENDS, MOCK_SOCIAL_CIRCLES, MOCK_USER } from '../../lib/mockUser'
+import { MOCK_FRIENDS, MOCK_USER } from '../../lib/mockUser'
 import { getFriends } from '../../redux/friend/friendActions'
 import AppModal from '../modal/AppModal'
 import { useModal, MODALS } from '../modal/ModalContext';
@@ -18,6 +18,8 @@ function normalizeFriends(users: any[]) {
 }
 
 function InviteModal() {
+  const { showToast } = useToast()
+
   const { activeModal, closeModal } = useModal()
   const isOpen = (activeModal === MODALS.INVITE_PLUS_ONE)
 
@@ -33,6 +35,20 @@ function InviteModal() {
     [rawFriends],
   )
 
+  const handleConfirm = (ids: string[]) => {
+    {/* TODO: send request after selection */}
+
+    setInviteeIds(ids);
+
+    showToast({
+      message: "Waiting for host to accept invitee.",
+      variant: 'success',
+      autoDismiss: true,
+    })
+
+    closeModal()
+  }
+
   useEffect(() => {
     if (isMockApiEnabled() || !userId) return
     getFriends(userId)
@@ -46,16 +62,12 @@ function InviteModal() {
     >
 
       {/* TODO: limit to 1 person only */}
-      {/* TODO: send request after selection */}
       <InviteePicker
         friends={friends}
         socialCircles={[]}
         selectedIds={inviteeIds}
         onCancel={closeModal}
-        onConfirm={(ids) => {
-          setInviteeIds(ids);
-          closeModal()
-        }}
+        onConfirm={handleConfirm}
       />
 
     </AppModal>
