@@ -10,7 +10,7 @@ import placeholder from '../../assets/placeholder.png'
 
 
 function PhotoCard() {
-  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null)
+  const [showActions, setShowActions] = useState(false)
 
   // TODO: get from db
   const [reactions, setReactions] = useState<Reaction[]>([
@@ -19,8 +19,12 @@ function PhotoCard() {
     { id: 'like', count: 6, }
   ])
 
-  const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
-    setAnchorEl(event?.currentTarget)
+  const handleMouseEnter = () => {
+    setShowActions(true)
+  }
+
+  const handleMouseLeave = () => {
+    setShowActions(false)
   }
 
   const handleReactionSelect = (selectedId: Reaction['id']) => {
@@ -54,20 +58,26 @@ function PhotoCard() {
 
   return (
     <div className='photoCard'>
+      <div
+        className='photoContainer'
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+      >
 
-      <div className='photoContainer'>
-        <img className="photoUpload" src={placeholder} onClick={handleClick}/>
+        <img className="photoUpload" src={placeholder} />
+
         <Reactions
           reactions={reactions}
         />
-      </div>
 
-      <ActionPopover 
-        anchorEl={anchorEl}
-        onClose={() => setAnchorEl(null)}
-        onReactionSelect={handleReactionSelect}
-        onDownload={handleDownload}
-      />
+        {showActions && (
+          <ActionPopover 
+            onReactionSelect={handleReactionSelect}
+            onDownload={handleDownload}
+          />
+        )}
+
+      </div>
     </div>
   )
 }

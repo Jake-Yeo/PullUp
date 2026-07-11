@@ -1,10 +1,11 @@
-.photoContainer {
-  position: relative;
-}
-
+/* Photo styling */
 .photoCard {
   display: inline-block;
+}
+
+.photoContainer {
   position: relative;
+  width: fit-content;
 }
 
 .photoUpload {
@@ -17,10 +18,18 @@
 
 /* Popover styling */
 .uploadActions {
+  position: absolute;
+  top: -24px;
+  left: 50%;
+  transform: translateX(-50%);
+
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 4px 8px;
+
+  background: white;
+  border-radius: 8px;
 }
 
 .actionDivider {

@@ -1,66 +1,46 @@
-import { Popover, Box } from '@mui/material'
+import { Box } from '@mui/material'
 import { REACTIONS, type Reaction, type ReactionId } from './reaction.ts'
 
 import downloadIcon from '../../assets/icons/download.svg'
 
 import './PhotoCard.css'
 
-interface ReactionPopoverProps {
-  anchorEl: HTMLElement | null;
-  onClose: () => void;
+interface ActionPopoverProps {
   onReactionSelect: (reaction: Reaction['id']) => void;
   onDownload: () => void;
 }
 
-const ReactionPopover = ({ anchorEl, onClose, onReactionSelect, onDownload } : ReactionPopoverProps) => {
-
+const ActionPopover = ({ onReactionSelect, onDownload } : ActionPopoverProps) => {
   const reactionOptions = Object.entries(REACTIONS)
 
   const handleDownloadClick = () => {
     onDownload()
-    onClose()
   }
 
   return (
-    <Popover
-      className='uploadActionPopover'
-      open={Boolean(anchorEl)}
-      anchorEl={anchorEl}
-      onClose={onClose}
-      anchorOrigin={{
-        vertical: 'top',
-        horizontal: 'center',
-      }}
-      transformOrigin={{
-        vertical: 'bottom',
-        horizontal: 'center',
-      }}
-    >
-      <Box className='uploadActions'>
-        <button className='downloadBtn' onClick={handleDownloadClick}>
-          <img src={downloadIcon}/>
-        </button>
+    <Box className='uploadActions'>
+      <button className='downloadBtn' onClick={handleDownloadClick}>
+        <img src={downloadIcon}/>
+      </button>
 
-        <div className='actionDivider'/>
+      <div className='actionDivider'/>
 
-        <div className='reactions'>
-          {reactionOptions.map(([id, emoji]) => (
-            <button
-              key={id}
-              className='reactionBtn'
-              onClick={() => {
-                onReactionSelect(id as ReactionId)
-                onClose()
-              }}
-            >
-              {emoji}
-            </button>
-          ))}
-        </div>
+      <div className='reactions'>
+        {reactionOptions.map(([id, emoji]) => (
+          <button
+            key={id}
+            className='reactionBtn'
+            onClick={() => {
+              onReactionSelect(id as ReactionId)
+            }}
+          >
+            {emoji}
+          </button>
+        ))}
+      </div>
 
       </Box>
-    </Popover>
   )
 }
 
-export default ReactionPopover
+export default ActionPopover
