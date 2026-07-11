@@ -11,16 +11,16 @@ import {
     updateInvitationRsvpThunk,
 } from "./pullupSlice";
 
-export const createPullup = async (title, pullupDate, allowPlusOnes, description, lat, lng, creator, invitees) => {
-    return await store.dispatch(createPullupThunk({ title, pullupDate, allowPlusOnes, description, lat, lng, creator, invitees })).unwrap();
+export const createPullup = async (title, pullupDate, allowPlusOnes, description, location, creator, invitees) => {
+    return await store.dispatch(createPullupThunk({ title, pullupDate, allowPlusOnes, description, location, creator, invitees })).unwrap();
 };
 
 export const getPullup = async (pullupId) => {
     return await store.dispatch(getPullupThunk(pullupId)).unwrap();
 };
 
-export const updatePullup = async (pullupId, title, pullupDate, allowPlusOnes, description, lat, lng) => {
-    return await store.dispatch(updatePullupThunk({ pullupId, title, pullupDate, allowPlusOnes, description, lat, lng })).unwrap();
+export const updatePullup = async (pullupId, title, pullupDate, allowPlusOnes, description, location) => {
+    return await store.dispatch(updatePullupThunk({ pullupId, title, pullupDate, allowPlusOnes, description, location })).unwrap();
 };
 
 export const deletePullup = async (pullupId) => {

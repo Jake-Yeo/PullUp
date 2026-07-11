@@ -1,6 +1,8 @@
 /* Desktop */
 .logo {
   width: 115px;
+  height: auto;
+  display: block;
   padding-bottom: 45px;
 }
 

@@ -82,9 +82,16 @@ db.photos.insertMany([{
 db.pullups.insertMany([{
     _id: pullup1Id,
     title: "Morning Run",
-    pullupDate: new Date("2026-06-25T10:00:00Z"),
+    pullupDate: new Date("2026-07-09T10:00:00Z"),
     allowPlusOnes: true,
     creator: user1Id,
+    location: {
+        lat: 49.2606,
+        lng: -123.246,
+        address: "6200 University Blvd, Vancouver, BC V6T 1Z4, Canada",
+        name: "UBC Bookstore",
+        placeId: "ChIJdemo-ubc-bookstore",
+    },
     invitees: [
         { inviteeId: user2Id, rsvp: false },
         { inviteeId: user1Id, rsvp: false },
@@ -98,6 +105,13 @@ db.pullups.insertMany([{
     pullupDate: new Date("2026-08-23T10:20:00Z"),
     allowPlusOnes: true,
     creator: user2Id,
+    location: {
+        lat: 49.2665,
+        lng: -123.2356,
+        address: "4555 W 10th Ave, Vancouver, BC V6R 2J4, Canada",
+        name: "Cineplex Cinemas Fifth Avenue",
+        placeId: "ChIJdemo-cineplex-fifth",
+    },
     invitees: [
         { inviteeId: user1Id, rsvp: false },
         { inviteeId: user3Id, rsvp: true },

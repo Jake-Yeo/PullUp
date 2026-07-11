@@ -60,7 +60,77 @@ describe('Pullups API', () => {
 
         expect(res.body.error).to.equal('At least one invitee is required');
     });
+    it('POST /pullups creates a pullup with full location object', async () => {
+        const fullLocation = {
+            lat: 49.2606,
+            lng: -123.246,
+            address: '6200 University Blvd, Vancouver, BC',
+            name: 'UBC Bookstore',
+            placeId: 'ChIJtest-place-id',
+        };
 
+        const res = await request(getTestApp())
+            .post('/pullups')
+            .send({ ...validPullupBody, location: fullLocation })
+            .expect(201);
+
+        const getRes = await request(getTestApp())
+            .get(`/pullups/${res.body.id}`)
+            .expect(200);
+
+        expect(getRes.body.location).to.deep.include(fullLocation);
+    });
+
+    it('POST /pullups creates a pullup without location', async () => {
+        const { location, ...bodyWithoutLocation } = validPullupBody;
+
+        const res = await request(getTestApp())
+            .post('/pullups')
+            .send(bodyWithoutLocation)
+            .expect(201);
+
+        const getRes = await request(getTestApp())
+            .get(`/pullups/${res.body.id}`)
+            .expect(200);
+
+        expect(getRes.body.location).to.be.undefined;
+    });
+
+    it('PATCH /pullups/:id updates location', async () => {
+        const createRes = await request(getTestApp())
+            .post('/pullups')
+            .send(validPullupBody)
+            .expect(201);
+
+        const updatedLocation = {
+            lat: 49.28,
+            lng: -123.12,
+            address: '123 Main St, Vancouver, BC',
+            name: 'Main St Cafe',
+            placeId: 'ChIJupdated-place-id',
+        };
+
+        const patchRes = await request(getTestApp())
+            .patch(`/pullups/${createRes.body.id}`)
+            .send({ location: updatedLocation })
+            .expect(200);
+
+        expect(patchRes.body.location).to.deep.include(updatedLocation);
+    });
+
+    it('PATCH /pullups/:id clears location with null', async () => {
+        const createRes = await request(getTestApp())
+            .post('/pullups')
+            .send(validPullupBody)
+            .expect(201);
+
+        const patchRes = await request(getTestApp())
+            .patch(`/pullups/${createRes.body.id}`)
+            .send({ location: null })
+            .expect(200);
+
+        expect(patchRes.body.location).to.be.null;
+    });
     it('DELETE /pullups/:id deletes a pullup', async () => {
         const createRes = await request(getTestApp())
             .post('/pullups')

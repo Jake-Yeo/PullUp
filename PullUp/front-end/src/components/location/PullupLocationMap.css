@@ -1,0 +1,27 @@
+.pullupLocationMap {
+  margin-top: 12px;
+}
+
+.pullupLocationMapEmbed {
+  width: 100%;
+  height: 180px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #e8e8e8;
+}
+
+.pullupLocationMapAddress {
+  margin: 8px 0 4px;
+  font-size: 14px;
+  color: inherit;
+}
+
+.pullupLocationMapLink {
+  font-size: 14px;
+  color: #3b6fe8;
+  text-decoration: none;
+}
+
+.pullupLocationMapLink:hover {
+  text-decoration: underline;
+}
