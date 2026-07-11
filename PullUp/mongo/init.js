@@ -4,6 +4,7 @@ db = db.getSiblingDB(process.env.MONGO_INITDB_DATABASE);
 db.users.deleteMany({});
 db.pullups.deleteMany({});
 db.friendrequests.deleteMany({});
+db.photos.deleteMany({});
 
 try {
     db.createUser({
@@ -31,6 +32,9 @@ const request2Id = ObjectId("000000000000000000000022");
 const pullup1Id = ObjectId("000000000000000000000031");
 const pullup2Id = ObjectId("000000000000000000000032");
 const pullup3Id = ObjectId("000000000000000000000033");
+const image1Id = ObjectId("000000000000000000000001");
+const image2Id = ObjectId("000000000000000000000002");
+const image3Id = ObjectId("000000000000000000000003");
 
 db.users.insertMany([
     {
@@ -57,6 +61,24 @@ db.friendrequests.insertMany([
     { _id: request2Id, requesterId: user4Id, requesteeId: user1Id }
 ]);
 
+// Note: This script does not have the capability to add back delete photos on S3. If testing any endpoint that modifies
+// the fileKey on S3, please manually restore the photo
+db.photos.insertMany([{
+    _id : image1Id,
+    creator: user1Id,
+    fileKey: "test_photo1.jpg"
+},
+{
+    _id : image2Id,
+    creator: user1Id,
+    fileKey: "test_photo2.jpg"
+},
+{
+    _id : image3Id,
+    creator: user1Id,
+    fileKey: "test_photo3.jpg"
+}]);
+
 db.pullups.insertMany([{
     _id: pullup1Id,
     title: "Morning Run",
@@ -68,7 +90,7 @@ db.pullups.insertMany([{
         { inviteeId: user1Id, rsvp: false },
         { inviteeId: user3Id, rsvp: true }
     ],
-    album: {}
+    photos: [image1Id, image2Id, image3Id]
 },
 {
     _id: pullup2Id,
@@ -81,7 +103,7 @@ db.pullups.insertMany([{
         { inviteeId: user3Id, rsvp: true },
         { inviteeId: user2Id, rsvp: true }
     ],
-    album: {}
+    photos: []
 },
 {
     _id: pullup3Id,
@@ -94,7 +116,7 @@ db.pullups.insertMany([{
         { inviteeId: user3Id, rsvp: true },
         { inviteeId: user2Id, rsvp: false }
     ],
-    album: {}
+    photos: []
 }
 ]);
 
