@@ -61,13 +61,13 @@ function InviteModal() {
       title='Invite Plus-One'
     >
 
-      {/* TODO: limit to 1 person only */}
       <InviteePicker
         friends={friends}
         socialCircles={[]}
         selectedIds={inviteeIds}
         onCancel={closeModal}
         onConfirm={handleConfirm}
+        maxSelections={1}
       />
 
     </AppModal>
