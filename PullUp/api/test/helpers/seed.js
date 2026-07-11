@@ -75,6 +75,9 @@ export async function seedDatabase() {
                 name: 'UBC Bookstore',
                 placeId: 'ChIJdemo-ubc-bookstore',
             },
+            pullupDate: new Date('2026-06-25T10:00:00.000Z'),
+            allowPlusOnes: true,
+            creator: user1Id,
             invitees: [
                 { inviteeId: user2Id, rsvp: false },
                 { inviteeId: user1Id, rsvp: false },

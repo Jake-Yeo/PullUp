@@ -1,5 +1,4 @@
 import mongoose from "mongoose";
-import albumSchema from "./Album.js";
 
 const { Schema } = mongoose;
 
@@ -54,10 +53,10 @@ const pullupSchema = new Schema(
             required: true,
             ref: "User"
         },
-        album: {
-            type: albumSchema,
+        photos: {
+            type: [Schema.Types.ObjectId],
             required: true,
-            ref: "Album"
+            ref: "Photo"
         }
     },
     {

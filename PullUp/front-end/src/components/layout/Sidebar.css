@@ -42,6 +42,7 @@
   border-radius: 8px;
   background: var(--accent-bg);
   box-sizing: border-box;
+  text-decoration: none;
 }
 
 .sidebarUserAvatar {

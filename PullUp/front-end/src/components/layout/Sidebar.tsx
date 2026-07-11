@@ -3,6 +3,8 @@
 import SidebarNavItem from './SidebarNavItem'
 import './Sidebar.css'
 
+import { Link } from 'react-router-dom'
+
 import logo from '../../assets/icons/PullUp.svg'
 import homeIcon from '../../assets/icons/home.svg'
 import homeIconFilled from '../../assets/icons/home-filled.svg'
@@ -12,8 +14,6 @@ import pullupsIcon from '../../assets/icons/pullups.svg'
 import pullupsIconFilled from '../../assets/icons/pullups-filled.svg'
 import mapIcon from '../../assets/icons/map.svg'
 import mapIconFilled from '../../assets/icons/map-filled.svg'
-import notificationIcon from '../../assets/icons/notification.svg'
-import notificationIconFilled from '../../assets/icons/notification-filled.svg'
 import profileIcon from '../../assets/icons/profile.svg'
 import profileIconFilled from '../../assets/icons/profile-filled.svg'
 
@@ -54,14 +54,6 @@ function Sidebar() {
           icon={mapIcon}
           activeIcon={mapIconFilled}
         />
-        {/* TODO: update badge with actual notification count */}
-        <SidebarNavItem
-          to="notifications"
-          label="Notifications"
-          icon={notificationIcon}
-          activeIcon={notificationIconFilled}
-          badge="6"
-        />
         <SidebarNavItem
           to="profile"
           label="Profile"
@@ -71,10 +63,10 @@ function Sidebar() {
       </nav>
 
       <div className="sidebarFooter">
-        <div className="sidebarUser">
+        <Link to="profile" className="sidebarUser">
           <img className="sidebarUserAvatar" src={avatarIcon} alt="" />
           <span className="sidebarUserName">{MOCK_USER.name}</span>
-        </div>
+        </Link>
       </div>
     </aside>
   )

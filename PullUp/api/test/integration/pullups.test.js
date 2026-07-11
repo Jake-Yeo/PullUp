@@ -60,7 +60,6 @@ describe('Pullups API', () => {
 
         expect(res.body.error).to.equal('At least one invitee is required');
     });
-
     it('POST /pullups creates a pullup with full location object', async () => {
         const fullLocation = {
             lat: 49.2606,
@@ -132,7 +131,6 @@ describe('Pullups API', () => {
 
         expect(patchRes.body.location).to.be.null;
     });
-
     it('DELETE /pullups/:id deletes a pullup', async () => {
         const createRes = await request(getTestApp())
             .post('/pullups')
