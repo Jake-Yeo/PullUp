@@ -19,6 +19,7 @@ import AppDataLoader from './redux/AppDataLoader'
 
 import './App.css'
 import { ModalProvider } from './components/modal/ModalContext'
+import AddFriendModal from './components/friend/AddFriendModal'
 
 function App() {
   return (
@@ -42,6 +43,7 @@ function App() {
           <CreateCircleModal />
           <PullupDetailsModal />
           <EditCircleModal />
+          <AddFriendModal />
         </PullupDetailsModalProvider>
       </ModalProvider>
     </AppDataLoader>

@@ -42,7 +42,6 @@
 
 /* Delete button styling */
 .formActions .deleteButton {
-  grid-column: 1 / -1;
   background-color: #cc0000 !important;
   color: white;
 }

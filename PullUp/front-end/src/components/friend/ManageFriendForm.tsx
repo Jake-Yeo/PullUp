@@ -10,7 +10,6 @@ import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
 import CirclePreview from './CirclePreview.js'
 
-// import { addFriendToCircles, removeFriend } from '../../redux/friend/friendActions'
 import { getFriendSocialCircles, removeFriend } from '../../redux/friend/friendActions'
 import '../createPullup/ModalForm.css'
 import CirclePicker from './CirclePicker.js'
@@ -116,22 +115,11 @@ if (step === 'form') {
           >
             Close
           </Button>
-          {/* 
-            <Button
-              fullWidth
-              variant="contained"
-              disabled={submitting}
-              onClick={() => handleAddToCircles()}
-            >
-              Add to Circles
-            </Button> */}
-
           <Button
               type="button"
               variant="contained"
               className="deleteButton"
               onClick={() => setDeleteConfirmOpen(true)}
-              fullWidth
               disabled={submitting}
             >
               Remove Friend
