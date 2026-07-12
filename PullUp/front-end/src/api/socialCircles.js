@@ -45,13 +45,13 @@ export const getSocialCircleMembers = async (userId, socialCircleId) => {
     return response.json();
 };
 
-export const updateSocialCircle = async (userId, socialCircleId, action, memberId) => {
+export const updateSocialCircle = async (userId, socialCircleId, memberIds) => {
     const response = await fetch(`${API_URL}/users/${userId}/social_circles/${socialCircleId}`, {
         method: "PATCH",
         headers: {
             "Content-Type": "application/json",
         },
-        body: JSON.stringify({ action, member_id: memberId }),
+        body: JSON.stringify({ members: memberIds }),
     });
     if (!response.ok) await handleError(response, "Failed to update social circle");
     return response.json();

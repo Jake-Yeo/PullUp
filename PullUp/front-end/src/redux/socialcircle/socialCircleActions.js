@@ -19,8 +19,8 @@ export const getSocialCircleMembers = async (userId, socialCircleId) => {
     return await store.dispatch(getSocialCircleMembersThunk({ userId, socialCircleId })).unwrap();
 };
 
-export const updateSocialCircle = async (userId, socialCircleId, action, memberId) => {
-    return await store.dispatch(updateSocialCircleThunk({ userId, socialCircleId, action, memberId })).unwrap();
+export const updateSocialCircle = async (userId, socialCircleId, memberIds) => {
+    return await store.dispatch(updateSocialCircleThunk({ userId, socialCircleId, memberIds })).unwrap();
 };
 
 export const deleteSocialCircle = async (userId, socialCircleId) => {

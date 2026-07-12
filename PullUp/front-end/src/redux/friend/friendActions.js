@@ -5,6 +5,7 @@ import {
     removeFriendThunk,
     getFriendRequestsThunk,
     handleFriendRequestThunk,
+    getFriendSocialCirclesThunk,
 } from "./friendSlice";
 
 export const getFriends = async (userId) => {
@@ -32,4 +33,8 @@ export const getFriendRequests = async (userId, type) => {
 // "rescind" (Rescind a friend request you made)
 export const handleFriendRequest = async (userId, requestId, action) => {
     return await store.dispatch(handleFriendRequestThunk({ userId, requestId, action })).unwrap();
+};
+
+export const getFriendSocialCircles = async (userId, friendId) => {
+    return await store.dispatch(getFriendSocialCirclesThunk({ userId, friendId })).unwrap();
 };

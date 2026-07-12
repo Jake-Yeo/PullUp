@@ -22,6 +22,16 @@
   font-weight: 600;
   line-height: 1.15;
   text-align: center;
+  margin: 0;
+  width: 100%;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  text-overflow: ellipsis;
+  word-break: break-word;
+  overflow-wrap: break-word;
 }
 
 @media (max-width: 600px) {
@@ -32,4 +42,48 @@
   .circle img {
     width: 75px;
   }
+}
+
+.circleChipWrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.circleChipRemove {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid var(--body-bg);
+  border-radius: 50%;
+  background: var(--text-primary);
+  color: #ffffff;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.circleChipWrap:hover .circleChipRemove,
+.circleChipWrap:focus-within .circleChipRemove {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.circleChipRemove:hover {
+  background: var(--error);
+}
+
+.circleChipRemove:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+  outline: 2px solid var(--accent-bg);
+  outline-offset: 1px;
 }

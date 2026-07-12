@@ -1,5 +1,5 @@
 // TODO: update image with actual photos
-import placeholder2 from '../assets/placeholder2.png'
+import placeholder2 from '../../assets/placeholder2.png'
 
 import './AlbumCard.css'
 

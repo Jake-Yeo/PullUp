@@ -2,20 +2,24 @@ import Circle from '../components/circle/Circle.js'
 import CreateCircleButton from '../components/circle/CreateCircleButton.js'
 import AddFriendButton from '../components/friend/AddFriendButton.js'
 import FriendCard from '../components/friend/FriendCard.js'
-import FriendInvite from '../components/friend/FriendInvite.js'
+import FriendRequest from '../components/friend/FriendRequest.js'
 
-import { useState, useEffect } from 'react'
+import { useEffect } from 'react'
 import { useSelector } from 'react-redux'
 import { getFriends, getFriendRequests } from '../redux/friend/friendActions.js'
 import { getSocialCircles } from '../redux/socialcircle/socialCircleActions.js'
 
 import './FriendsPage.css'
 import '../components/Button.css'
+import { useModal } from '../components/modal/ModalContext.js'
 
 function FriendsPage() {
   const { _id: userId, friends = [], socialCircles: circles = [] } = useSelector((state: any) => state.user.currentUser)
-  const friendRequests = useSelector((state: any) => state.friend.incomingRequests)
+  const incomingFriendRequests = useSelector((state: any) => state.friend.incomingRequests)
+  const outgoingFriendRequests = useSelector((state: any) => state.friend.outgoingRequests)
+  const { openModal } = useModal()
 
+  // Get friends list, circles, and friend requests for given user 
   useEffect(() => {
     if (!userId) {
       console.log('No user ID found, skipping data fetch')
@@ -26,8 +30,8 @@ function FriendsPage() {
     getFriendRequests(userId, 'incoming')
   }, [userId])
 
-  // TODO: add suggested friends functionality post-MVP
-  const [suggestedFriends, setSuggestedFriends] = useState([])
+  console.log('outgoingFriendRequests:', outgoingFriendRequests)
+
 
   return (
     <>
@@ -37,19 +41,13 @@ function FriendsPage() {
           <CreateCircleButton label="Create Circle" />
         </div>
 
-        {/* TODO: get circles for user from api and dynamically render*/}
         <div className="circlesContainer">
           {circles.length === 0 ?
             <p className='emptyMsg'>No circles created</p>
             :
             circles.map((circle: any) => (
-              <Circle key={circle._id} name={circle.name} /> // TODO: Update interface in Circle.tsx when adding img prop
-          ))}
-
-          {/* TODO: remove when done */}
-          {/* <Circle name="(tester) what if the name is suuuuper long" />
-          <Circle name="support" />
-          <Circle name="all friends (default)" /> */}
+              <Circle key={circle._id} name={circle.name} id={circle._id} members={circle.members} /> // TODO: Update interface in Circle.tsx when adding img prop
+            ))}
         </div>
       </div>
 
@@ -59,52 +57,53 @@ function FriendsPage() {
           <AddFriendButton label="Add Friend" />
         </div>
 
-        {/* TODO: get friends list for user from api and dynamically render */}
         <div className="myFriendsGrid">
           {friends.length === 0 ?
             <p className='emptyMsg'>No friends added</p>
             :
             friends.map((friend: any) => (
-              <FriendCard key={friend._id} name={friend.name} /> // TODO: Update interface in FriendCard.tsx when adding img prop
+              <FriendCard
+                key={friend._id}
+                name={friend.name}
+                onClick={() => openModal("manageFriend", {
+                  friendId: friend._id,
+                  friendName: friend.name,
+                })}
+              /> // TODO: Update interface in FriendCard.tsx when adding img prop
             ))}
-
-          {/* TODO: remove when done */}
-          {/* <FriendCard name="friend_1" />
-          <FriendCard name="friend_2" />
-          <FriendCard name="friend_3" />
-          <FriendCard name="firstName lastName" />
-          <FriendCard name="friend_5" />
-          <FriendCard name="friend_6" /> */}
         </div>
       </div>
 
-      {friendRequests.length > 0 &&
-        <div className='newSection friendRequests'>
-          <h1>Friend Requests</h1>
-
-          {/* TODO: get friend requests list for user from api and dynamically render */}
+      <div className='newSection friendRequests'>
+        <h1>Incoming Friend Requests</h1>
+        {incomingFriendRequests.length === 0 ?
+          <h2>No incoming friend requests</h2> :
           <div className="friendsGrid">
-            {friendRequests.map((request: any) => (
-              <FriendInvite key={request._id} name={request.requesterId.name} />  // TODO: Update interface in FriendInvite.tsx when adding img prop
+            {incomingFriendRequests.map((request: any) => (
+              <FriendRequest
+                key={request._id}
+                name={request.requesterId.name}
+                type="incoming"
+                requestId={request._id} />  // TODO: Update interface in FriendRequest.tsx when adding img prop
             ))}
-            
-            {/* TODO: remove when done */}
-            {Array.from({ length: 4 }).map((_, i) => (
-              <FriendInvite key={i} name={`Suggested User ${i}`} /> // TODO: Update interface in FriendInvite.tsx when adding img prop
-          ))}
           </div>
-        </div>
-      }
+        }
+      </div>
 
-      <div className='newSection suggestedFriends'>
-        <h1>Suggested Friends</h1>
-        {/* POST-MVP */}
-        {/* TODO: get suggested friends for user from api and dynamically render */}
-        <div className="friendsGrid">
-          {Array.from({ length: 2 }).map((_, i) => (
-            <FriendInvite key={i} name={`Suggested User ${i}`} />
-          ))}
-        </div>
+      <div className='newSection friendRequests'>
+        <h1>Outgoing Friend Requests</h1>
+        {outgoingFriendRequests.length === 0 ? 
+          <h2>No outgoing friend requests</h2> : 
+          <div className="friendsGrid">
+            {outgoingFriendRequests.map((request: any) => (
+              <FriendRequest
+                key={request._id}
+                name={request.requesteeId.name}
+                type="outgoing"
+                requestId={request._id} />  // TODO: Update interface in FriendRequest.tsx when adding img prop
+            ))}
+          </div>
+        }
       </div>
     </>
   )

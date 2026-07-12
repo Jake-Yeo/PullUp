@@ -6,7 +6,7 @@ import { DEV_USER_ID } from '../lib/mockUser.js'
 import { getFriends } from '../redux/friend/friendActions.js'
 import { getSocialCircles } from '../redux/socialcircle/socialCircleActions.js'
 
-import AlbumCard from '../components/AlbumCard'
+import AlbumCard from '../components/album/AlbumCard'
 import Circle from '../components/circle/Circle'
 import CreateCircleButton from '../components/circle/CreateCircleButton'
 import CreatePullupButton from '../components/createPullup/CreatePullupButton'
@@ -16,10 +16,11 @@ import Sidebar from '../components/layout/Sidebar'
 
 import './DashboardPage.css'
 import '../components/Button.css'
+import PhotoCard from '../components/album/PhotoCard.js'
 
-function DashboardPage() {  
+function DashboardPage() {
   const { _id: userId, friends, socialCircles: circles } = useSelector(
-    (state : any) => state.user.currentUser,
+    (state: any) => state.user.currentUser,
   )
 
   const { upcoming, loading, error } = useUserPullups(userId)
@@ -59,6 +60,7 @@ function DashboardPage() {
               <div className='albumResults'>
                 <p className='emptyMsg'>No pullup albums</p>
 
+                <PhotoCard/>
                 {/* TODO: remove when done */}
                 {/* <AlbumCard title="Morning run" date="Aug 23, 2026" host="Jane Doe" />
                 <AlbumCard title="Movie Night" date="date" host="Jane Doe" />
@@ -71,17 +73,17 @@ function DashboardPage() {
 
             <div className='box vertScroll' style={{ gridArea: 'box-3' }}>
               <h1>Friends</h1>
-
-              {/* TODO: remove message once ts migration is done and moved frineds/circles to separate list componenet */}
-              <p className='emptyMsg'>No friends or circles added</p>
-
-              {/* <div className="friendsDashboardHeader">
+              <div className="friendsDashboardHeader">
                 <h2>My Circles</h2>
                 <CreateCircleButton label="Create" />
               </div>
               <div className="circlesContainerDashboard">
-                {circles.map((circle) => (
-                  <Circle key={circle._id} name={circle.name} />
+                {circles.map((circle: any) => (
+                  <Circle
+                    key={circle._id}
+                    id={circle._id}
+                    name={circle.name}
+                    members={circle.members} />
                 ))}
               </div>
               <h2>My Friends</h2>
@@ -90,11 +92,11 @@ function DashboardPage() {
                   {friends.length === 0 ?
                     <h1>No friends yet</h1>
                     :
-                    friends.map((friend) => (
+                    friends.map((friend: any) => (
                       <FriendCard key={friend._id} name={friend.name} />
                     ))}
                 </div>
-              </div> */}
+              </div>
             </div>
           </div>
         </main>

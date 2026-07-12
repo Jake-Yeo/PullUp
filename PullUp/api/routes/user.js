@@ -56,7 +56,7 @@ router.post("/:user_id/social_circles", userController.createSocialCircle);
 // GET /users/:user_id/social_circles/:social_circle_id - List all friends in a social circle for a certain user
 router.get("/:user_id/social_circles/:social_circle_id", userController.getSocialCircleMembers);
 
-// PATCH /users/:user_id/social_circles/:social_circle_id - Update a social circle for a user
+// PATCH /users/:user_id/social_circles/:social_circle_id - Update a social circle's members for a user
 router.patch("/:user_id/social_circles/:social_circle_id", userController.updateSocialCircle);
 
 // DELETE /users/:user_id/social_circles/:social_circle_id - Delete a users social circle
@@ -76,7 +76,7 @@ router.post("/:user_id/friends/:friend_username", userController.sendFriendReque
 router.delete("/:user_id/friends/:friend_id", userController.removeFriend);
 
 // GET /users/:user_id/friend_requests - user can retrieve their list of incoming and outgoing friend requests
-router.get("/:user_id/friend_requests", userController.getFriendRequests);
+router.get("/:user_id/friend_requests", validateUserParam, userController.getFriendRequests);
 
 // DELETE /users/:user_id/friend_requests/:request_id - user can accept a friend request, or reject it, they can also rescind any friend request they've sent
 router.delete("/:user_id/friend_requests/:request_id", userController.handleFriendRequest);

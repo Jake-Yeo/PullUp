@@ -65,3 +65,14 @@ export const handleFriendRequest = async (userId, requestId, action) => {
     if (!response.ok) await handleError(response, "Failed to handle friend request");
     return response.json();
 };
+
+export const getFriendSocialCircles = async (userId, friendId) => {
+    const response = await fetch(`${API_URL}/users/${userId}/${friendId}/social_circles`, {
+        method: "GET",
+        headers: {
+            "Content-Type": "application/json",
+        },
+    });
+    if (!response.ok) throw new Error('Failed to fetch friend circles');
+    return await response.json();
+};

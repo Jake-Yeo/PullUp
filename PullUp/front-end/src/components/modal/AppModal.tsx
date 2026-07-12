@@ -22,7 +22,6 @@ function AppModal({
       maxWidth="md"
       fullWidth
     >
-
       <DialogTitle>{title}</DialogTitle>
 
       <DialogContent>{children}</DialogContent>

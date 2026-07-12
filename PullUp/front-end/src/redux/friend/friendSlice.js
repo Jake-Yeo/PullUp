@@ -67,6 +67,18 @@ export const handleFriendRequestThunk = createAsyncThunk(
     }
 );
 
+export const getFriendSocialCirclesThunk = createAsyncThunk(
+    "friend/getFriendSocialCircles",
+    async ({ userId, friendId }, thunkAPI) => {
+        try {
+            const result = await friendApi.getFriendSocialCircles(userId, friendId);
+            return result;
+        } catch (error) {
+            return thunkAPI.rejectWithValue(error.message);
+        }
+    }
+);
+
 const friendSlice = createSlice({
     name: "friend",
     initialState: {
