@@ -6,6 +6,7 @@
 .photoContainer {
   position: relative;
   width: fit-content;
+  cursor: pointer;
 }
 
 .photoUpload {

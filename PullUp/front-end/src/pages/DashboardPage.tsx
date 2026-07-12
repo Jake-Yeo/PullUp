@@ -16,6 +16,7 @@ import Sidebar from '../components/layout/Sidebar'
 
 import './DashboardPage.css'
 import '../components/Button.css'
+import PhotoCard from '../components/album/PhotoCard.js'
 
 function DashboardPage() {  
   const { _id: userId, friends, socialCircles: circles } = useSelector(
@@ -59,6 +60,7 @@ function DashboardPage() {
               <div className='albumResults'>
                 <p className='emptyMsg'>No pullup albums</p>
 
+                <PhotoCard/>
                 {/* TODO: remove when done */}
                 {/* <AlbumCard title="Morning run" date="Aug 23, 2026" host="Jane Doe" />
                 <AlbumCard title="Movie Night" date="date" host="Jane Doe" />
