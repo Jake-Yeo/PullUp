@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import * as pullupApi from "../../api/pullups";
+import * as pullupApi from "../../api/pullups.ts";
 
 export const createPullupThunk = createAsyncThunk(
     "pullup/createPullup",
