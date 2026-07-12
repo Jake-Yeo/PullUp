@@ -12,8 +12,8 @@ export const getFriends = async (userId) => {
     return await store.dispatch(getFriendsThunk(userId)).unwrap();
 };
 
-export const sendFriendRequest = async (userId, friendId) => {
-    return await store.dispatch(sendFriendRequestThunk({ userId, friendId })).unwrap();
+export const sendFriendRequest = async (userId, friendUsername) => {
+    return await store.dispatch(sendFriendRequestThunk({ userId, friendUsername })).unwrap();
 };
 
 export const removeFriend = async (userId, friendId) => {

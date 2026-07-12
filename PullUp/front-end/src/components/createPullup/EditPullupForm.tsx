@@ -3,7 +3,7 @@ import type { PullupFormData } from '../../types/PullupFormData';
 import { formatForDateInput, formatForTimeInput, validatePullupForm, type FieldErrors } from '../../lib/validatePullupForm';
 import { moderatePullupContent } from '../../lib/moderatePullupContent'
 import { hasCoordinates } from '../../lib/locationTypes'
-import { updatePullup, updateInvitations } from '../../api/pullups';
+import { updatePullup, updateInvitations } from '../../api/pullups.ts';
 import { useToast } from '../toast/ToastProvider'
 
 import Box from '@mui/material/Box'
