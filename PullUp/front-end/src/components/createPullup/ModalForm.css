@@ -40,6 +40,17 @@
   border-radius: 10px;
 }
 
+/* Delete button styling */
+.formActions .deleteButton {
+  grid-column: 1 / -1;
+  background-color: #cc0000 !important;
+  color: white;
+}
+
+.formActions .deleteButton:hover {
+  background-color: #cc0000;
+}
+
 .formActions .MuiButton-outlined {
   color: var(--text-secondary);
   border: var(--btn-border);
