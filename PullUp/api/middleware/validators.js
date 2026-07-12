@@ -198,14 +198,24 @@ export const validatePullupOwnership = async (req, res, next) => {
  * Middleware to validate incoming Auth0 Bearer tokens.
  * Automatically throws a 401 Unauthorized if missing, expired, or tampered with.
  */
-export const validateToken = (req, res, next) => 
-    auth({
+const DEFAULT_TEST_AUTH_ID = 'auth0|6a50a6f0ca7024dab33e7fda';
+
+export const validateToken = (req, res, next) => {
+    if (process.env.NODE_ENV === 'test') {
+        const sub = req.headers['x-test-auth-id'] || DEFAULT_TEST_AUTH_ID;
+        req.auth = { payload: { sub } };
+        req.authId = sub;
+        return next();
+    }
+
+    return auth({
         audience: process.env.AUTH0_CLIENT_ID,
         issuerBaseURL: process.env.AUTH0_ISSUER_BASE_URL,
         tokenSigningAlg: 'RS256'
     })(req, res, (err) => {
         if (err) return next(err);
-        
+
         req.authId = req.auth?.payload?.sub;
         next();
     });
+};
