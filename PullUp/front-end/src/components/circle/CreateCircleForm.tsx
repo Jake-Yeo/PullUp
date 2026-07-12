@@ -38,7 +38,7 @@ const CreateCircleForm = ({ handleClose } : CreateCircleFormProps) => {
   const [selectedInvitees, setSelectedInvitees] = useState<string[]>([])
   const [fieldErrors, setFieldErrors] = useState<FieldError>({})
   const [submitting, setSubmitting] = useState(false)
-  const isCreateDisabled = submitting || !circleName.trim() || selectedInvitees.length === 0
+  const isCreateDisabled = submitting || !circleName.trim() || selectedInvitees.length < 2
   const [step, setStep] = useState<'form' | 'invitee'>('form')
 
   const friends = useMemo(
