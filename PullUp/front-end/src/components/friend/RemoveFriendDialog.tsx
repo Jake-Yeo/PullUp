@@ -45,6 +45,15 @@ const RemoveFriendDialog = ({ friendId, friendName, onClose }: RemoveFriendDialo
 
       <Box className="formActions">
         <Button
+          onClick={handleConfirmRemove}
+          color="error"
+          className="deleteButton"
+          variant="contained"
+          fullWidth
+        >
+          Remove
+        </Button>
+        <Button
           type="button"
           variant="outlined"
           color="inherit"
@@ -52,14 +61,6 @@ const RemoveFriendDialog = ({ friendId, friendName, onClose }: RemoveFriendDialo
           fullWidth
         >
           Cancel
-        </Button>
-        <Button
-          onClick={handleConfirmRemove}
-          color="error"
-          variant="contained"
-          fullWidth
-        >
-          Remove
         </Button>
       </Box>
     </Box>
