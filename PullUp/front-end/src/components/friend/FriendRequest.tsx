@@ -20,7 +20,7 @@ const FriendRequest = ({ name, requestId, img, type }: FriendRequest) => {
         handleFriendRequest(currentUser._id, requestId, "accept")
             .then(() => {
                 showToast({
-                    message: `Friend Request Accepted`,
+                    message: `Friend request accepted`,
                     variant: 'success',
                     autoDismiss: true,
                 })
@@ -38,7 +38,7 @@ const FriendRequest = ({ name, requestId, img, type }: FriendRequest) => {
         handleFriendRequest(currentUser._id, requestId, "reject")
             .then(() => {
                 showToast({
-                    message: `Friend Request Rejected`,
+                    message: `Friend request rejected`,
                     variant: 'success',
                     autoDismiss: true,
                 })
@@ -52,18 +52,18 @@ const FriendRequest = ({ name, requestId, img, type }: FriendRequest) => {
             })
     }
 
-    const rescindFriendRequest = () => {
+    const cancelFriendRequest = () => {
         handleFriendRequest(currentUser._id, requestId, "rescind")
             .then(() => {
                 showToast({
-                    message: `Friend Request Rescinded`,
+                    message: `Friend request anceled`,
                     variant: 'success',
                     autoDismiss: true,
                 })
             })
             .catch(() => {
                 showToast({
-                    message: `Failed to rescind friend request`,
+                    message: `Failed to cancel friend request`,
                     variant: 'error',
                     autoDismiss: true,
                 })
@@ -89,8 +89,8 @@ const FriendRequest = ({ name, requestId, img, type }: FriendRequest) => {
                 </div>
             ) : (
                 <div>
-                    <button className="smallBtn" onClick={rescindFriendRequest}>
-                        Rescind
+                    <button className="smallBtn" onClick={cancelFriendRequest}>
+                        Cancel
                     </button>
                 </div>
             )}

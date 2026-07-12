@@ -77,7 +77,7 @@ function FriendsPage() {
       <div className='newSection friendRequests'>
         <h1>Incoming Friend Requests</h1>
         {incomingFriendRequests.length === 0 ?
-          <h2>No incoming friend requests</h2> :
+          <p className='emptyMsg'>No incoming friend requests</p> :
           <div className="friendsGrid">
             {incomingFriendRequests.map((request: any) => (
               <FriendRequest
@@ -93,7 +93,7 @@ function FriendsPage() {
       <div className='newSection friendRequests'>
         <h1>Outgoing Friend Requests</h1>
         {outgoingFriendRequests.length === 0 ? 
-          <h2>No outgoing friend requests</h2> : 
+          <p className='emptyMsg'>No outgoing friend requests</p> : 
           <div className="friendsGrid">
             {outgoingFriendRequests.map((request: any) => (
               <FriendRequest

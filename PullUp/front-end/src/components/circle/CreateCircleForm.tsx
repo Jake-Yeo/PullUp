@@ -31,15 +31,19 @@ interface FieldError {
   submit?: any;
 }
 
-const CreateCircleForm = ({ handleClose } : CreateCircleFormProps) => {
+const CreateCircleForm = ({ handleClose }: CreateCircleFormProps) => {
   const userId = useSelector((state: any) => state.user.currentUser._id)
-  const rawFriends = useSelector((state : any) => state.user.currentUser.friends)
+  const rawFriends = useSelector((state: any) => state.user.currentUser.friends)
   const [circleName, setCircleName] = useState('')
   const [selectedInvitees, setSelectedInvitees] = useState<string[]>([])
   const [fieldErrors, setFieldErrors] = useState<FieldError>({})
   const [submitting, setSubmitting] = useState(false)
   const isCreateDisabled = submitting || !circleName.trim() || selectedInvitees.length < 2
   const [step, setStep] = useState<'form' | 'invitee'>('form')
+
+  const handleSubmit = async (event: React.SyntheticEvent<HTMLFormElement>) => {
+    event.preventDefault()
+  }
 
   const friends = useMemo(
     () => (isMockApiEnabled() ? MOCK_FRIENDS : normalizeFriends(rawFriends)),
@@ -58,7 +62,7 @@ const CreateCircleForm = ({ handleClose } : CreateCircleFormProps) => {
     try {
       await createSocialCircle(userId, circleName, selectedInvitees)
       handleClose()
-    } catch (error : any) {
+    } catch (error: any) {
       setFieldErrors({ submit: error.message || 'Failed to create circle' })
     } finally {
       setSubmitting(false)
@@ -72,6 +76,7 @@ const CreateCircleForm = ({ handleClose } : CreateCircleFormProps) => {
         className="modalForm createCircleForm"
         noValidate
         autoComplete="off"
+        onSubmit={handleSubmit}
       >
 
         <div className='pullupField'>
@@ -93,8 +98,8 @@ const CreateCircleForm = ({ handleClose } : CreateCircleFormProps) => {
             // TODO: add back ?
             // error={fieldErrors.invitees}
             onAddClick={() => setStep('invitee')}
-            // TODO: add back empty msg ?
-            // emptyMessage="No friends found. Add friends before creating a circle."
+          // TODO: add back empty msg ?
+          // emptyMessage="No friends found. Add friends before creating a circle."
           />
         </Box>
 
@@ -129,7 +134,7 @@ const CreateCircleForm = ({ handleClose } : CreateCircleFormProps) => {
       </Box>
     )
   } else if (step === 'invitee') {
-    return(
+    return (
       <div>
         <InviteePicker
           friends={friends}
