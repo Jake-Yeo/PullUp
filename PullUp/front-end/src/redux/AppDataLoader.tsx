@@ -9,7 +9,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { setIdTokenGetter } from "../api/secureFetch";
 
 const AppDataLoader = ({ children }: any) => {
-    const { isAuthenticated, isLoading, user: auth0User, getIdTokenClaims } = useAuth0();
+    const { isAuthenticated, isLoading, user: auth0User, getIdTokenClaims, logout } = useAuth0();
 
     const { showToast } = useToast();
     const navigate = useNavigate();
@@ -26,6 +26,14 @@ const AppDataLoader = ({ children }: any) => {
     useEffect(() => {
         const helper = async () => {
             try {
+                const claims = await getIdTokenClaims();
+                if (claims?.exp && claims.exp * 1000 < Date.now()) {
+                    
+                    showToast("Your session has expired. Logging out...");
+                    logout({ logoutParams: { returnTo: window.location.origin } });
+                    return;
+                }
+
                 const data = await getUserViaAuthId(auth0User?.sub);
 
                 if (data?.exists === false) {
@@ -49,12 +57,20 @@ const AppDataLoader = ({ children }: any) => {
 
                     setIsDataLoaded(true);
                 } else {
-                    showToast("Authentication failed. Please try again.");
+                    showToast({
+                        message: 'Authentication failed. Please try again.',
+                        variant: 'error',
+                        autoDismiss: true,
+                    })
                 }
 
             } catch (error) {
                 console.error(error);
-                showToast("Error authenticating, please try again.");
+                showToast({
+                    message: 'Authentication failed. Please try again.',
+                    variant: 'error',
+                    autoDismiss: true,
+                })
             }
         };
 
