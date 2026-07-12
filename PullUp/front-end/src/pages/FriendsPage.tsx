@@ -14,7 +14,7 @@ import '../components/Button.css'
 import { useModal } from '../components/modal/ModalContext.js'
 
 function FriendsPage() {
-  const { _id: userId, friends, socialCircles: circles } = useSelector((state: any) => state.user.currentUser)
+  const { _id: userId, friends = [], socialCircles: circles = [] } = useSelector((state: any) => state.user.currentUser)
   const incomingFriendRequests = useSelector((state: any) => state.friend.incomingRequests)
   const outgoingFriendRequests = useSelector((state: any) => state.friend.outgoingRequests)
   const { openModal } = useModal()
@@ -29,9 +29,6 @@ function FriendsPage() {
     getSocialCircles(userId)
     getFriendRequests(userId, 'incoming')
   }, [userId])
-
-  console.log('outgoingFriendRequests:', outgoingFriendRequests)
-
 
   return (
     <>
@@ -68,6 +65,7 @@ function FriendsPage() {
                 onClick={() => openModal("manageFriend", {
                   friendId: friend._id,
                   friendName: friend.name,
+                  friendUsername: friend.username
                 })}
               /> // TODO: Update interface in FriendCard.tsx when adding img prop
             ))}
@@ -77,7 +75,7 @@ function FriendsPage() {
       <div className='newSection friendRequests'>
         <h1>Incoming Friend Requests</h1>
         {incomingFriendRequests.length === 0 ?
-          <h2>No incoming friend requests</h2> :
+          <p className='emptyMsg'>No incoming friend requests</p> :
           <div className="friendsGrid">
             {incomingFriendRequests.map((request: any) => (
               <FriendRequest
@@ -93,7 +91,7 @@ function FriendsPage() {
       <div className='newSection friendRequests'>
         <h1>Outgoing Friend Requests</h1>
         {outgoingFriendRequests.length === 0 ? 
-          <h2>No outgoing friend requests</h2> : 
+          <p className='emptyMsg'>No outgoing friend requests</p> : 
           <div className="friendsGrid">
             {outgoingFriendRequests.map((request: any) => (
               <FriendRequest

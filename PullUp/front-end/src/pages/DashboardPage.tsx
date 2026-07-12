@@ -23,7 +23,7 @@ function DashboardPage() {
     (state: any) => state.user.currentUser,
   )
 
-  const { upcoming, loading, error } = useUserPullups(DEV_USER_ID)
+  const { upcoming, loading, error } = useUserPullups(userId)
 
   useEffect(() => {
     if (!userId) return
@@ -50,7 +50,7 @@ function DashboardPage() {
                 loading={loading}
                 error={error}
                 emptyMessage="No upcoming pullups"
-                userId={DEV_USER_ID}
+                userId={userId}
                 className="pullupResults"
               />
             </div>
@@ -78,7 +78,10 @@ function DashboardPage() {
                 <CreateCircleButton label="Create" />
               </div>
               <div className="circlesContainerDashboard">
-                {circles.map((circle: any) => (
+                {circles.length === 0 ? 
+                <p className="emptyMsg">No circles yet</p> 
+                :
+                circles.map((circle: any) => (
                   <Circle
                     key={circle._id}
                     id={circle._id}
@@ -90,7 +93,7 @@ function DashboardPage() {
               <div className="friendsContainerDashboard">
                 <div className="friendsGridDashboard">
                   {friends.length === 0 ?
-                    <h1>No friends yet</h1>
+                    <p className="emptyMsg">No friends yet</p>
                     :
                     friends.map((friend: any) => (
                       <FriendCard key={friend._id} name={friend.name} />

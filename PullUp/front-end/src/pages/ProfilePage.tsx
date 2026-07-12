@@ -1,53 +1,81 @@
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import TextField from '@mui/material/TextField'
+import { styled } from '@mui/material/styles'
+import { useAuth0 } from '@auth0/auth0-react'
 
-import { MOCK_USER } from '../lib/mockUser'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useSelector } from 'react-redux'
 import { useToast } from '../components/toast/ToastProvider'
+import { updateUser } from '../redux/user/userActions'
+
+const LogoutButton = styled(Button)(({ theme }) => ({
+  '&&': {
+    backgroundColor: theme.palette.error.main,
+    color: '#fff',
+    boxShadow: 'none',
+    '&:hover': {
+      backgroundColor: theme.palette.error.dark,
+      boxShadow: 'none',
+    },
+    '&:disabled': {
+      backgroundColor: theme.palette.error.light,
+      color: '#fff',
+    },
+  },
+}))
 
 import './ProfilePage.css'
 
 function ProfilePage() {
-  
-  const initialProfile = {
-    displayName: MOCK_USER.name,
-    // Get these from db, filled in when user creates account
-    username: 'TODO: replace',
-  }
-
+  const { logout } = useAuth0()
   const { showToast } = useToast()
-  
-  const [displayName, setDisplayName] = useState(initialProfile.displayName);
-  const [username, setUsername] = useState(initialProfile.username);
+
+  const reduxUser = useSelector((state: any) => state.user?.currentUser);
+
+  const [displayName, setDisplayName] = useState('');
+  const [username, setUsername] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false)
 
+  useEffect(() => {
+    if (reduxUser) {
+      setDisplayName(reduxUser.name || '');
+      setUsername(reduxUser.username || 'TODO: replace');
+    }
+  }, [reduxUser])
+
   const handleDiscard = () => {
-    setDisplayName(initialProfile.displayName)
-    setUsername(initialProfile.username)
+    if (reduxUser) {
+      setDisplayName(reduxUser.name || '');
+      setUsername(reduxUser.username || '');
+    }
   }
 
   const handleSave = async (event: React.SyntheticEvent<HTMLFormElement>) => {
-    // TODO: save changes
     event.preventDefault()
 
-    const updatedProfile = { displayName, username }
+    if (!reduxUser?._id) {
+      showToast({
+        message: 'Unable to update profile: User ID is missing.',
+        variant: 'error',
+        autoDismiss: false,
+      })
+      return;
+    }
 
     setIsSubmitting(true)
 
     try {
-
-      // TODO: update db
+      await updateUser(reduxUser._id, displayName, username);
 
       showToast({
         message: 'Profile updated successfully.',
         variant: 'success',
         autoDismiss: true,
       })
-    } catch (error : any) {
-
+    } catch (error) {
       showToast({
-        message: error.message ?? 'Something went wrong while updating your profile.',
+        message: error ?? 'Something went wrong while updating your profile.',
         variant: 'error',
         autoDismiss: false,
       })
@@ -62,17 +90,16 @@ function ProfilePage() {
       className="modalForm profileForm"
       onSubmit={handleSave}
     >
-
       <h1>Profile</h1>
 
       <div className='profileHeader'>
-        {/* TODO: replace with profile picture (use className='profilePicture') */}
-        <div className="friendCardAvatar friendCardAvatarDefault profilePicture">{MOCK_USER.name.charAt(0)}</div>
-        
+        <div className="friendCardAvatar friendCardAvatarDefault profilePicture">
+          {displayName ? displayName.charAt(0) : '?'}
+        </div>
+
         <div className='userDetails'>
           <h1>{displayName}</h1>
-          {/* TODO: get numbers from db (?) */}
-          <h2>15 friends  •  3 pullups hosted</h2>
+          <h2>{reduxUser?.friends?.length || 0} friends</h2>
         </div>
       </div>
 
@@ -106,8 +133,8 @@ function ProfilePage() {
           onClick={handleDiscard}
           disabled={isSubmitting}
           fullWidth
-          >
-            Discard
+        >
+          Discard
         </Button>
         <Button
           type="submit"
@@ -117,8 +144,16 @@ function ProfilePage() {
         >
           {isSubmitting ? 'Saving…' : 'Save'}
         </Button>
+        <LogoutButton
+          type="button"
+          variant="contained"
+          disabled={isSubmitting}
+          onClick={() => logout({ logoutParams: { returnTo: window.location.origin } })}
+          fullWidth
+        >
+          {isSubmitting ? 'Logging out…' : 'Log out'}
+        </LogoutButton>
       </Box>
-
     </Box>
   )
 }

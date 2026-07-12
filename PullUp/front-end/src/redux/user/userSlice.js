@@ -3,9 +3,9 @@ import * as userApi from "../../api/users";
 
 export const createUserThunk = createAsyncThunk(
     "user/createUser",
-    async ({ name, email, age }, thunkAPI) => {
+    async ({ name, username, email, age }, thunkAPI) => {
         try {
-            return await userApi.createUser(name, email, age);
+            return await userApi.createUser(name, username, email, age);
         } catch (error) {
             return thunkAPI.rejectWithValue(error.message);
         }
@@ -14,9 +14,9 @@ export const createUserThunk = createAsyncThunk(
 
 export const updateUserThunk = createAsyncThunk(
     "user/updateUser",
-    async ({ userId, userData }, thunkAPI) => {
+    async ({ userId, name, username }, thunkAPI) => {
         try {
-            return await userApi.updateUser(userId, userData);
+            return await userApi.updateUser(userId, name, username);
         } catch (error) {
             return thunkAPI.rejectWithValue(error.message);
         }
@@ -33,6 +33,18 @@ export const getUserThunk = createAsyncThunk(
         }
     }
 );
+
+export const getUserViaAuthIdThunk = createAsyncThunk(
+    "user/getUserViaAuthId",
+    async (authId, thunkAPI) => {
+        try {
+            return await userApi.getUserViaAuthId(authId);
+        } catch (error) {
+            return thunkAPI.rejectWithValue(error.message);
+        }
+    }
+);
+
 
 export const deleteUserThunk = createAsyncThunk(
     "user/deleteUser",
@@ -74,6 +86,11 @@ const userSlice = createSlice({
             })
             .addCase(getUserThunk.fulfilled, (state, action) => {
                 state.currentUser = action.payload;
+            })
+            .addCase(getUserViaAuthIdThunk.fulfilled, (state, action) => {
+                if (action.payload?.exists && action.payload?.user) {
+                    state.currentUser = action.payload.user;
+                }
             })
             .addCase(updateUserThunk.fulfilled, (state, action) => {
                 state.currentUser = action.payload;

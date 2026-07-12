@@ -1,26 +1,28 @@
 import express from 'express';
-import {createInvitation, 
+import {
+        createInvitation,
         createPullup,
-        deletePullup, 
-        getInvitees, 
-        getPullup, 
+        deletePullup,
+        getInvitees,
+        getPullup,
         getPullupPhotos,
-        getRsvps, 
-        removeInvitations, 
+        getRsvps,
+        removeInvitations,
         updateInvitationRsvp,
         updatePullup,
-        uploadPullupPhoto} from '../controllers/pullupController.js';
-import { validatePullupId, validatePullupExists, validateInvitationId, validateUploadPhotoBody } from '../middleware/validators.js';
+        uploadPullupPhoto
+} from '../controllers/pullupController.js';
+import { validatePullupOwnership, validatePullupId, validatePullupExists, validateInvitationId, validateUploadPhotoBody, validateToken } from '../middleware/validators.js';
 
 const router = express.Router();
 
 /** 
  * Pullup Endpoints 
- **/ 
+ **/
 
 router.use(
         ['/:pullup_id'],
-        [validatePullupId, validatePullupExists]
+        [validateToken, validatePullupId, validatePullupExists]
 )
 
 router.use(
@@ -35,21 +37,21 @@ router.post("/", createPullup);
 router.get("/:pullup_id", getPullup);
 
 // DELETE /pullups/:pullup_id - Delete a pullup
-router.delete("/:pullup_id", deletePullup);
+router.delete("/:pullup_id", validatePullupOwnership, deletePullup);
 
 // PATCH /pullups/:pullup_id - Update a pullup
-router.patch("/:pullup_id", updatePullup);
+router.patch("/:pullup_id", validatePullupOwnership, updatePullup);
 
 /** 
  * RSVP Endpoints 
- **/ 
+ **/
 
 // GET /pullups/:pullup_id/rsvps - List all RSVPs for a pullup
 router.get("/:pullup_id/rsvps", getRsvps);
 
 /** 
  * Invitation Endpoints
- **/ 
+ **/
 
 // GET /pullups/:pullup_id/invitations - List all invitations for a pullup
 router.get("/:pullup_id/invitations", getInvitees);

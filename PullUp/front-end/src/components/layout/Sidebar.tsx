@@ -17,14 +17,14 @@ import mapIconFilled from '../../assets/icons/map-filled.svg'
 import profileIcon from '../../assets/icons/profile.svg'
 import profileIconFilled from '../../assets/icons/profile-filled.svg'
 
-// TODOs:
-// Replace with user's name
-import { MOCK_USER } from '../../lib/mockUser'
+import { useSelector } from 'react-redux'
 
 // Replace with user's profile picture
 import avatarIcon from '../../assets/icons/avatar.svg'
 
 function Sidebar() {
+  const currentUserName = useSelector((state: any) => state.user.currentUser.name)
+
   return (
     <aside className="sidebar">
       <img className="logo" src={logo}/>
@@ -65,7 +65,7 @@ function Sidebar() {
       <div className="sidebarFooter">
         <Link to="profile" className="sidebarUser">
           <img className="sidebarUserAvatar" src={avatarIcon} alt="" />
-          <span className="sidebarUserName">{MOCK_USER.name}</span>
+          <span className="sidebarUserName">{currentUserName}</span>
         </Link>
       </div>
     </aside>

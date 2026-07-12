@@ -34,8 +34,8 @@ function InviteModal() {
 
   const [hostInviteeIds, setHostInviteeIds] = useState<string[]>([])
 
-  const userId = useSelector((state : any) => state.user.currentUser._id) || MOCK_USER.id
-  const rawFriends = useSelector((state : any) => state.user.currentUser.friends)
+  const userId = useSelector((state: any) => state.user.currentUser._id) || MOCK_USER.id
+  const rawFriends = useSelector((state: any) => state.user.currentUser.friends)
 
   const friends = useMemo(
     () => (isMockApiEnabled() ? MOCK_FRIENDS : normalizeFriends(rawFriends)),
@@ -79,9 +79,11 @@ function InviteModal() {
 
   useEffect(() => {
     if (isMockApiEnabled() || !userId) return
-    getFriends(userId)
+    if (userId) {
+      getFriends(userId)
+    }
   }, [userId])
-    
+
   return (
     <AppModal
       isOpen={isOpen}
