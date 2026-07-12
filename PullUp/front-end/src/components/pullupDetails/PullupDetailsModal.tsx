@@ -1,12 +1,17 @@
 import { useSelector } from 'react-redux'
-import { usePullupDetailsModal } from './PullupDetailsModalContext'
 import PullupDetailsForm from './PullupDetailsForm'
-import Modal from '../ui/Modal'
 import { DEV_USER_ID } from '../../lib/mockUser'
 import { updateUserRsvp } from '../../redux/rsvp/rsvpActions'
+import { Drawer } from '@mui/material'
+import { useModal, MODALS } from '../modal/ModalContext'
+
+import './PullupDetailsModal.css'
 
 function PullupDetailsModal() {
-  const { isOpen, activePullupId, closeDetailsModal } = usePullupDetailsModal()
+  const {activeModal, modalData, openModal, closeModal} = useModal()
+
+  const isOpen = (activeModal === MODALS.PULLUP_DETAILS)
+  const activePullupId = modalData?.pullupId
   const pullups = useSelector((state: any) => state.pullup.pullups)
   const currentUser = useSelector((state: any) => state.user.currentUser)
 
@@ -28,46 +33,36 @@ function PullupDetailsModal() {
   }
 
   const handleEdit = () => {
-
+    openModal(MODALS.EDIT_PULLUP, {
+      pullupId: currentPullup._id,
+    })
   }
 
   const handleInvite = () => {
 
   }
 
-  const handleRsvp = () => {
-    const helper = async () => {
-      if (!currentPullup || !currentUser._id) return
-
-      try {
-        if (rsvpdToCurrentPullup) {
-          await updateUserRsvp(currentUser._id, currentPullup._id, 'reject')
-        } else {
-          await updateUserRsvp(currentUser._id, currentPullup._id, 'accept')
-        }
-      } catch (error) {
-        console.error('Failed to update RSVP:', error)
-      }
-    }
-    helper()
-  }
-
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={closeDetailsModal}
-      titleId="event-details-title"
+    <Drawer
+      className='pullupDrawer'
+      anchor='right'
+      open={isOpen}
+      onClose={closeModal}
     >
+
       <PullupDetailsForm
         pullup={currentPullup}
-        onInviteFriend={handleInviteFriend}
         onEdit={handleEdit}
         onInvite={handleInvite}
-        onRsvp={handleRsvp}
+        onRsvp={async (nextRsvpd) => {
+          if (!currentPullup || !currentUser._id) return
+          await updateUserRsvp(currentUser._id, currentPullup._id, nextRsvpd ? 'accept' : 'reject')
+        }}
         isHost={isHost}
         isGoing={rsvpdToCurrentPullup}
       />
-    </Modal>
+
+    </Drawer>
   )
 }
 

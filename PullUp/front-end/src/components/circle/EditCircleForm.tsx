@@ -8,10 +8,6 @@ import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
-import Dialog from '@mui/material/Dialog'
-import DialogTitle from '@mui/material/DialogTitle'
-import DialogContent from '@mui/material/DialogContent'
-import DialogActions from '@mui/material/DialogActions'
 
 import InviteePicker from '../invitee/InviteePicker.js'
 import InviteePreview from '../invitee/InviteePreview.js'
@@ -81,12 +77,7 @@ const EditCircleForm = ({ handleClose, circleName, circleId, circleMembers }: Ed
           autoComplete="off"
         >
           <div className='pullupField'>
-            <h2>Circle Name</h2>
-            <TextField
-              fullWidth
-              value={circleName}
-              disabled
-            />
+            <h1>{circleName}</h1>
           </div>
 
           <Box className="pullupField inviteesSelection">
@@ -125,23 +116,8 @@ const EditCircleForm = ({ handleClose, circleName, circleId, circleMembers }: Ed
             >
               {submitting ? 'Updating…' : 'Update'}
             </Button>
-            {/* <Button
-              type="button"
-              variant="contained"
-              className="deleteButton"
-              onClick={handleDeleteClick}
-            >
-              Delete
-            </Button> */}
           </Box>
         </Box>
-
-        <DeleteCircleDialog
-          open={deleteConfirmOpen}
-          circleId={circleId}
-          circleName={circleName}
-          onClose={() => setDeleteConfirmOpen(false)}
-        />
       </>
     )
   } else if (step === 'invitee') {

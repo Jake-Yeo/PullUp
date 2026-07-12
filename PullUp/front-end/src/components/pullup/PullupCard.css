@@ -24,6 +24,23 @@
 .pullupDetails {
     margin-left: 14px;
     margin-right: 14px;
+    min-width: 0;
+}
+
+.pullupDetails .pullupTitle,
+.pullupDetails .pullupLocation {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin: 0;
+}
+
+.pullupDetails .pullupTitle {
+    padding: 12px 0 4px 0;
+}
+.pullupDetails .pullupLocation {
+    line-height: normal;
+    margin-bottom: -2px;
 }
 
 .attendeeStatus {

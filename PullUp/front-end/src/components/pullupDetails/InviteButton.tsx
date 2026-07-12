@@ -1,32 +1,22 @@
+import { useModal, MODALS } from '../modal/ModalContext';
 import './PullupDetailsForm.css';
-import { useInviteModal } from './InviteModalContext';
 
 interface InviteButtonProps {
-    pullup: any;
-    onInvite: () => void;
-    isHost: boolean;
-    isGoing: boolean;
+  onInvite: () => void;
+  isGoing: boolean;
 }
 
-export default function InviteButton({pullup, onInvite, isHost, isGoing} : InviteButtonProps) {
-    const {openInviteModal} = useInviteModal();
+export default function InviteButton({isGoing} : InviteButtonProps) {
+  const { openModal } = useModal();
 
-    const tooltipDisableType = isHost ? "friends" : "plus ones"
-    const disableButton = (!pullup.allowPlusOnes && !isHost) || !isGoing;
-    const disableTooltip = (!pullup.allowPlusOnes && !isHost) ? 'Host has disabled inviting plus ones for this pullup' : `You must RSVP before you can invite ${tooltipDisableType}`
-    
-    const handleOnClick = () => {
-        openInviteModal()
-    }
-    const buttonLabel = isHost ? "Invite Friends" : "Invite Plus Ones";
-    return (
-        <button
-            className="invite-button"
-            onClick={handleOnClick}
-            disabled={disableButton}
-            title={disableButton ? disableTooltip : buttonLabel}
-        >
-            {buttonLabel}
-        </button>
-    );
+  return (
+    <button
+      className="invite-button"
+      onClick={() => openModal(MODALS.INVITE_PLUS_ONE)}
+      disabled={!isGoing}
+      title={!isGoing ? "You must RSVP before you can invite a plus-one" : "Forward this invite to one of your friends"}
+    >
+      Invite Plus-One
+    </button>
+  );
 }

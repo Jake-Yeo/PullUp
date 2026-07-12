@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { useSelector } from 'react-redux'
 import { useModal } from '../modal/ModalContext.js'
 
 import Popover from '@mui/material/Popover'
@@ -9,7 +8,6 @@ import ListItem from '@mui/material/ListItem'
 import ListItemText from '@mui/material/ListItemText'
 
 import './Circle.css'
-import DeleteCircleDialog from './DeleteCircleDialog.js'
 
 // Props: 
 //  - name: string 
@@ -24,7 +22,6 @@ interface CircleProps {
 const Circle = ({ id, name, img, members }: CircleProps) => {
     const { openModal } = useModal()
     const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null)
-    const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
     const membersOpen = Boolean(anchorEl)
 
     const handleMouseEnter = (event: React.MouseEvent<HTMLElement>) => {
@@ -38,7 +35,7 @@ const Circle = ({ id, name, img, members }: CircleProps) => {
     const handleDeleteClick = (event: React.MouseEvent) => {
         event.stopPropagation() // don't trigger the circle's onClick (edit modal)
         setAnchorEl(null)
-        setDeleteConfirmOpen(true)
+        openModal('deleteCircle', { circleId: id, circleName: name })
     }
 
     return (
@@ -91,13 +88,6 @@ const Circle = ({ id, name, img, members }: CircleProps) => {
                     </List>
                 </Box>
             </Popover>
-
-            <DeleteCircleDialog
-                open={deleteConfirmOpen}
-                circleId={id}
-                circleName={name}
-                onClose={() => setDeleteConfirmOpen(false)}
-            />
         </>
     )
 }

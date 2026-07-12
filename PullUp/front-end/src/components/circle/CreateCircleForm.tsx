@@ -1,6 +1,6 @@
 import { createSocialCircle } from '../../redux/socialcircle/socialCircleActions.js'
 import { getFriends } from '../../redux/friend/friendActions.js'
-import { isMockApiEnabled } from '../../api/createPullup.js'
+import { isMockApiEnabled } from '../../api/createPullup'
 import { MOCK_FRIENDS } from '../../lib/mockUser.js'
 import { useEffect, useMemo, useState } from 'react'
 import { useSelector } from 'react-redux'

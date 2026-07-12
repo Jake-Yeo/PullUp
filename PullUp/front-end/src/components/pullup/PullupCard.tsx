@@ -1,5 +1,6 @@
-import React, { memo, useEffect, useState } from 'react'
+import { memo } from 'react'
 import { updateUserRsvp } from '../../redux/rsvp/rsvpActions'
+import RsvpButton from './RsvpButton'
 
 import placeholder from '../../assets/placeholder.png'  // TODO: replace with actual images
 import AttendeeIcons from './AttendeeIcons'
@@ -34,34 +35,9 @@ function PullupCard({
   onRsvpChange,
   onClick,
 } : PullupCardProps) {
-  const [isGoing, setIsGoing] = useState(hasRsvpd)
-  const [isUpdating, setIsUpdating] = useState(false)
-
-  useEffect(() => {
-    setIsGoing(hasRsvpd)
-  }, [hasRsvpd])
 
   const handleCardClick = () => {
     onClick?.(id)
-  }
-
-  const handleRsvpClick = async (event: React.MouseEvent<Element, MouseEvent>) => {
-    event.stopPropagation()
-    if (isHost || isUpdating || !userId) return
-
-    const nextRsvpd = !isGoing
-    setIsGoing(nextRsvpd)
-    setIsUpdating(true)
-
-    try {
-      await updateUserRsvp(userId, id, nextRsvpd ? 'accept' : 'reject')
-      onRsvpChange?.(id, nextRsvpd)
-    } catch (err) {
-      console.error('Error updating RSVP:', err)
-      setIsGoing(!nextRsvpd)
-    } finally {
-      setIsUpdating(false)
-    }
   }
 
   return (
@@ -80,8 +56,8 @@ function PullupCard({
       <img className="pullupImg" src={placeholder} alt="" />
 
       <div className="pullupDetails">
-        <h2>{title}</h2>
-        <p>{locationLabel}</p>
+        <h2 className='pullupTitle'>{title}</h2>
+        <p className='pullupLocation'>{locationLabel}</p>
         <p>{date}  •  {time}</p>
 
         <div className="attendees">
@@ -91,14 +67,13 @@ function PullupCard({
 
       {!isHost && (
         <div className="attendeeStatus">
-          <button
-            type="button"
-            className={isGoing ? 'goingBtn' : 'rsvpBtn'}
-            onClick={handleRsvpClick}
-            disabled={isUpdating}
-          >
-            {isGoing ? "I'm Going" : 'RSVP'}
-          </button>
+          <RsvpButton
+            isGoing={hasRsvpd}
+            onChange={async (nextRsvpd) => {
+              await updateUserRsvp(userId, id, nextRsvpd ? 'accept' : 'reject')
+              onRsvpChange?.(id, nextRsvpd)
+            }}
+          />
         </div>
       )}
     </div>

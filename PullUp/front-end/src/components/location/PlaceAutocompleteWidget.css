@@ -1,0 +1,24 @@
+.placeAutocompleteWidget {
+  width: 100%;
+  min-width: 0;
+}
+
+.placeAutocompleteWidget gmp-place-autocomplete {
+  width: 100%;
+  /* Force the light variant so the input renders white, not dark */
+  color-scheme: light;
+  background-color: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.23);
+  border-radius: 4px;
+  box-sizing: border-box;
+  min-height: 56px;
+}
+
+.placeAutocompleteWidget gmp-place-autocomplete:hover {
+  border-color: rgba(0, 0, 0, 0.87);
+}
+
+.placeAutocompleteWidget--disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}

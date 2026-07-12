@@ -10,12 +10,14 @@ function InviteePicker({
   selectedIds,
   onCancel,
   onConfirm,
+  maxSelections,
 } : {
   friends: any[];
   socialCircles: any[];
   selectedIds: string[];
   onCancel: () => void;
   onConfirm: (ids: string[]) => void;
+  maxSelections?: number;
 }) {
 
   const [selectedSet, setSelectedSet] = useState(new Set<string>(selectedIds))
@@ -27,6 +29,10 @@ function InviteePicker({
       if (next.has(friendId)) {
         next.delete(friendId)
       } else {
+        if (maxSelections === 1) {
+          next.clear()
+        }
+        
         next.add(friendId)
       }
 

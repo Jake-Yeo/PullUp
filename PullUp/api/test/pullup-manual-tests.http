@@ -44,3 +44,13 @@
 # Retrieve all RSVP'd invitees for a pullup
 
 # Delete the created pullup above (tests deletion of invitees subdocument)
+
+# Retrieve a list of presigned URLs to photos for a pullup
+
+# Send post request to create new photo db entry and get a presigned URL to upload a photo with a supported mime type (either image/jpeg or image/png)
+
+{
+    "creator":  "000000000000000000000001",
+    "mimeType": "image/jpeg",
+    "fileSize": 10 
+}

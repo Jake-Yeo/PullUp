@@ -3,11 +3,10 @@ import { useSelector } from 'react-redux'
 
 import { useUserPullups } from '../hooks/useUserPullups.js'
 import { DEV_USER_ID } from '../lib/mockUser.js'
-import { usePullupDetailsModal } from '../components/pullupDetails/PullupDetailsModalContext.jsx'
 import { getFriends } from '../redux/friend/friendActions.js'
 import { getSocialCircles } from '../redux/socialcircle/socialCircleActions.js'
 
-import AlbumCard from '../components/AlbumCard'
+import AlbumCard from '../components/album/AlbumCard'
 import Circle from '../components/circle/Circle'
 import CreateCircleButton from '../components/circle/CreateCircleButton'
 import CreatePullupButton from '../components/createPullup/CreatePullupButton'
@@ -17,12 +16,13 @@ import Sidebar from '../components/layout/Sidebar'
 
 import './DashboardPage.css'
 import '../components/Button.css'
+import PhotoCard from '../components/album/PhotoCard.js'
 
 function DashboardPage() {
   const { _id: userId, friends, socialCircles: circles } = useSelector(
     (state: any) => state.user.currentUser,
   )
-  const { openDetailsModal } = usePullupDetailsModal()
+
   const { upcoming, loading, error } = useUserPullups(DEV_USER_ID)
 
   useEffect(() => {
@@ -51,7 +51,6 @@ function DashboardPage() {
                 error={error}
                 emptyMessage="No upcoming pullups"
                 userId={DEV_USER_ID}
-                onPullupClick={openDetailsModal}
                 className="pullupResults"
               />
             </div>
@@ -61,6 +60,7 @@ function DashboardPage() {
               <div className='albumResults'>
                 <p className='emptyMsg'>No pullup albums</p>
 
+                <PhotoCard/>
                 {/* TODO: remove when done */}
                 {/* <AlbumCard title="Morning run" date="Aug 23, 2026" host="Jane Doe" />
                 <AlbumCard title="Movie Night" date="date" host="Jane Doe" />

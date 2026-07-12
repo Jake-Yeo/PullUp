@@ -1,0 +1,92 @@
+/* Photo styling */
+.photoCard {
+  display: inline-block;
+}
+
+.photoContainer {
+  position: relative;
+  width: fit-content;
+  cursor: pointer;
+}
+
+.photoUpload {
+  display: block;
+  width: 230px;
+  aspect-ratio: 1 / 0.75;
+  border-radius: 12px;
+}
+
+
+/* Popover styling */
+.uploadActions {
+  position: absolute;
+  top: -24px;
+  left: 50%;
+  transform: translateX(-50%);
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+
+  background: var(--page-bg);
+  border-radius: 8px;
+}
+
+.actionDivider {
+  width: 1px;
+  height: 16px;
+  background-color: #D2D4DD;
+}
+
+.reactions {
+  display: flex;
+  gap: 8px;
+}
+
+.downloadBtn,
+.reactionBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 16px;
+}
+
+.downloadBtn:hover,
+.reactionBtn:hover {
+  transform: scale(1.2);
+}
+
+/* Header styling */
+.reactionHeader {
+  display: flex;
+  height: fit-content;
+  gap: 8px;
+
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+.reactionDisplay {
+  display: flex;
+  align-items: center;
+
+  /* TODO: opacity 0.5 when clicked */
+  background-color: rgb(0, 0, 0, 0.2);  
+  padding: 4px 6px;
+  border-radius: 8px;
+  backdrop-filter: blur(10px);
+}
+
+.reactionDisplay p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1;
+  color: white;
+}
