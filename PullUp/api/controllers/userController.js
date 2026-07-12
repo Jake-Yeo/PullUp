@@ -25,7 +25,7 @@ export const createUser = async (req, res) => {
         });
 
         if (existingUser) {
-            return res.status(409).json({ error: "Error your email is already connect to an account." });
+            return res.status(409).json({ error: "Error: your email is already connected to an account." });
         }
 
         const existingUsername = await User.findOne({
