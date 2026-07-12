@@ -58,7 +58,6 @@ export const validatePullupId = (req, res, next) => {
     if (!mongoose.isObjectIdOrHexString(pullupId)) {
         return res.status(400).json({ error: "Invalid Pullup ID" });
     }
-
     next()
 }
 

@@ -121,7 +121,7 @@ export const getUserByAuthId = async (req, res) => {
         }
 
         const user = await User.findOne({ authId: auth_id })
-            .populate("friends", "name")
+            .populate("friends", "name username")
             .populate("socialCircles", "name");
 
         if (!user) {
@@ -421,7 +421,7 @@ export const getFriends = async (req, res) => {
     try {
         const user_id = req.validatedUserId;
 
-        const user = await User.findById(user_id).populate("friends", "name");
+        const user = await User.findById(user_id).populate("friends", "name username");
 
         if (!user) {
             return res.status(404).json({ error: "User not found" });

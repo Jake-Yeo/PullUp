@@ -30,9 +30,6 @@ function FriendsPage() {
     getFriendRequests(userId, 'incoming')
   }, [userId])
 
-  console.log('outgoingFriendRequests:', outgoingFriendRequests)
-
-
   return (
     <>
       <div className='newSection myCircles'>
@@ -68,6 +65,7 @@ function FriendsPage() {
                 onClick={() => openModal("manageFriend", {
                   friendId: friend._id,
                   friendName: friend.name,
+                  friendUsername: friend.username
                 })}
               /> // TODO: Update interface in FriendCard.tsx when adding img prop
             ))}
