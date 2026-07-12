@@ -56,7 +56,7 @@ const FriendRequest = ({ name, requestId, img, type }: FriendRequest) => {
         handleFriendRequest(currentUser._id, requestId, "rescind")
             .then(() => {
                 showToast({
-                    message: `Friend request anceled`,
+                    message: `Friend request canceled`,
                     variant: 'success',
                     autoDismiss: true,
                 })
