@@ -8,6 +8,9 @@ import MapsPage from './pages/MapsPage'
 import ProfilePage from './pages/ProfilePage'
 import PullupsPage from './pages/PullupsPage'
 
+import ManageFriendModal from './components/friend/ManageFriendModal'
+import AddFriendModal from './components/friend/AddFriendModal'
+import RemoveFriendDialogModal from './components/friend/RemoveFriendDialogModal'
 import CreateCircleModal from './components/circle/CreateCircleModal'
 import CreatePullupModal from './components/createPullup/CreatePullupModal'
 import EditPullupModal from './components/createPullup/EditPullupModal'
@@ -35,6 +38,9 @@ function App() {
             </Route>
           </Routes>
 
+          <ManageFriendModal />
+          <AddFriendModal />
+          <RemoveFriendDialogModal />
           <CreatePullupModal />
           <EditPullupModal />
           <CreateCircleModal />

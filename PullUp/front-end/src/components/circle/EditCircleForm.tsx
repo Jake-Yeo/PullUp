@@ -1,4 +1,4 @@
-import { getSocialCircleMembers, updateSocialCircle, deleteSocialCircle } from '../../redux/socialcircle/socialCircleActions.js'
+import { getSocialCircleMembers, updateSocialCircle } from '../../redux/socialcircle/socialCircleActions.js'
 import { isMockApiEnabled } from '../../api/createPullup.js'
 import { MOCK_FRIENDS } from '../../lib/mockUser.js'
 import { useEffect, useMemo, useState } from 'react'

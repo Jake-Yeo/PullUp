@@ -1,6 +1,4 @@
-import Modal from '@mui/material/Modal'
-import { useState } from 'react'
-import AddFriendForm from './AddFriendForm'
+import { useModal } from '../modal/ModalContext'
 
 import '../Button.css'
 
@@ -9,19 +7,12 @@ interface AddFriendButtonProps {
 }
 
 const AddFriendButton = ({ label } : AddFriendButtonProps) => {
-    const [open, setOpen] = useState(false)
-    const handleOpen = () => setOpen(true)
-    const handleClose = () => setOpen(false)
+    const { openModal } = useModal()
 
     return (
-        <div>
-            <button className="smallBtn" onClick={handleOpen}>
-                {label}
-            </button>
-            <Modal open={open} onClose={handleClose}>
-                <AddFriendForm handleClose={handleClose} />
-            </Modal>
-        </div>
+        <button className="smallBtn" onClick={() => openModal('addFriend')}>
+            {label}
+        </button>
     )
 }
 
