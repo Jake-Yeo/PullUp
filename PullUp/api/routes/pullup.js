@@ -5,12 +5,14 @@ import {
         deletePullup,
         getInvitees,
         getPullup,
+        getPullupPhotos,
         getRsvps,
         removeInvitations,
         updateInvitationRsvp,
-        updatePullup
+        updatePullup,
+        uploadPullupPhoto
 } from '../controllers/pullupController.js';
-import { validatePullupOwnership, validatePullupId, validatePullupExists, validateInvitationId, validateToken } from '../middleware/validators.js';
+import { validatePullupOwnership, validatePullupId, validatePullupExists, validateInvitationId, validateUploadPhotoBody, validateToken } from '../middleware/validators.js';
 
 const router = express.Router();
 
@@ -62,5 +64,21 @@ router.patch("/:pullup_id/invitations", removeInvitations);
 
 // PATCH /pullups/:pullup_id/invitations/:invitation_id - Update RSVP status for an invitation
 router.patch("/:pullup_id/invitations/:invitation_id", updateInvitationRsvp);
+
+/**
+ * Photo Endpoints
+ **/
+
+// GET /pullups/:pullup_id/photos - Return list of presigned URLs to use to fetch photos on the frontend
+router.get("/:pullup_id/photos", getPullupPhotos);
+
+/**
+ * POST /pullups/:pullup_id/photos - 
+ * Returns:
+ *      {id: string - ID for the newly created photo
+ *      presignedUrl - Presigned URL for uploading the photo from the frontend to S3}
+ **/ 
+router.post("/:pullup_id/photos", validateUploadPhotoBody, uploadPullupPhoto);
+
 
 export default router;

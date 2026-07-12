@@ -1,4 +1,4 @@
-import { useModal } from '../modal/ModalContext';
+import { useModal, MODALS } from '../modal/ModalContext';
 import PullupCard from './PullupCard'
 import './PullupList.css'
 
@@ -55,7 +55,7 @@ function PullupList({
           {...pullup}
           userId={userId}
           onRsvpChange={onRsvpChange}
-          onClick={(id) => openModal('pullupDetails', {pullupId: id})}
+          onClick={(id) => openModal(MODALS.PULLUP_DETAILS, {pullupId: id})}
         />
       ))}
 

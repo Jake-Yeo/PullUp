@@ -1,5 +1,4 @@
 import mongoose from "mongoose";
-import albumSchema from "./Album.js";
 
 const { Schema } = mongoose;
 
@@ -41,9 +40,12 @@ const pullupSchema = new Schema(
             required: false,
             trim: true,
         },
-        location: { // (e.g.) { lat: -34.397, lng: 150.644 }
+        location: {
             lat: Number,
-            lng: Number
+            lng: Number,
+            address: String,
+            name: String,
+            placeId: String,
         },
         invitees: [inviteeSchema],
         creator: {
@@ -51,10 +53,10 @@ const pullupSchema = new Schema(
             required: true,
             ref: "User"
         },
-        album: {
-            type: albumSchema,
+        photos: {
+            type: [Schema.Types.ObjectId],
             required: true,
-            ref: "Album"
+            ref: "Photo"
         }
     },
     {

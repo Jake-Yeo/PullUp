@@ -10,6 +10,7 @@ import PullupsPage from './pages/PullupsPage'
 
 import CreateCircleModal from './components/circle/CreateCircleModal'
 import CreatePullupModal from './components/createPullup/CreatePullupModal'
+import EditPullupModal from './components/createPullup/EditPullupModal'
 import InviteModal from './components/pullupDetails/InviteModal'
 import PullupDetailsModal from './components/pullupDetails/PullupDetailsModal'
 
@@ -62,11 +63,12 @@ function App() {
           </Route>
         </Routes>
 
-        {/* Modals */}
-        <CreatePullupModal />
-        <CreateCircleModal />
-        <PullupDetailsModal />
-        <InviteModal />
+          <CreatePullupModal />
+          <EditPullupModal />
+          <CreateCircleModal />
+          <PullupDetailsModal />
+          <InviteModal />
+          
       </ModalProvider>
     </AppDataLoader>
   )

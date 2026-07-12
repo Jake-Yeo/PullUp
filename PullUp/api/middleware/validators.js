@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { Pullup } from '../models/Pullup.js';
+import { storageService } from '../services/s3StorageService.js';
 import User from '../models/User.js';
 import { auth } from 'express-oauth2-jwt-bearer';
 
@@ -86,6 +87,44 @@ export const validatePullupExists = async (req, res, next) => {
     } else {
         req.pullup = pullup
     }
+    next()
+}
+
+/**
+ * Middleware to validate existence and validity of POST request body for /pullups/:pullup_id/photos endpoint
+ */
+export const validateUploadPhotoBody = async (req, res, next) => {
+    const { mimeType, creator, fileSize } = req.body;
+
+    if (!mimeType) {
+        return res.status(404).json({ error: "Missing mimeType" });
+    } else if (!creator) {
+        return res.status(404).json({ error: "Missing creator" });
+    } else if (!fileSize) {
+        return res.status(404).json({ error: "Missing fileSize" });
+    }
+
+    if (!storageService.allowedMimeTypes.includes(mimeType)) {
+        return res.status(415).json({ error: `Allowed values must be one of: ${storageService.allowedMimeTypes.toString()}`});
+    } else if (!mongoose.Types.ObjectId.isValid(creator)) {
+        return res.status(400).json({ error: "Invalid format for ID of creator" });
+    } else if (fileSize > storageService.maxFileSize) {
+        return res.status(400).json({ error: `File size exceeds maximum allowed size of: ${storageService.maxFileSize} bytes` });
+    }
+    
+    next();
+}
+
+/**
+ * Middleware to check if photo referenced by req.photo_id exists. 
+ * If photo_id is valid object id, pass along to next middleware function, otherwise return 400 bad request
+ */
+export const validatePhotoId = (req, res, next) => {
+    const photoId = req.params.photo_id;
+    if (!mongoose.isObjectIdOrHexString(photoId)) {
+        return res.status(400).json({ error: "Invalid Photo ID" });
+    }
+
     next()
 }
 

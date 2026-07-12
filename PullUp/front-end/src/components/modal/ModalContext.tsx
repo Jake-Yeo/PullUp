@@ -2,13 +2,24 @@ import { createContext, useCallback, useContext, useMemo, useState } from 'react
 
 const ModalContext = createContext<any>(null)
 
+export const MODALS = {
+  CREATE_PULLUP: 'createPullup',
+  EDIT_PULLUP: 'editPullup',
+  PULLUP_DETAILS: 'pullupDetails',
+  CREATE_CIRCLE: 'createCircle',
+  EDIT_CIRCLE: 'editCircle',
+  INVITE_PLUS_ONE: 'invitePlusOne',
+} as const;
+
+export type ModalName = typeof MODALS[keyof typeof MODALS];
+
 export function ModalProvider({ children } : any) {
-  const [activeModal, setActiveModal] = useState<string | null>(null)
+  const [activeModal, setActiveModal] = useState<ModalName | null>(null)
   const [modalData, setModalData] = useState<any>(null)
   
-  // const [refreshKeys, setRefreshKeys] = useState({pullups: 0, circles: 0})
+  const [pullupsRefreshKey, setPullupsRefreshKey] = useState(0)
 
-  const openModal = useCallback((name: string, data?: any) => {
+  const openModal = useCallback((name: ModalName, data?: any) => {
     setActiveModal(name)
     setModalData(data)
   }, [])
@@ -18,17 +29,9 @@ export function ModalProvider({ children } : any) {
     setModalData(null)
   }, [])
 
-  // TODO: need to implement notify
-  // original
-  // const [pullupsRefreshKey, setPullupsRefreshKey] = useState(0)
-  // const notifyPullupCreated = useCallback(() => {
-  //   setPullupsRefreshKey((key) => key + 1)
-  // }, [])
-
-  // new
-  // const notify = useCallback(() => {
-  //   
-  // }, [])
+  const notifyPullupAction = useCallback(() => {
+    setPullupsRefreshKey((key) => key + 1)
+  }, [])
 
   const value = useMemo(
     () => ({
@@ -36,11 +39,10 @@ export function ModalProvider({ children } : any) {
       modalData,
       openModal,
       closeModal,
-      // refreshKeys,
-      // notify,
+      pullupsRefreshKey,
+      notifyPullupAction,
     }),
-    // [activeModal, modalData, openModal, closeModal, refreshKeys, notify],
-    [activeModal, modalData, openModal, closeModal],
+    [activeModal, modalData, openModal, closeModal, pullupsRefreshKey, notifyPullupAction],
   )
 
   return (
