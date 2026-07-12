@@ -1,6 +1,8 @@
 import mongoose from 'mongoose';
-import {Pullup} from '../models/Pullup.js';
+import { Pullup } from '../models/Pullup.js';
 import { storageService } from '../services/s3StorageService.js';
+import User from '../models/User.js';
+import { auth } from 'express-oauth2-jwt-bearer';
 
 /**
  * Middleware to validate user_id parameter
@@ -19,6 +21,8 @@ export const validateUserParam = (req, res, next) => {
     }
 
     if (!mongoose.Types.ObjectId.isValid(idStr)) {
+        console.log("idStr: ", idStr)
+        console.log("user_id: ", user_id)
         return res.status(400).json({ error: "Invalid user_id format" });
     }
 
@@ -123,3 +127,86 @@ export const validatePhotoId = (req, res, next) => {
 
     next()
 }
+
+/**
+ * Middleware to check that users authID equals the authID in the JWT
+ */
+export const validateUserOwnership = async (req, res, next) => {
+    try {
+        const user_id = req.validatedUserId;
+        
+        const tokenAuthId = req.auth?.payload?.sub; 
+
+        if (!tokenAuthId) {
+            return res.status(401).json({ error: "Unauthorized: Invalid or missing token payload." });
+        }
+
+        const user = await User.findById(user_id);
+
+        if (!user) {
+            return res.status(404).json({ error: "User not found." });
+        }
+
+        if (user.authId !== tokenAuthId) {
+            return res.status(403).json({ error: "Forbidden: You do not have permission to modify this resource." });
+        }
+
+        next();
+    } catch (error) {
+        console.error("Ownership validation error:", error);
+        return res.status(500).json({ error: "Internal server error during authorization verification." });
+    }
+};
+
+/**
+ * Middleware to check that the owner of the token's authId is the creator of the pullup
+ */
+export const validatePullupOwnership = async (req, res, next) => {
+    try {
+
+        const { pullup_id } = req.params;
+        const tokenAuthId = req.auth?.payload?.sub;
+
+        if (!tokenAuthId) {
+            return res.status(401).json({ error: "Unauthorized: Invalid or missing token payload." });
+        }
+
+        if (!pullup_id) {
+            return res.status(400).json({ error: "Bad Request: Missing pullup ID parameter." });
+        }
+
+        const user = await User.findOne({ authId: tokenAuthId });
+        if (!user) {
+            return res.status(404).json({ error: "Authenticated user context not found in database." });
+        }
+
+        const pullup = await Pullup.findById(pullup_id);
+        if (!pullup) {
+            return res.status(404).json({ error: "Pullup not found." });
+        }
+
+        if (!pullup.creator.equals(user._id)) {
+            return res.status(403).json({ error: "Forbidden: You are not the creator of this pullup." });
+        }
+
+        next();
+    } catch (error) {
+        console.error("Pullup ownership validation error:", error);
+        return res.status(500).json({ error: "Internal server error during ownership verification." });
+    }
+};
+/**
+ * Middleware to validate incoming Auth0 Bearer tokens.
+ * Automatically throws a 401 Unauthorized if missing, expired, or tampered with.
+ */
+export const validateToken = (req, res, next) => 
+    auth({
+        audience: process.env.AUTH0_CLIENT_ID,
+        issuerBaseURL: process.env.AUTH0_ISSUER_BASE_URL,
+        tokenSigningAlg: 'RS256'
+    })(req, res, (err) => {
+        if (err) return next(err);
+        
+        req.authId = req.auth?.payload?.sub;
+        next();
+    });

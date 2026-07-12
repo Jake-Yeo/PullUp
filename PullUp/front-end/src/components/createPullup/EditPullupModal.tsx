@@ -1,7 +1,7 @@
 import { isMockApiEnabled } from '../../api/createPullup';
 import { useEffect, useMemo } from 'react';
 import { useSelector } from 'react-redux'
-import { MOCK_FRIENDS, MOCK_SOCIAL_CIRCLES, MOCK_USER } from '../../lib/mockUser'
+import { MOCK_FRIENDS, MOCK_SOCIAL_CIRCLES } from '../../lib/mockUser'
 import { getFriends } from '../../redux/friend/friendActions'
 import { getSocialCircles } from '../../redux/socialcircle/socialCircleActions'
 import { useModal, MODALS } from '../modal/ModalContext';
@@ -37,7 +37,7 @@ function EditPullupModal() {
     (pullup: any) => String(pullup._id) === String(activePullupId),
   )
 
-  const userId = useSelector((state : any) => state.user.currentUser._id) || MOCK_USER.id
+  const userId = useSelector((state : any) => state.user.currentUser._id)
   const rawFriends = useSelector((state : any) => state.user.currentUser.friends)
   const rawCircles = useSelector((state : any) => state.user.currentUser.socialCircles)
 
@@ -57,7 +57,7 @@ function EditPullupModal() {
   }
 
   useEffect(() => {
-    if (isMockApiEnabled() || !userId) return
+    if (!userId) return;
     getFriends(userId)
     getSocialCircles(userId)
   }, [userId])

@@ -5,16 +5,43 @@ import { Pullup } from '../models/Pullup.js';
 
 export const createUser = async (req, res) => {
     try {
-        const { name, email, age } = req.body;
+        const { name, username, email, age } = req.body;
 
-        if (!name || !email || age === undefined || age === null) {
-            return res.status(400).json({ error: "Missing either name, email, or age" });
+        const authId = req.authId;
+
+        if (!name || !email || age === undefined || age === null || !username) {
+            return res.status(400).json({ error: "Missing either name, username, email, or age" });
+        }
+
+        if (!authId) {
+            return res.status(400).json({ error: "Authentication token missing" });
+        }
+
+        const existingUser = await User.findOne({
+            $or: [
+                { authId },
+                { email: { $regex: new RegExp(`^${email}$`, 'i') } }
+            ]
+        });
+
+        if (existingUser) {
+            return res.status(409).json({ error: "Error: your email is already connected to an account." });
+        }
+
+        const existingUsername = await User.findOne({
+            username: { $regex: new RegExp(`^${username}$`, 'i') }
+        });
+
+        if (existingUsername) {
+            return res.status(409).json({ error: "Error username already exists." });
         }
 
         const user = new User({
             name,
+            username,
             email,
             age,
+            authId,
             friends: [],
             socialCircles: []
         });
@@ -29,11 +56,14 @@ export const updateUser = async (req, res) => {
     try {
         const user_id = req.validatedUserId;
 
-        const { name, email, age } = req.body;
+        const { name, email, age, username } = req.body;
         const update = {};
 
         if (name !== undefined) {
             update.name = name;
+        }
+        if (username !== undefined) {
+            update.username = username;
         }
         if (email !== undefined) {
             update.email = email;
@@ -48,9 +78,23 @@ export const updateUser = async (req, res) => {
 
         // Check email is not used by another user
         if (update.email) {
-            const existing = await User.findOne({ email: update.email.toLowerCase(), _id: { $ne: user_id } });
+            const existing = await User.findOne({
+                email: update.email,
+                _id: { $ne: user_id }
+            }).collation({ locale: 'en', strength: 2 });
             if (existing) {
                 return res.status(409).json({ error: "Email already in use" });
+            }
+        }
+
+        if (update.username) {
+            const existingUsername = await User.findOne({
+                username: update.username,
+                _id: { $ne: user_id }
+            }).collation({ locale: 'en', strength: 2 });
+
+            if (existingUsername) {
+                return res.status(409).json({ error: "Error username already exists." });
             }
         }
 
@@ -63,6 +107,28 @@ export const updateUser = async (req, res) => {
         }
 
         res.status(200).json(updatedUser);
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
+export const getUserByAuthId = async (req, res) => {
+    try {
+        const { auth_id } = req.params;
+
+        if (!auth_id) {
+            return res.status(400).json({ error: "AuthId is missing from request validation" });
+        }
+
+        const user = await User.findOne({ authId: auth_id })
+            .populate("friends", "name")
+            .populate("socialCircles", "name");
+
+        if (!user) {
+            return res.status(404).json({ exists: false, error: "User not found in database" });
+        }
+
+        res.status(200).json({ exists: true, user });
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
@@ -369,9 +435,23 @@ export const sendFriendRequest = async (req, res) => {
     try {
 
         const user_id = req.validatedUserId;
-        const { friend_id } = req.params;
+        const { friend_username } = req.params;
 
-        if (user_id === friend_id) {
+        if (!friend_username) {
+            return res.status(400).json({ error: "Missing friend username" });
+        }
+
+        const friend = await User.findOne({
+            username: { $regex: new RegExp(`^${friend_username}$`, 'i') }
+        });
+
+        if (!friend) {
+            return res.status(404).json({ error: "Friend does not exist" });
+        }
+
+        const friend_id = friend._id;
+
+        if (user_id === friend_id.toString()) {
             return res.status(400).json({ error: "Cannot send friend request to yourself" });
         }
 

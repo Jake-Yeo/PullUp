@@ -33,4 +33,5 @@
 
 .profileForm .profileActions {
   margin-top: auto;
+  grid-template-columns: 1fr 1fr 1fr;
 }

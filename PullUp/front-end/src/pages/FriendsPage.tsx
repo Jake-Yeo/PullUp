@@ -14,7 +14,7 @@ import '../components/Button.css'
 import { useModal } from '../components/modal/ModalContext.js'
 
 function FriendsPage() {
-  const { _id: userId, friends, socialCircles: circles } = useSelector((state: any) => state.user.currentUser)
+  const { _id: userId, friends = [], socialCircles: circles = [] } = useSelector((state: any) => state.user.currentUser)
   const incomingFriendRequests = useSelector((state: any) => state.friend.incomingRequests)
   const outgoingFriendRequests = useSelector((state: any) => state.friend.outgoingRequests)
   const { openModal } = useModal()

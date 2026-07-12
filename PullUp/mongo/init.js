@@ -40,6 +40,8 @@ db.users.insertMany([
     {
         _id: user1Id,
         name: "Alice",
+        username: "BorderAlice",
+        authId: "auth0|6a50a6f0ca7024dab33e7fda",
         email: "alice@example.com",
         age: 25,
         friends: [user3Id, user5Id, user6Id],
@@ -49,11 +51,11 @@ db.users.insertMany([
             { _id: circle3Id, name: "Weekend Crew", members: [user3Id, user6Id] },
         ],
     },
-    { _id: user2Id, name: "Bob", email: "bob@example.com", age: 28, friends: [], socialCircles: [] },
-    { _id: user3Id, name: "Charlie", email: "charlie@example.com", age: 30, friends: [user1Id], socialCircles: [] },
-    { _id: user4Id, name: "Joe", email: "joe@example.com", age: 34, friends: [], socialCircles: [] },
-    { _id: user5Id, name: "Diana", email: "diana@example.com", age: 27, friends: [user1Id], socialCircles: [] },
-    { _id: user6Id, name: "Eve", email: "eve@example.com", age: 29, friends: [user1Id], socialCircles: [] },
+    { _id: user2Id, authId: "auth0|6a50a77c819f85c20a6efbb2", username: "PainterBob", name: "Bobby", email: "bobby@example.com", age: 28, friends: [], socialCircles: [] },
+    { _id: user3Id, authId: "auth0|6a50a791ca7024dab33e8052", username: "SingerCharlie", name: "Charlie", email: "charlie@example.com", age: 30, friends: [user1Id], socialCircles: [] },
+    { _id: user4Id, authId: "auth0|6a50a7adca7024dab33e8066", username: "HungryJoey", name: "Joey", email: "joey@example.com", age: 34, friends: [], socialCircles: [] },
+    { _id: user5Id, authId: "auth0|6a50a7c1819f85c20a6efbe4", username: "PrincessDiana", name: "Diana", email: "diana@example.com", age: 27, friends: [user1Id], socialCircles: [] },
+    { _id: user6Id, authId: "auth0|6a50a7daca7024dab33e808c", username: "IvyAvery", name: "Avery", email: "avery@example.com", age: 29, friends: [user1Id], socialCircles: [] },
 ]);
 
 db.friendrequests.insertMany([
