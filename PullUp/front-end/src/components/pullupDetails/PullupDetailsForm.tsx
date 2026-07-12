@@ -128,7 +128,7 @@ const PullupDetailsForm = ({
         />
 
         <InviteModal />
-        <InviteButton onInvite={onInvite} isGoing={isGoing}/>
+        <InviteButton pullup={pullup} onInvite={onInvite} isGoing={isGoing}/>
       </div>
     )}
   </div>
