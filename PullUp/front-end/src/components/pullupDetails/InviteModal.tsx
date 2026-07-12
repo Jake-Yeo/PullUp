@@ -10,6 +10,9 @@ import { getFriends } from '../../redux/friend/friendActions'
 import AppModal from '../modal/AppModal'
 import { useModal, MODALS } from '../modal/ModalContext';
 
+import { createInvitation } from '../../redux/pullup/pullupActions';
+import { getInvitees } from '../../redux/pullup/pullupActions';
+
 function normalizeFriends(users: any[]) {
   return (users ?? []).map((user) => ({
     id: String(user._id ?? user.id),
@@ -20,12 +23,16 @@ function normalizeFriends(users: any[]) {
 function InviteModal() {
   const { showToast } = useToast()
 
-  const { activeModal, closeModal } = useModal()
+  const { activeModal, closeModal, modalData } = useModal()
   const isOpen = (activeModal === MODALS.INVITE_PLUS_ONE)
+
+  const pullupId = modalData
 
   const [inviteeIds, setInviteeIds] = useState(() =>
     isMockApiEnabled() ? getAllFriendIds() : [],
   )
+
+  const [hostInviteeIds, setHostInviteeIds] = useState<string[]>([])
 
   const userId = useSelector((state : any) => state.user.currentUser._id) || MOCK_USER.id
   const rawFriends = useSelector((state : any) => state.user.currentUser.friends)
@@ -35,18 +42,39 @@ function InviteModal() {
     [rawFriends],
   )
 
-  const handleConfirm = (ids: string[]) => {
-    {/* TODO: send request after selection */}
+  useEffect(() => {
+    if (!isOpen || !pullupId) return
 
-    setInviteeIds(ids);
+    async function loadInvitees() {
+      const invitees = await getInvitees(pullupId)
+      setHostInviteeIds(invitees)
+    }
+    loadInvitees()
+  }, [isOpen, pullupId])
 
-    showToast({
-      message: "Waiting for host to accept invite.",
-      variant: 'success',
-      autoDismiss: true,
-    })
+  const handleConfirm = async(ids: string[]) => {  
+    try {
+      // TODO: remove previously selected plus-one from invitees list
+      setInviteeIds(ids);
+      await createInvitation(pullupId, ids);
 
-    closeModal()
+      showToast({
+        message: "Plus-one invited.",
+        variant: 'success',
+        autoDismiss: true,
+      })
+
+      closeModal()
+
+    } catch (err) {
+      console.error("invite plus-one failed:", err)
+
+      showToast({
+        message: 'Failed to invite plus-one.',
+        variant: 'error',
+        autoDismiss: true,
+      })
+    }
   }
 
   useEffect(() => {
@@ -67,7 +95,8 @@ function InviteModal() {
         selectedIds={inviteeIds}
         onCancel={closeModal}
         onConfirm={handleConfirm}
-        maxSelections={1}
+        isPlusOne={true}
+        disabledIds={hostInviteeIds}
       />
 
     </AppModal>

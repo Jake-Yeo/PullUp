@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button } from '@mui/material';
+import { Button, Tooltip } from '@mui/material';
 import FriendCard from '../friend/FriendCard';
 
 import './InviteePicker.css'
@@ -10,26 +10,37 @@ function InviteePicker({
   selectedIds,
   onCancel,
   onConfirm,
-  maxSelections,
+
+  // For plus-ones
+  isPlusOne,
+  disabledIds,
 } : {
   friends: any[];
   socialCircles: any[];
   selectedIds: string[];
   onCancel: () => void;
   onConfirm: (ids: string[]) => void;
-  maxSelections?: number;
+
+  isPlusOne?: boolean;
+  disabledIds?: string[];
 }) {
 
   const [selectedSet, setSelectedSet] = useState(new Set<string>(selectedIds))
 
+  const isDisabled = (friendId: string) => {
+    return Boolean(isPlusOne && disabledIds?.includes(friendId))
+  }
+
   const toggleFriend = (friendId: string) => {
+    if (isDisabled(friendId)) return;
+
     setSelectedSet(prev => {
       const next = new Set(prev)
 
       if (next.has(friendId)) {
         next.delete(friendId)
       } else {
-        if (maxSelections === 1) {
+        if (isPlusOne) {
           next.clear()
         }
         
@@ -79,8 +90,14 @@ function InviteePicker({
       <div className='friendPicker'>
         {friends.map((friend) => {
           const isSelected = selectedSet.has(friend.id)
+          const disabled = isDisabled(friend.id)
+
           return (
-            <div key={friend.id} className='friendCardScaled'>
+          <Tooltip
+            key={friend.id}
+            title={disabled ? "This friend is already invited by host" : ""}
+          >
+            <div className={`friendCardScaled ${disabled ? 'disabledFriend' : ''}`}>
               <FriendCard
                 name={friend.name}
                 // img={friend.img}  // TODO: replace with actual image
@@ -88,7 +105,8 @@ function InviteePicker({
                 onClick={() => toggleFriend(friend.id)}
               />
             </div>
-          )
+          </Tooltip>
+          )          
         })}
       </div>
 

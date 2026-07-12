@@ -10,6 +10,11 @@
 	gap: 12px;
 }
 
+.disabledFriend {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .inviteePickerActions {
 	display: grid;
 	grid-template-columns: repeat(2, 1fr);
