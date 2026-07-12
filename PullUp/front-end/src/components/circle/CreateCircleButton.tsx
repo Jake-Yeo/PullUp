@@ -1,4 +1,4 @@
-import { useModal } from '../modal/ModalContext.js'
+import { useModal, MODALS } from '../modal/ModalContext.js'
 
 import '../Button.css'
 
@@ -10,7 +10,7 @@ const CreateCircleButton = ({label} : CreateCircleProps) => {
 	const { openModal } = useModal();
 
   return (
-    <button className="smallBtn" onClick={() => openModal('createCircle')}>{label}</button>
+    <button className="smallBtn" onClick={() => openModal(MODALS.CREATE_CIRCLE)}>{label}</button>
   )
 }
 

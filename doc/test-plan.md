@@ -14,7 +14,7 @@ M2 grading ([CPS-20](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-20/
 
 | Layer | Approach (per CPS-18) | M2 status |
 | --- | --- | --- |
-| **Backend / API** | Mocha + Chai unit and integration tests; mock third-party services | `.http` suites cover implemented routes (§4.1); Mocha planned (§4.2) |
+| **Backend / API** | Mocha + Chai unit and integration tests; mock third-party services | `.http` suites + Mocha core suite (§4.2); full route port in progress |
 | **Frontend / UI** | Manual QA for M2 MVP + standard features | Checklists in §6 mapped to Linear issues |
 | **Data / business logic** | Validation, storage, invariants at API layer | Pullup moderation, RSVPs, friends/circles (§5) |
 
@@ -159,9 +159,21 @@ curl -s http://localhost:4000/users/000000000000000000000001 | jq .
 
 Expected: JSON profile for Alice (`name: "Alice"`, etc.).
 
-### 4.2 Planned: Mocha + Chai (backend)
+### 4.2 Mocha + Chai (backend)
 
-Per [technical design § Test coverage](./technical-design.md#test-coverage-plan) and CPS-18, backend unit and integration tests will use **Mocha** and **Chai**, targeting **≥ 70% coverage** enforced in CI. Third-party services (Auth0, S3, Google Maps) are mocked.
+Per [technical design § Test coverage](./technical-design.md#test-coverage-plan) and [CPS-53](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-53/set-up-mochachai-tests), backend unit and integration tests use **Mocha**, **Chai**, and **Supertest**, with **mongodb-memory-server** for an isolated test database (no Docker required). Target **≥ 70% coverage** enforced in CI ([CPS-54](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-54/set-up-jenkins-pipeline)) once the full route suite lands.
+
+#### Automated suite (CPS-53 core)
+
+| File | Type | Covers |
+| --- | --- | --- |
+| `PullUp/api/test/unit/moderateContent.test.js` | Unit | Content moderation (§5.7) |
+| `PullUp/api/test/unit/validators.test.js` | Unit | ObjectId validation middleware |
+| `PullUp/api/test/integration/users.test.js` | Integration | User profile GET/PATCH (§5.1) |
+| `PullUp/api/test/integration/pullups.test.js` | Integration | Pullup CRUD, validation, moderation (§5.4, §5.6–§5.7) |
+| `PullUp/api/test/integration/validation.test.js` | Integration | Invalid ObjectId → 400; not found → 404 (§5.6 #36–37) |
+
+Shared helpers: `test/helpers/setup.js` (in-memory Mongo + Express app), `test/helpers/seed.js` (same seed IDs as §2).
 
 #### Implemented routes — target first
 
@@ -189,7 +201,7 @@ Per [technical design § Test coverage](./technical-design.md#test-coverage-plan
 | `/users/:id/suggestions` | List mutual-friend suggestions; dismiss |
 | **Sanitization** | XSS/injection rejected on all string inputs |
 
-#### How the TA will run them (once implemented)
+#### How the TA runs them
 
 ```bash
 cd PullUp/api
@@ -197,13 +209,21 @@ npm install
 npm test
 ```
 
-Expected output: Mocha reporter summary with passing tests and zero failures. Coverage report (when wired):
+Expected output: Mocha reporter summary with passing tests and zero failures. Coverage report:
 
 ```bash
 npm run test:coverage
 ```
 
-**Current status:** `npm test` in `PullUp/api` is not yet configured. Until the Mocha suite lands, use the `.http` suites in §4.1 as the authoritative API regression check.
+Tests run against an in-memory MongoDB — **Docker is not required** for `npm test`. For full 40-case API regression against a running Docker stack:
+
+```bash
+npm run test:api
+```
+
+Or continue using the `.http` suites (§4.1) or `test/run-api-test.ps1` directly.
+
+**Current status:** `npm test` runs 17 automated cases (unit + integration). Circles, friends, RSVPs, and invitations remain in the manual suites until follow-up issues port test-plan §5.2–§5.5.
 
 ### 4.3 Frontend automation (deferred)
 
@@ -464,4 +484,4 @@ See [`.github/BUG_TRACKING.md`](../.github/BUG_TRACKING.md) for the full workflo
 | 2026-06-18 | Team 10 (David) | Aligned to [CPS-20 M2 MVP scope](./m2-mvp-scope.md); MVP/standard matrices, CPS-22/23/24 UI tests |
 | 2026-06-19 | Team 10 (David) | Updated for live dashboard/pullup lists, Redux friends/circles, detail modal, card RSVP, attendee icons, `upcoming`/`hosted` API tests |
 | 2026-06-19 | Team 10 (David) | Expanded Alice seed: Diana, Eve friends; Study Buddies and Weekend Crew circles |
-| 2026-06-19 | Team 10 (David) | Accuracy pass: edit/invite gaps, RSVP-before-invite, friends seed, button labels |
+| 2026-06-28 | Team 10 (David) | CPS-53: Mocha/Chai/Supertest harness + core automated suite in `PullUp/api/test/` |

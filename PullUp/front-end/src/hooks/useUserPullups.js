@@ -2,10 +2,10 @@ import { useCallback, useEffect, useMemo } from 'react'
 import { useSelector } from 'react-redux'
 import { getUserRsvps } from '../redux/rsvp/rsvpActions'
 import { formatPullupForCard } from '../lib/formatPullup'
-// import { useCreatePullupModal } from '../components/createPullup/CreatePullupModalContext'
+import { useModal } from '../components/modal/ModalContext'
 
 export function useUserPullups(userId) {
-  // const { pullupsRefreshKey } = useCreatePullupModal()
+  const { pullupsRefreshKey } = useModal()
   const allPullups = useSelector((state) => state.pullup.pullups)
   const upcomingRaw = useSelector((state) => state.rsvp.listsByType.upcoming)
   const hostedRaw = useSelector((state) => state.rsvp.listsByType.hosted)
@@ -25,16 +25,10 @@ export function useUserPullups(userId) {
     }
   }, [userId])
 
-  // useEffect(() => {
-  //   if (!userId || pullupsRefreshKey === 0) return
-  //   loadPullups()
-  // }, [userId, pullupsRefreshKey, loadPullups])
-
-  // TOOD: temp replaced with redux
   useEffect(() => {
-    if (!userId) return
+    if (!userId || pullupsRefreshKey === 0) return
     loadPullups()
-  }, [userId, loadPullups])
+  }, [userId, pullupsRefreshKey, loadPullups])
 
   const upcoming = useMemo(
     () => upcomingRaw.map((rawPullup) => {
