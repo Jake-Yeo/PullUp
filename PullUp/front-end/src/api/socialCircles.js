@@ -46,7 +46,7 @@ export const getSocialCircleMembers = async (userId, socialCircleId) => {
 };
 
 export const updateSocialCircle = async (userId, socialCircleId, memberIds) => {
-    const response = await fetch(`${API_URL}/users/${userId}/social_circles/${socialCircleId}`, {
+    const response = await secureFetch(`${API_URL}/users/${userId}/social_circles/${socialCircleId}`, {
         method: "PATCH",
         headers: {
             "Content-Type": "application/json",

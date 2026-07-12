@@ -6,7 +6,6 @@ import { useSelector } from 'react-redux'
 
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 
 import InviteePicker from '../invitee/InviteePicker.js'
@@ -14,7 +13,6 @@ import InviteePreview from '../invitee/InviteePreview.js'
 
 import '../createPullup/ModalForm.css'
 import { useToast } from '../toast/ToastProvider.js'
-import DeleteCircleDialog from './DeleteCircleDialog.js'
 
 function normalizeFriends(users: any[]) {
   return (users ?? []).map((user) => ({
@@ -41,7 +39,6 @@ const EditCircleForm = ({ handleClose, circleName, circleId, circleMembers }: Ed
   const [selectedFriends, setSelectedFriends] = useState<string[]>(circleMembers.map((member) => String(member._id)))
   const [fieldErrors, setFieldErrors] = useState<FieldError>({})
   const [submitting, setSubmitting] = useState(false)
-  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
   const isUpdateDisabled = submitting || selectedFriends.length < 2
   const [step, setStep] = useState<'form' | 'invitee'>('form')
   const { showToast } = useToast()

@@ -78,7 +78,10 @@ function DashboardPage() {
                 <CreateCircleButton label="Create" />
               </div>
               <div className="circlesContainerDashboard">
-                {circles.map((circle: any) => (
+                {circles.length === 0 ? 
+                <p className="emptyMsg">No circles yet</p> 
+                :
+                circles.map((circle: any) => (
                   <Circle
                     key={circle._id}
                     id={circle._id}
@@ -90,7 +93,7 @@ function DashboardPage() {
               <div className="friendsContainerDashboard">
                 <div className="friendsGridDashboard">
                   {friends.length === 0 ?
-                    <h1>No friends yet</h1>
+                    <p className="emptyMsg">No friends yet</p>
                     :
                     friends.map((friend: any) => (
                       <FriendCard key={friend._id} name={friend.name} />

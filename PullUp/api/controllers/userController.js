@@ -121,7 +121,7 @@ export const getUserByAuthId = async (req, res) => {
         }
 
         const user = await User.findOne({ authId: auth_id })
-            .populate("friends", "name")
+            .populate("friends", "name username")
             .populate("socialCircles", "name");
 
         if (!user) {
@@ -310,9 +310,13 @@ export const createSocialCircle = async (req, res) => {
             return res.status(404).json({ error: "User not found" });
         }
 
+        if (!Array.isArray(circleMembers) || circleMembers.length < 2) {
+            return res.status(400).json({ error: "circleMembers must be an array with at least 2 members" });
+        }
+
         const newCircle = {
             name: name.trim(),
-            members: circleMembers || []
+            members: circleMembers
         };
 
         user.socialCircles.push(newCircle);
@@ -417,7 +421,7 @@ export const getFriends = async (req, res) => {
     try {
         const user_id = req.validatedUserId;
 
-        const user = await User.findById(user_id).populate("friends", "name");
+        const user = await User.findById(user_id).populate("friends", "name username");
 
         if (!user) {
             return res.status(404).json({ error: "User not found" });
