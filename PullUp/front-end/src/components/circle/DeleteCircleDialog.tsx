@@ -46,6 +46,15 @@ const DeleteCircleDialog = ({ circleId, circleName, onClose, onDeleted }: Delete
 
       <Box className="formActions">
         <Button
+          onClick={handleConfirmDelete}
+          color="error"
+          className="deleteButton"
+          variant="contained"
+          fullWidth
+        >
+          Delete
+        </Button>
+        <Button
           type="button"
           variant="outlined"
           color="inherit"
@@ -53,14 +62,6 @@ const DeleteCircleDialog = ({ circleId, circleName, onClose, onDeleted }: Delete
           fullWidth
         >
           Cancel
-        </Button>
-        <Button
-          onClick={handleConfirmDelete}
-          color="error"
-          variant="contained"
-          fullWidth
-        >
-          Delete
         </Button>
       </Box>
     </Box>

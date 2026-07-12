@@ -15,13 +15,14 @@ interface ManageFriendFormProps {
   handleClose: () => void;
   friendId: string;
   friendName: string;
+  friendUsername: string;
 }
 
 interface FieldError {
   submit?: any;
 }
 
-const ManageFriendForm = ({ handleClose, friendId, friendName }: ManageFriendFormProps) => {
+const ManageFriendForm = ({ handleClose, friendId, friendName, friendUsername }: ManageFriendFormProps) => {
   const { openModal } = useModal()
   const userCircles = useSelector((state: any) => state.user.currentUser.socialCircles)
   const [selectedCircles, setSelectedCircles] = useState<string[]>([])
@@ -68,6 +69,7 @@ const ManageFriendForm = ({ handleClose, friendId, friendName }: ManageFriendFor
       >
         <div className='pullupField'>
           <h1>{friendName}</h1>
+          <p style={{ color: 'var(--text-secondary)' }}>{friendUsername}</p>
         </div>
 
         <Box className="pullupField">

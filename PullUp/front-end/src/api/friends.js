@@ -67,7 +67,7 @@ export const handleFriendRequest = async (userId, requestId, action) => {
 };
 
 export const getFriendSocialCircles = async (userId, friendId) => {
-    const response = await fetch(`${API_URL}/users/${userId}/${friendId}/social_circles`, {
+    const response = await secureFetch(`${API_URL}/users/${userId}/${friendId}/social_circles`, {
         method: "GET",
         headers: {
             "Content-Type": "application/json",

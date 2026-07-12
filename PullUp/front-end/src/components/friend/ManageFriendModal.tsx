@@ -18,6 +18,7 @@ function ManageFriendModal() {
         handleClose={closeModal}
         friendId={modalData.friendId}
         friendName={modalData.friendName}
+        friendUsername={modalData.friendUsername}
         />
       }
     </AppModal>
