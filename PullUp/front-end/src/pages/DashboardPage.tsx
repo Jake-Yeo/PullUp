@@ -2,7 +2,6 @@ import { useEffect } from 'react'
 import { useSelector } from 'react-redux'
 
 import { useUserPullups } from '../hooks/useUserPullups.js'
-import { DEV_USER_ID } from '../lib/mockUser.js'
 import { getFriends } from '../redux/friend/friendActions.js'
 import { getSocialCircles } from '../redux/socialcircle/socialCircleActions.js'
 

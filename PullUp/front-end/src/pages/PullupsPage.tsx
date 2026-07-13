@@ -2,7 +2,6 @@ import CreatePullupButton from '../components/createPullup/CreatePullupButton'
 import PullupList from '../components/pullup/PullupList'
 
 import { useUserPullups } from '../hooks/useUserPullups'
-import { DEV_USER_ID } from '../lib/mockUser'
 import { useSelector } from 'react-redux'
 
 import './PullupsPage.css'

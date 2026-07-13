@@ -4,7 +4,7 @@ import { getAllFriendIds, } from '../../lib/mockUser'
 import { getFriends } from '../../redux/friend/friendActions'
 import { getSocialCircles } from '../../redux/socialcircle/socialCircleActions'
 import { moderatePullupContent } from '../../lib/moderatePullupContent'
-import { MOCK_FRIENDS, MOCK_SOCIAL_CIRCLES, MOCK_USER } from '../../lib/mockUser'
+import { MOCK_FRIENDS, MOCK_SOCIAL_CIRCLES } from '../../lib/mockUser'
 import { useEffect, useMemo } from 'react'
 import { useState } from 'react'
 import { useSelector } from 'react-redux'
@@ -57,7 +57,7 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [step, setStep] = useState<'form' | 'invitees'>('form')
 
-  const userId = useSelector((state : any) => state.user.currentUser._id) || MOCK_USER.id
+  const userId = useSelector((state : any) => state.user.currentUser?._id)
   const rawFriends = useSelector((state : any) => state.user.currentUser.friends)
   const rawCircles = useSelector((state : any) => state.user.currentUser.socialCircles)
 
@@ -102,6 +102,15 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
       return
     }
 
+    if (!userId) {
+      showToast({
+        message: 'You must be logged in to create a pull-up.',
+        variant: 'error',
+        autoDismiss: true,
+      })
+      return
+    }
+
     setFieldErrors({})
     setIsSubmitting(true)
 
@@ -113,6 +122,7 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
         description: formData.description,
         plusOneAllowed: formData.plusOneAllowed,
         inviteeIds: formData.inviteeIds,
+        creatorId: userId,
       })
 
       onSuccess?.()

@@ -2,7 +2,6 @@
  * Create-pullup API client used by CreatePullupForm.
  * Builds the POST payload (including optional PullupLocation) with mock or live API.
  */
-import { MOCK_USER } from '../lib/mockUser'
 import { hasCoordinates, type PullupLocation } from '../lib/locationTypes'
 import { API_BASE_URL } from './apiBaseUrl'
 
@@ -26,6 +25,7 @@ export interface CreatePullupFormData {
   location?: PullupLocation | null
   plusOneAllowed: boolean
   inviteeIds: string[]
+  creatorId: string
 }
 
 interface CreatePullupPayload {
@@ -46,6 +46,7 @@ function buildPayload(formData: CreatePullupFormData): CreatePullupPayload {
     location,
     plusOneAllowed,
     inviteeIds,
+    creatorId,
   } = formData
 
   const payload: CreatePullupPayload = {
@@ -54,7 +55,7 @@ function buildPayload(formData: CreatePullupFormData): CreatePullupPayload {
     allowPlusOnes: plusOneAllowed,
     description: description?.trim() ?? '',
     invitees: inviteeIds,
-    creator: MOCK_USER.id,
+    creator: creatorId,
   }
 
   if (hasCoordinates(location)) {
