@@ -3,6 +3,7 @@
   border-radius: 16px;
   border: var(--item-border);
   overflow: hidden;
+  cursor: pointer;
 }
 
 .albumImg {

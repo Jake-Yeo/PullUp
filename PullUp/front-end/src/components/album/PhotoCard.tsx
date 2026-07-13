@@ -1,16 +1,34 @@
-import { useState, useEffect } from 'react'
+import { useState , useEffect} from 'react'
 import type { Reaction } from './reaction.ts'
 import ActionPopover from './ActionPopover'
 import Reactions from './Reactions'
+import { useToast } from '../toast/ToastProvider.tsx'
+import { useModal } from '../modal/ModalContext.js'
 
 import './PhotoCard.css'
+import Photo from '../../utils/album/Photo.ts'
+import { getPhoto } from '../../api/photo.ts'
 
-// TODO: replace with actual img
-import placeholder from '../../assets/placeholder.png'
+interface PhotoCardProps {
+  photo: Photo;
+}
 
-
-function PhotoCard() {
+function PhotoCard({photo} : PhotoCardProps) {
   const [showActions, setShowActions] = useState(false)
+  const [imageSrc, setImageSrc] = useState<string>(photo.src);
+  const { showToast } = useToast();
+  const { openModal } = useModal();
+
+  useEffect(() => {
+    const refreshPresignedUrl = async () => {
+      const {presignedUrl} = await getPhoto(photo.id);
+      photo.src = presignedUrl;
+      setImageSrc(presignedUrl);
+    }
+
+    const refreshInterval = 250 * 1000 // 250 seconds * 1000 (ms / second)
+    setInterval(refreshPresignedUrl, refreshInterval);
+  }, [])
 
   // TODO: get from db
   const [reactions, setReactions] = useState<Reaction[]>([
@@ -38,48 +56,35 @@ function PhotoCard() {
     )
   }
 
-  // TODO:
-  const handleDownload =() => {
-    console.log("Downloading...")
-
-
-    // add toast when download successfull
+  const handleDownload = async () => {
+    try {
+      await photo.download();
+    } catch (e) {
+      showToast({
+        message: "Download failed. Please try again later!",
+        variant: 'error',
+        autoDismiss: true,
+      }); 
+    } 
   }
 
-  useEffect(() => {
-    async function loadPhoto() {
-      // TODO: but something like
-      // const photo = await getPhoto(photoId)
-      // setReactions(photo.reactions);
-    }
+  const handleDeleteClicked = () => {
+    openModal('deletePhoto', {photo})
+  }
 
-    loadPhoto();
-  }, []);
+  const handlePhotoCardClicked = () => {
+    openModal('viewPhoto', {photo})
+  }
 
   return (
     <div className='photoCard'>
-      <div
-        className='photoContainer'
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
-      >
-
-        <img className="photoUpload" src={placeholder} />
-
-        <Reactions
-          reactions={reactions}
-        />
-
-        {showActions && (
-          <ActionPopover 
-            onReactionSelect={handleReactionSelect}
-            onDownload={handleDownload}
-          />
-        )}
-
+      <div className='photoContainer' onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>
+        <img className="photoUpload" src={imageSrc} crossOrigin='anonymous' onClick={handlePhotoCardClicked}/>
+          <Reactions reactions={reactions}/>
+          {showActions && <ActionPopover onReactionSelect={handleReactionSelect} onDownload={handleDownload} onDelete={handleDeleteClicked}/>}
       </div>
     </div>
-  )
+  );
 }
 
-export default PhotoCard
+export default PhotoCard;
