@@ -2,7 +2,7 @@
 
 **Team:** Molly, Heaton, Daniel, Jake, David
 
-> **M1 technical design:** [technical-design.md](./technical-design.md) · **M2 MVP scope (CPS-20):** [m2-mvp-scope.md](./m2-mvp-scope.md) · **TA test runbook:** [test-plan.md](./test-plan.md)
+> **M1 technical design:** [technical-design.md](./technical-design.md) · **M2 MVP scope (CPS-20):** [m2-mvp-scope.md](./m2-mvp-scope.md) · **M3 alpha scope:** [m3-alpha-scope.md](./m3-alpha-scope.md) · **TA test runbook:** [test-plan.md](./test-plan.md)
 
 ---
 
