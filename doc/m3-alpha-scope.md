@@ -28,7 +28,7 @@ This document is the source of truth for **what M3 includes** relative to the M1
 | **Auth0** | Login / JWT for API | Integrated (SPA + API `validateToken`) |
 | **Google Maps / Places (New)** | Map page, location picker | Integrated (`VITE_GOOGLE_MAPS_API_KEY`) |
 | **MongoDB** | Primary data store | Integrated via Docker Compose |
-| **AWS S3** | Photo storage (presigned) | API routes present; album UI partial |
+| **AWS S3** | Photo storage (presigned) | Shared album view per pullup, photo upload, download, and deletion. Also photo reactions |
 
 ---
 
