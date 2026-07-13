@@ -1,24 +1,60 @@
-import { useState, useEffect } from 'react'
+import { useState , useEffect} from 'react'
 import type { Reaction } from './reaction.ts'
 import ActionPopover from './ActionPopover'
 import Reactions from './Reactions'
+import { type UpdateReactionPayload, type Reaction as RawReaction } from '../../api/photo.ts'
+import { useToast } from '../toast/ToastProvider.tsx'
+import { useModal } from '../modal/ModalContext.js'
+import { useSelector } from 'react-redux'
 
 import './PhotoCard.css'
+import Photo from '../../utils/album/Photo.ts'
+import { getPhoto } from '../../api/photo.ts'
 
-// TODO: replace with actual img
-import placeholder from '../../assets/placeholder.png'
+interface PhotoCardProps {
+  photo: Photo;
+}
 
-
-function PhotoCard() {
+function PhotoCard({photo} : PhotoCardProps) {
   const [showActions, setShowActions] = useState(false)
+  const [imageSrc, setImageSrc] = useState<string>(photo.src);
+  const { showToast } = useToast();
+  const { openModal } = useModal();
+  const { _id: userId} = useSelector((state: any) => state.user.currentUser);
 
-  // TODO: get from db
-  const [reactions, setReactions] = useState<Reaction[]>([
-    { id: 'heart', count: 1, },
-    { id: 'fire', count: 0, },
-    { id: 'like', count: 6, }
-  ])
+  useEffect(() => {
+    const refreshPresignedUrl = async () => {
+      const {presignedUrl} = await getPhoto(photo.id);
+      photo.src = presignedUrl;
+      setImageSrc(presignedUrl);
+    }
 
+    const refreshInterval = 250 * 1000 // 250 seconds * 1000 (ms / second)
+    setInterval(refreshPresignedUrl, refreshInterval);
+  }, [])
+
+  const initalizeReactions = () : Reaction[]=> {
+    const fireReactors = new Set<string>();
+    const heartReactors = new Set<string>();
+    const likeReactors = new Set<string>();
+
+    photo.reactions.forEach(({reaction, reactor} : RawReaction) => {
+      if (reaction === 'fire')
+        fireReactors.add(reactor);
+      else if (reaction === 'heart')
+        heartReactors.add(reactor);
+      else
+        likeReactors.add(reactor);
+    });
+
+    return [
+      { id: 'heart', reactors: heartReactors},
+      { id: 'fire', reactors: fireReactors},
+      { id: 'like', reactors: likeReactors}
+    ];
+  }
+
+  const [reactions, setReactions] = useState<Reaction[]>(initalizeReactions)
   const handleMouseEnter = () => {
     setShowActions(true)
   }
@@ -27,59 +63,58 @@ function PhotoCard() {
     setShowActions(false)
   }
 
-  const handleReactionSelect = (selectedId: Reaction['id']) => {
-    setReactions((current) => 
-      current.map((reaction) => 
-        reaction.id === selectedId ? {
-          ...reaction,
-          count: reaction.count + 1
-        } : reaction
-      )
-    )
-  }
-
-  // TODO:
-  const handleDownload =() => {
-    console.log("Downloading...")
-
-
-    // add toast when download successfull
-  }
-
-  useEffect(() => {
-    async function loadPhoto() {
-      // TODO: but something like
-      // const photo = await getPhoto(photoId)
-      // setReactions(photo.reactions);
+  const handleReactionSelect = async (selectedId: Reaction['id']) => {
+    const getUpdatedReactions = (current: Reaction[]) => {
+      const nextReactions : Reaction[] = [];
+      current.forEach(({id, reactors}) => {
+        if (id !== selectedId) {
+          nextReactions.push({id, reactors})
+        } else {
+          const newReactors = new Set(reactors);
+          if (reactors.has(userId)) { // un-react
+            newReactors.delete(userId);
+            nextReactions.push({id, reactors: newReactors})
+          } else { // react
+            newReactors.add(userId);
+            nextReactions.push({id, reactors: newReactors})
+          }
+      }
+    });
+      return nextReactions;
     }
+    
+    setReactions(getUpdatedReactions);
+  }
 
-    loadPhoto();
-  }, []);
+  const handleDownload = async () => {
+    try {
+      await photo.download();
+    } catch (e) {
+      showToast({
+        message: "Download failed. Please try again later!",
+        variant: 'error',
+        autoDismiss: true,
+      }); 
+    } 
+  }
+
+  const handleDeleteClicked = () => {
+    openModal('deletePhoto', {photo})
+  }
+
+  const handlePhotoCardClicked = () => {
+    openModal('viewPhoto', {photo})
+  }
 
   return (
     <div className='photoCard'>
-      <div
-        className='photoContainer'
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
-      >
-
-        <img className="photoUpload" src={placeholder} />
-
-        <Reactions
-          reactions={reactions}
-        />
-
-        {showActions && (
-          <ActionPopover 
-            onReactionSelect={handleReactionSelect}
-            onDownload={handleDownload}
-          />
-        )}
-
+      <div className='photoContainer' onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>
+        <img className="photoUpload" src={imageSrc} crossOrigin='anonymous' onClick={handlePhotoCardClicked}/>
+          <Reactions reactions={reactions}/>
+          {showActions && <ActionPopover onReactionSelect={handleReactionSelect} onDownload={handleDownload} onDelete={handleDeleteClicked}/>}
       </div>
     </div>
-  )
+  );
 }
 
-export default PhotoCard
+export default PhotoCard;

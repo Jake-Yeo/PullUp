@@ -373,16 +373,7 @@ Or continue using the `.http` suites (§4.1) or `test/run-api-test.ps1` directly
 
 ### 4.3 Frontend automation (deferred)
 
-Playwright E2E tests are planned after UI flows stabilize (CPS-18). Frontend linting is available now:
-
-```bash
-cd PullUp/front-end
-npm install
-npm run lint
-```
-
-Expected: ESLint completes with no errors.
-
+Playwright E2E tests are planned after UI flows stabilize (CPS-18). 
 ---
 
 ## 5. Manual API test procedures

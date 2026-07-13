@@ -15,6 +15,7 @@ import Sidebar from '../components/layout/Sidebar'
 
 import './DashboardPage.css'
 import '../components/Button.css'
+import SharedAlbum from '../components/album/SharedAlbumView.js'
 import PhotoCard from '../components/album/PhotoCard.js'
 
 function DashboardPage() {
@@ -22,7 +23,7 @@ function DashboardPage() {
     (state: any) => state.user.currentUser,
   )
 
-  const { upcoming, loading, error } = useUserPullups(userId)
+  const { upcoming, hosted, loading, error } = useUserPullups(userId)
 
   useEffect(() => {
     if (!userId) return
@@ -54,21 +55,7 @@ function DashboardPage() {
               />
             </div>
 
-            <div className='box vertScroll' style={{ gridArea: 'box-2' }}>
-              <h1>Pullup Albums</h1>
-              <div className='albumResults'>
-                <p className='emptyMsg'>No pullup albums</p>
-
-                <PhotoCard/>
-                {/* TODO: remove when done */}
-                {/* <AlbumCard title="Morning run" date="Aug 23, 2026" host="Jane Doe" />
-                <AlbumCard title="Movie Night" date="date" host="Jane Doe" />
-                <AlbumCard title="TITLE" date="Aug 23, 2026" host="Jane Doe" />
-                <AlbumCard title="TITLE" date="date" host="Jane Doe" />
-                <AlbumCard title="TITLE" date="date" host="Jane Doe" />
-                <AlbumCard title="TITLE" date="date" host="Jane Doe" /> */}
-              </div>
-            </div>
+            <SharedAlbum pullups={[...hosted, ...upcoming]}/>
 
             <div className='box vertScroll' style={{ gridArea: 'box-3' }}>
               <h1>Friends</h1>

@@ -1,17 +1,7 @@
 import { useModal, MODALS } from '../modal/ModalContext';
 import PullupCard from './PullupCard'
+import { type Pullup } from './types';
 import './PullupList.css'
-
-interface Pullup {
-  id: string;
-  title: string;
-  date: string;
-  time: string;
-  locationLabel: string;
-  isHost: boolean;
-  hasRsvpd: boolean;
-  attendees: [];
-}
 
 interface PullupListProps {
   pullups: Pullup[];

@@ -1,0 +1,9 @@
+.albumHeaderRow {
+    display: flex;
+    flex-direction: row;
+}
+
+.uploadButton {
+    margin-left: auto;
+    align-self: center;
+}
