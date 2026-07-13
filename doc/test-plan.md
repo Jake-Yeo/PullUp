@@ -1,10 +1,155 @@
 # PullUp — Test Plan
 
-**Team 10 · CPSC 455 · Milestone deliverable (CPS-30)**  
-**Parent epic:** [CPS-20 — M2 MVP Prototype](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-20/m2-mvp-prototype)  
-**Aligned with:** [CPS-18 — Test Coverage Plan](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-18/technical-design-test-coverage-plan) · [M2 MVP scope](./m2-mvp-scope.md) · [Technical design](./technical-design.md)
+**Team 10 · CPSC 455 · Milestone deliverable**  
+**Current milestone:** **Milestone 3 (Alpha)** — see [m3-alpha-scope.md](./m3-alpha-scope.md) · [README Milestone 3 Functionality](../README.md#milestone-3-functionality)  
+**Parent (M2 historical):** [CPS-20 — M2 MVP Prototype](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-20/m2-mvp-prototype)  
+**Aligned with:** [CPS-18 — Test Coverage Plan](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-18/technical-design-test-coverage-plan) · [Technical design](./technical-design.md) · [M2 MVP scope](./m2-mvp-scope.md)
 
-This document is the TA-facing test plan for **Milestone 2**. It covers automated checks and manual steps for each [M2 MVP feature](./m2-mvp-scope.md#mvp-features--non-trivial-20) and the [three chosen standard features](./m2-mvp-scope.md#chosen-standard-features-m2). Post-M2 product flows are listed for context only.
+This document is the TA-facing test plan. **§0** is the Milestone 3 runbook (coverage matrix, smoke tests, demo). Sections **§1–§9** keep detailed API/UI procedures; where wording conflicted with M3, §0 and §3/§6/§7 were updated to match the current codebase.
+
+---
+
+## 0. Milestone 3 (Alpha) — TA quick runbook
+
+### 0.1 Goals
+
+| Layer | Approach | M3 status |
+| --- | --- | --- |
+| **Backend / API** | Mocha + Chai + Supertest + mongodb-memory-server | `npm test` in `PullUp/api` |
+| **Frontend / UI** | Manual QA | §0.4 + §6 (Auth0 instead of mock Alice where noted) |
+| **Bugs** | GitHub Issues | P0–P5; New / Open / Closed / Won't-Fix |
+
+### 0.2 Environment (Docker only)
+
+1. Place Canvas `.env` files per [README](../README.md#env-files).
+2. Start:
+
+```bash
+cd PullUp
+docker compose up --build
+```
+
+| Service | URL |
+| --- | --- |
+| Frontend | http://localhost:5173 |
+| API | http://localhost:4000 |
+| Mongo Express | http://localhost:8081 |
+
+### 0.2.1 Seeded Auth0 test users (UI login)
+
+Seeded Mongo users are also Auth0 accounts. On the Auth0 login screen, sign in with:
+
+- **Email:** the user's email below  
+- **Password:** the user's **first name** (exact casing as shown, e.g. `Alice`, `Bobby`)
+
+| Name | Email | Password | Mongo `_id` | Username |
+| --- | --- | --- | --- | --- |
+| Alice | `alice@example.com` | `Alice` | `000000000000000000000001` | BorderAlice |
+| Bobby | `bobby@example.com` | `Bobby` | `000000000000000000000002` | PainterBob |
+| Charlie | `charlie@example.com` | `Charlie` | `000000000000000000000003` | SingerCharlie |
+| Joey | `joey@example.com` | `Joey` | `000000000000000000000004` | HungryJoey |
+| Diana | `diana@example.com` | `Diana` | `000000000000000000000005` | PrincessDiana |
+| Avery | `avery@example.com` | `Avery` | `000000000000000000000006` | IvyAvery |
+
+**Recommended for demos:** start as **Alice** (`alice@example.com` / `Alice`) — she has the richest seed data (friends, circles, hosted pullups). Use a second account (e.g. Charlie) to verify invitee / RSVP behavior.
+
+### 0.3 Automated API tests (Mocha / Chai) — required for M3
+
+Docker is **not** required for unit/integration tests (in-memory Mongo).
+
+```bash
+cd PullUp/api
+npm install
+npm test
+```
+
+**Expected:** Mocha summary with all tests passing (zero failures).
+
+Coverage report:
+
+```bash
+npm run test:coverage
+```
+
+| Suite | Path |
+| --- | --- |
+| Unit — moderation | `test/unit/moderateContent.test.js` |
+| Unit — validators | `test/unit/validators.test.js` |
+| Integration — users | `test/integration/users.test.js` |
+| Integration — pullups | `test/integration/pullups.test.js` |
+| Integration — validation | `test/integration/validation.test.js` |
+
+In `NODE_ENV=test`, Auth0 JWT middleware is bypassed with a test auth header helper (see `middleware/validators.js` + `test/helpers/env.js`) so tests do not need a live Auth0 tenant.
+
+Optional full Docker API regression:
+
+```bash
+cd PullUp/api
+npm run test:api
+```
+
+Or open `test/user-manual-tests.http` and `test/pullup-manual-tests.http` with VS Code REST Client against a running stack (§4.1).
+
+### 0.4 M3 feature coverage (current codebase)
+
+| Feature | API | UI | Notes |
+| --- | --- | --- | --- |
+| Auth0 login + onboarding | ✓ | ✓ | Protected routes; Bearer via `secureFetch` |
+| Create pullup | ✓ | ✓ | Creator = Redux `currentUser._id` |
+| Detail view (host / attendee) | ✓ | ✓ | `isHost` vs logged-in user; location map + label |
+| Host Edit (title/date/desc/location/invitees) | ✓ | ✓ | `updatePullup` + `updateInvitations` |
+| Plus-one invite (attendee) | ✓ | ✓ | Confirm → `POST .../invitations`; host approval **removed from scope** |
+| Dashboard / Pullups lists | ✓ | ✓ | `upcoming` + `hosted` RSVP lists |
+| Friends (send / accept / reject / remove) | ✓ | ✓ | Friends page |
+| Social circles (create / edit / delete) | ✓ | ✓ | Friends page |
+| Maps page | ✓ | ✓ | Real user RSVPs; date filters |
+| Profile + logout | ✓ | ✓ | Sidebar Profile |
+| Pullup delete | ✓ | — | API only — no delete control in UI |
+| Shared album / photo timeline | Partial | — | Routes exist; no detail-view album UI |
+| Notifications | — | — | **Removed from scope** |
+| Suggested Friends | — | — | **Removed from scope** |
+
+### 0.5 Manual UI smoke tests (M3)
+
+Log in via Auth0 as a seed user (§0.2.1) before UI steps that need an account.
+
+| # | Steps | Expected |
+| --- | --- | --- |
+| M3-UI-1 | Open http://localhost:5173 while logged out | Redirect to `/auth` |
+| M3-UI-2 | Log in as e.g. `alice@example.com` / `Alice` | Dashboard as that user (seed profiles skip onboarding) |
+| M3-UI-3 | Create a pullup with title/date/time + ≥1 invitee | Success toast; appears on Home / Pullups; creator is logged-in user |
+| M3-UI-4 | Open that pullup as host | **Edit** visible; location shows map + “Open in Google Maps” when coords exist |
+| M3-UI-5 | Host **Edit** → change title/location/invitees → save | `PATCH` succeeds; detail reflects changes |
+| M3-UI-6 | As RSVP’d attendee on a plus-ones-allowed pullup → **Invite Plus-One** → Confirm | `POST /pullups/:id/invitations`; invitees update |
+| M3-UI-7 | Open `/map` (with Maps API key) | No 403 on `/users/<yourId>/rsvps?type=upcoming`; markers for located upcoming pullups |
+| M3-UI-8 | Friends → accept/reject a request; create/edit/delete a circle | Changes persist after refresh |
+| M3-UI-9 | Profile → logout | Return to auth; protected routes blocked |
+
+Detailed procedures: §6 (use Auth0 identity, not the old mock Alice auto-login).
+
+### 0.6 M3 demo checklist
+
+| # | What to show | Type |
+| --- | --- | --- |
+| 1 | `docker compose up --build` → app loads | Docker |
+| 2 | Auth0 login + onboarding | Non-trivial |
+| 3 | Create pullup (validation + moderation) | Non-trivial / Core |
+| 4 | Host detail + Edit (incl. location) | Non-trivial |
+| 5 | Dashboard / My Pullups lists | Standard |
+| 6 | Friends (send/accept) + circles CRUD | Non-trivial |
+| 7 | Plus-one invite Confirm (attendee) | Non-trivial |
+| 8 | Map with filters | Non-trivial |
+| 9 | `npm test` green in `PullUp/api` (21 cases) | Test plan |
+
+### 0.7 Known gaps (not missing bugs if documented)
+
+| Item | Notes |
+| --- | --- |
+| Full photo timeline UI | API partial; album UX incomplete |
+| Pullup delete from UI | Delete API exists; no UI button |
+| Notifications / notifications inbox | **Removed from scope** — do not grade as missing |
+| Host plus-one approval (notification-based) | **Removed from scope** with notifications |
+| Suggested Friends / mutual-friend suggestions | **Removed from scope** — do not grade as missing |
 
 ---
 
@@ -79,7 +224,9 @@ MongoDB is seeded on first startup (`PullUp/mongo/init.js`). Use these IDs in AP
 
 ### Dev user (UI)
 
-The frontend loads Alice (`000000000000000000000001`) as the mock logged-in user via `VITE_DEV_USER_ID` in `PullUp/front-end/.env.development`. **This is intentional for M2** — full Auth0 login is post-M2 ([m2-mvp-scope.md](./m2-mvp-scope.md)).
+**M3:** The app uses **Auth0**. Log in as a seeded test user with **email + first name as password** — see §0.2.1. The logged-in user’s Mongo `_id` comes from Redux after Auth0 + profile load.
+
+**M2 historical note:** Previously the frontend could load Alice (`000000000000000000000001`) via `VITE_DEV_USER_ID`. Compose still sets that env for local tooling, but identity-sensitive flows (create creator, map RSVPs, `isHost`) use Redux `currentUser._id`.
 
 ### Resetting state
 
@@ -93,38 +240,37 @@ docker compose up --build
 
 ---
 
-## 3. M2 feature coverage matrix
+## 3. Feature coverage matrix (M2 issues → M3 status)
 
-Scoped from [CPS-20](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-20/m2-mvp-prototype) and [m2-mvp-scope.md](./m2-mvp-scope.md). **Post-M2** items are omitted here; see [technical design](./technical-design.md).
+Originally scoped from [CPS-20](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-20/m2-mvp-prototype). **UI column reflects the current Milestone 3 codebase** (see also §0.4). Prefer §0 for TA alpha grading.
 
-### MVP — non-trivial (/20)
+### MVP — non-trivial
 
 | Issue | Feature | API | UI | Manual tests |
 | --- | --- | --- | --- | --- |
 | [CPS-21](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-21/pull-up-creation-flow) | Pull-up creation | ✓ | ✓ | §5.4, §5.6–§5.7, §6.2–§6.3 |
-| [CPS-22](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-22/pull-up-detail-view-host-attendee) | Detail view (host / attendee) | ✓ | Partial | §5.4, §6.5 — modal wired; edit saves title/date/description; location + invite Confirm not wired |
-| [CPS-23](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-23/plus-ones-invite-and-approval-flow) | Plus-ones (toggle + button) | ✓ | Partial | §6.2 #UI-7, §6.6 — button state/tooltip wired; invite Confirm does not POST; **no** host approval in M2 |
+| [CPS-22](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-22/pull-up-detail-view-host-attendee) | Detail view (host / attendee) | ✓ | ✓ | §5.4, §6.5 — host Edit; location display + PATCH; host invitee changes via Edit |
+| [CPS-23](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-23/plus-ones-invite-and-approval-flow) | Plus-ones (toggle + invite) | ✓ | ✓ | §6.2 #UI-7, §6.6 — Confirm POSTs invitations; host approval **removed from scope** |
 | [CPS-24](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-24/my-pullup-dashboard) | Dashboard sorted by date | ✓ | ✓ | §5.5 #29–32, §6.7 |
-| [CPS-25](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-25/social-circles-management) | Social circles | ✓ | Partial | §5.2, §6.4 — list + create wired; edit/delete UI pending |
-| [CPS-26](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-26/friends-management) | Friends management | ✓ | Partial | §5.3, §6.4 — list + send request wired; accept/decline UI pending |
+| [CPS-25](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-25/social-circles-management) | Social circles | ✓ | ✓ | §5.2, §6.4 — create / edit / delete wired |
+| [CPS-26](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-26/friends-management) | Friends management | ✓ | ✓ | §5.3, §6.4 — send / accept / reject / remove wired |
 
-### Standard features — chosen for M2 (/10)
+### Standard features
 
 | ID | Feature | API | UI | Manual tests |
 | --- | --- | --- | --- | --- |
-| SF-1 | Friend requests & friends list | ✓ | Partial | §5.3, §6.4 |
-| SF-2 | Pull-up CRUD | ✓ | Partial | §5.4, §6.2, §6.5 — create + read wired; partial update via detail edit; delete via API only |
+| SF-1 | Friend requests & friends list | ✓ | ✓ | §5.3, §6.4 |
+| SF-2 | Pull-up CRUD | ✓ | Partial | §5.4, §6.2, §6.5 — create / read / update in UI; **delete API-only** (no UI button) |
 | SF-3 | Dashboard view of pullups | ✓ | ✓ | §5.5 #29–32, §6.7 |
 
 ### Out of M2 scope (do not grade as missing)
 
 | Item | Reason |
 | --- | --- |
-| Auth0 login / JWT | M2 uses dev mock user ([m2-mvp-scope.md](./m2-mvp-scope.md)) |
-| Invitee notifications on create | Cut from [CPS-21](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-21/pull-up-creation-flow) |
-| Host plus-one approval | Cut from [CPS-23](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-23/plus-ones-invite-and-approval-flow) |
-| Shared album ([CPS-27](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-27/shared-album-upload-reactions-comments-moderation)) | Post-M2 |
-| Map view ([CPS-40](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-40/map-stuff)) | Route exists at `/map` (stretch); not required for M2 grading |
+| Auth0 login / JWT | **M3:** implemented — see §0. M2 used a mock/dev user |
+| Notifications (inbox, invitee-on-create, host plus-one approval) | **Removed from scope** — do not grade as missing |
+| Shared album ([CPS-27](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-27/shared-album-upload-reactions-comments-moderation)) | Partial API in M3; full UI still incomplete |
+| Map view ([CPS-40](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-40/map-stuff)) | **M3:** in scope for alpha demo (`/map`) |
 
 ---
 
@@ -197,9 +343,9 @@ Shared helpers: `test/helpers/setup.js` (in-memory Mongo + Express app), `test/h
 | `/pullups/:id/photos` | Presigned upload/download; non-attendee → 403 |
 | `/photos/:id`, comments, reactions | Uploader CRUD; attendee read/react; owner moderation |
 | `/photos/:id/reports` | Attendee report; host resolve/dismiss |
-| `/users/:id/notifications` | Create, list, mark read, delete |
-| `/users/:id/suggestions` | List mutual-friend suggestions; dismiss |
 | **Sanitization** | XSS/injection rejected on all string inputs |
+
+**Removed from scope:** `/users/:id/notifications` (system notifications) and `/users/:id/suggestions` (mutual-friend / Suggested Friends) — not planned for M3 or later milestones unless reintroduced.
 
 #### How the TA runs them
 
@@ -223,11 +369,11 @@ npm run test:api
 
 Or continue using the `.http` suites (§4.1) or `test/run-api-test.ps1` directly.
 
-**Current status:** `npm test` runs 17 automated cases (unit + integration). Circles, friends, RSVPs, and invitations remain in the manual suites until follow-up issues port test-plan §5.2–§5.5.
+**Current status:** `npm test` runs **21** automated cases (unit + integration), including location create/update/clear. Circles, friends, RSVPs, and invitations remain in the manual suites (§5.2–§5.5) and optional `npm run test:api` / `.http` files.
 
 ### 4.3 Frontend automation (deferred)
 
-Selenium (or Playwright) E2E tests are planned after UI flows stabilize (CPS-18). Frontend linting is available now:
+Playwright E2E tests are planned after UI flows stabilize (CPS-18). Frontend linting is available now:
 
 ```bash
 cd PullUp/front-end
@@ -338,17 +484,18 @@ Per [pullup elaboration](./pullup-elaboration.md):
 
 ## 6. Manual UI test procedures
 
-Open http://localhost:5173 after starting Docker. The app loads Alice as the current user.
+Open http://localhost:5173 after starting Docker. **M3:** log in via Auth0 as a seed user (§0.2.1). Examples below use Alice’s seed data after signing in as `alice@example.com` / `Alice`.
 
 ### 6.1 Navigation and layout
 
 | # | Steps | Expected |
 | --- | --- | --- |
-| UI-1 | Load `/` | Dashboard with sidebar, upcoming pullups section, albums section, friends section |
+| UI-1 | Load `/` while logged in | Dashboard with sidebar, upcoming pullups, friends/circles sections |
 | UI-2 | Click **Friends** in sidebar | Navigate to `/friends` |
 | UI-3 | Click **Pullups** in sidebar | Navigate to `/pullups` |
 | UI-4 | Click **Home** / logo | Return to dashboard |
-| UI-4a | Click **Map** in sidebar | Navigate to `/map` (stretch; requires `VITE_GOOGLE_MAPS_API_KEY` in front-end env) |
+| UI-4a | Click **Map** in sidebar | Navigate to `/map` (requires `VITE_GOOGLE_MAPS_API_KEY`) |
+| UI-4b | Click **Profile** in sidebar | Profile page; logout available |
 
 ### 6.2 Create pullup — happy path
 
@@ -360,7 +507,7 @@ Open http://localhost:5173 after starting Docker. The app loads Alice as the cur
 | UI-8 | Submit valid form | Success toast; modal closes |
 | UI-9 | Submit with mock API (`VITE_USE_MOCK_API=true`) | Simulated success after brief delay |
 
-> **Note:** With `VITE_USE_MOCK_API=false`, confirm the request reaches `POST /pullups` (browser Network tab). Payload field names must match the API (`pullupDate`, `allowPlusOnes`, invitee ids). File a bug if the UI returns 400/500 for a valid form.
+> **Note:** With Docker / `VITE_USE_MOCK_API=false`, confirm the request reaches `POST /pullups` (browser Network tab). Payload must include `creator` = logged-in user’s Mongo `_id` (not a hardcoded mock id), plus `pullupDate`, `allowPlusOnes`, and invitee ids. File a bug if the UI returns 400/500 for a valid form.
 
 ### 6.3 Create pullup — validation and errors
 
@@ -373,45 +520,52 @@ Open http://localhost:5173 after starting Docker. The app loads Alice as the cur
 
 ### 6.4 Friends and circles — SF-1 / CPS-25 / CPS-26
 
-The Friends page and dashboard load **live data** from Redux (`AppDataLoader` + `getFriends` / `getSocialCircles` / `getFriendRequests`). Create flows are wired; accept/decline friend requests are still API-only (§5.3).
+The Friends page loads **live data** from Redux (`AppDataLoader` + `getFriends` / `getSocialCircles` / `getFriendRequests`). Send, accept, reject, remove friend, and circle create/edit/delete are all UI-wired.
 
 | # | Steps | Expected |
 | --- | --- | --- |
-| UI-14 | Open `/friends` as Alice | Charlie, Diana, Eve in friends list; Alice's Run Club, Study Buddies, Weekend Crew render from API |
-| UI-15 | Click **+ Create Circle**, name circle, select members, submit | Circle appears in list (verify via `GET .../social_circles` §5.2 #4) |
-| UI-16 | Click **+ Add Friend**, enter a username, submit | Request sent (verify via outgoing friend requests API §5.3 #13) |
-| UI-17 | View incoming friend requests (e.g. Joe → Alice) | Accept/decline buttons visible on Joe's request |
-| UI-18 | Click **Accept** or **Reject** on a request | **Not yet wired** — use API §5.3 #14–15 to validate SF-1 until CPS-26 lands |
-| UI-18a | Scroll to **Suggested Friends** | Placeholder cards only (mock UI; not API-backed) |
+| UI-14 | Open `/friends` as Alice | Charlie, Diana, Eve in friends list; Alice's Run Club, Study Buddies, Weekend Crew from API |
+| UI-15 | Click **+ Create Circle**, name circle, select members, submit | Circle appears in list (verify via `GET .../social_circles` §5.2) |
+| UI-15a | Edit an existing circle (name / members) and save | Circle updates; persists after refresh |
+| UI-15b | Delete a circle and confirm | Circle removed from list |
+| UI-16 | Click **+ Add Friend**, enter a username, submit | Request sent (outgoing list / §5.3 #13) |
+| UI-17 | View incoming friend requests (e.g. Joe → Alice) | Accept / Reject controls visible |
+| UI-18 | Click **Accept** or **Reject** on a request | Request resolved in UI; friends list updates (Accept) or request dismissed (Reject) |
+| UI-18b | Manage friend → remove | Friend removed from list |
 
-Until CPS-26 UI lands, **API tests §5.3 satisfy SF-1** for TA validation.
+**Out of scope:** Suggested Friends / mutual-friend suggestions — removed from product scope; do not expect a Suggested Friends section on `/friends`.
 
 ### 6.5 Pull-up detail view — CPS-22
 
-Click any pullup card on the dashboard or Pullups page to open the detail modal. Host = pullup creator; attendee = invited user.
+Click any pullup card on the dashboard or Pullups page to open the detail drawer. Host = pullup creator matching logged-in `currentUser._id`; attendee = invited user.
 
 | # | Steps | Expected |
 | --- | --- | --- |
-| UI-19 | Click **Morning Run** as Alice (host) | Modal shows all invitees with RSVP status |
-| UI-20 | Host clicks **Edit** (pencil), change title/date/description, click checkmark | `PATCH /pullups/:id` saves title, `pullupDate`, and description; location field is shown but not sent |
-| UI-21 | Host or RSVP'd attendee clicks **Invite Friends** / **Invite Plus Ones** | Invite modal opens with `InviteePicker`; **Confirm closes modal only** — does not POST invitations yet (verify send via API §5.4 #21) |
-| UI-22 | Open **Study Session** as Alice (RSVP'd attendee) | Attendees section shows RSVP'd users only |
-| UI-23 | Non-host uses **I'm Going** / RSVP in modal | RSVP toggles without closing modal |
-| UI-24 | Shared album section in modal | Placeholder or empty until CPS-27 |
+| UI-19 | Click **Morning Run** as Alice (host) | Drawer shows all invitees with RSVP status; **Edit** (pencil) visible |
+| UI-19a | Open a pullup with coordinates (e.g. seeded Movie Night if located) | Map + location label + “Open in Google Maps” link |
+| UI-20 | Host **Edit** → change title/date/description/location → save | `PATCH /pullups/:id` includes updated fields **and location** when set/cleared |
+| UI-20a | Host **Edit** → change invitees → save | `updateInvitations` / invitation PATCH applied |
+| UI-21 | As RSVP'd **non-host** on a plus-ones-allowed pullup → **Invite Plus-One** → Confirm | Modal with `InviteePicker`; Confirm → `POST /pullups/:id/invitations` |
+| UI-22 | Open **Study Session** as Alice (RSVP'd attendee) | Attendees section shows RSVP'd users only; **Edit** hidden |
+| UI-23 | Non-host uses **I'm Going** / RSVP in drawer | RSVP toggles without closing drawer |
+| UI-24 | Shared album section in drawer | **Absent** — full album UI not in M3 (API only) |
 
 **API fallback:** `GET /pullups/000000000000000000000031` — verify `invitees` array and `rsvp` flags match seed data.
 
-### 6.6 Plus-ones — CPS-23 (M2 scope)
+**Note:** Hosts do **not** get a separate “Invite Friends” button on detail; add/remove invitees via **Edit**. Plus-one invite is attendee-only (`!isHost`).
+
+### 6.6 Plus-ones — CPS-23
 
 | # | Steps | Expected |
 | --- | --- | --- |
-| UI-25 | Open detail for pullup with **Allow plus-ones** off as non-host who has **not** RSVP'd | **Invite Plus Ones** disabled |
-| UI-26 | Hover disabled plus-one button | Tooltip: `The host has disabled inviting plus ones for this pullup` |
-| UI-27 | Open **Study Session** as Alice (RSVP'd, plus-ones on) | **Invite Plus Ones** enabled; modal opens on click |
-| UI-27a | Open detail as invitee who has **not** RSVP'd (e.g. Movie Night for Alice) | Invite button disabled; tooltip: `You must RSVP before you can invite plus ones` |
-| UI-27b | Open **Morning Run** as Alice (host, seed RSVP `false`) | **Invite Friends** disabled until host RSVPs (current behavior) |
+| UI-25 | Open detail as non-host with **Allow plus-ones** off and **not** RSVP'd | **Invite Plus-One** disabled |
+| UI-26 | Hover when disabled because not RSVP'd | Tooltip: `You must RSVP before you can invite a plus-one` |
+| UI-26a | RSVP on, but host disabled plus-ones | Button still disabled; tooltip may still say “Forward this invite…” (title only branches on `!isGoing`) |
+| UI-27 | Open **Study Session** as Alice (RSVP'd, plus-ones on) | **Invite Plus-One** enabled; modal opens; Confirm POSTs |
+| UI-27a | Open detail as invitee who has **not** RSVP'd (e.g. Movie Night for Alice) | Invite button disabled; RSVP tooltip as in UI-26 |
+| UI-27b | Open **Morning Run** as Alice (host) | No **Invite Plus-One** row — host uses **Edit** for invitees |
 
-**Out of M2:** host approve/reject notification — do not fail testing if absent.
+**Out of scope:** host approve/reject plus-one flow — **removed from scope** with notifications; do not fail testing if absent.
 
 ### 6.7 Dashboard and pullup lists — SF-3 / CPS-24
 
@@ -435,33 +589,51 @@ Dashboard (`/`) and Pullups (`/pullups`) load **live** upcoming and hosted lists
 | UI-34 | Refresh or revisit `/pullups` | RSVP state persists (matches `GET .../rsvps?type=upcoming`) |
 | UI-35 | On a hosted pullup (Morning Run for Alice) | **Going** button hidden (host view) |
 
-### 6.9 Post-M2 E2E flows (reference only)
+### 6.9 Deferred / out-of-scope E2E (reference)
 
-These are **not** required for M2 grading ([m2-mvp-scope.md § Post-M2](./m2-mvp-scope.md#post-m2-full-product-not-m2-mvp)). Full steps will be added when [CPS-27](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-27/shared-album-upload-reactions-comments-moderation), Auth0, and notifications ship.
+Not required for M3 alpha grading if listed in §0.7. Auth0 and Map are **in scope** for M3 — covered in §0.5 and §6.1 / §6.10.
 
-| # | Flow | M2 status |
+| # | Flow | M3 status |
 | --- | --- | --- |
-| E2E-1 | Registration & login (16+ checkbox) | Post-M2 |
-| E2E-6 | Photo timeline ([CPS-27](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-27/shared-album-upload-reactions-comments-moderation)) | Post-M2 |
-| E2E-7 | Map view ([CPS-40](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-40/map-stuff) stretch) | Stretch / post-M2 |
-| E2E-8 | Notifications | Post-M2 (cut from CPS-21/CPS-23) |
+| E2E-1 | Registration & login (Auth0 + onboarding) | **In scope** — §0.5 M3-UI-1–2 |
+| E2E-6 | Photo timeline ([CPS-27](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-27/shared-album-upload-reactions-comments-moderation)) | Partial API; UI incomplete |
+| E2E-7 | Map view ([CPS-40](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-40/map-stuff)) | **In scope** — §6.10 |
+| E2E-8 | Notifications | **Removed from scope** |
 
-## 7. M2 demo checklist (CPS-20 / CPS-32)
+### 6.10 Maps page — M3
 
-Use this for WS4 demo and TA walkthrough. Matches [m2-mvp-scope.md § WS4 demo script](./m2-mvp-scope.md#ws4-demo-script-cps-32).
+Requires `VITE_GOOGLE_MAPS_API_KEY`. RSVP fetch uses the **logged-in** user id.
+
+| # | Steps | Expected |
+| --- | --- | --- |
+| UI-36 | Open `/map` as Alice | Upcoming located pullups plot; Network shows `/users/<AliceId>/rsvps?type=upcoming` (not a hardcoded mock id) |
+| UI-37 | Switch Today / This Week / This Month / All | Markers filter by date |
+| UI-38 | Click a marker | Popup / open detail for that pullup |
+
+## 7. Demo checklists
+
+### 7.1 M3 alpha demo (§0.6)
+
+Prefer [§0.6](#06-m3-demo-checklist) and [m3-alpha-scope.md](./m3-alpha-scope.md) for the Milestone 3 walkthrough.
+
+### 7.2 Historical M2 demo checklist (CPS-20 / CPS-32)
+
+Status column updated to **current M3 codebase** for regression demos.
 
 | # | What to show | Type | Test ref | API | UI |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Docker `compose up` → app loads | Deliverable | §2 | — | ✓ |
 | 2 | Create pullup (valid + validation + moderation) | MVP [CPS-21](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-21/pull-up-creation-flow) | §5.4, §6.2–§6.3 | ✓ | ✓ |
-| 3 | Pullup detail host vs attendee view | MVP [CPS-22](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-22/pull-up-detail-view-host-attendee) | §6.5 | ✓ | Partial (edit partial; invite Confirm not wired) |
+| 3 | Pullup detail host vs attendee view | MVP [CPS-22](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-22/pull-up-detail-view-host-attendee) | §6.5 | ✓ | ✓ (Edit + location + host invitees via Edit) |
 | 4 | Dashboard pullups by date | MVP [CPS-24](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-24/my-pullup-dashboard) + SF-3 | §6.7 | ✓ | ✓ |
-| 5 | Friend requests (send/accept/remove) | Standard SF-1 | §5.3, §6.4 | ✓ | Partial |
-| 6 | Pullup CRUD (create/read/update/delete) | Standard SF-2 | §5.4, §6.2, §6.5 | ✓ | Partial (UI update via edit; delete API-only) |
-| 7 | Plus-ones toggle + button state | MVP [CPS-23](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-23/plus-ones-invite-and-approval-flow) | §6.6 | ✓ | Partial (state/tooltip; invite Confirm not wired) |
-| 8 | Social circles CRUD | MVP [CPS-25](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-25/social-circles-management) | §5.2, §6.4 | ✓ | Partial |
+| 5 | Friend requests (send/accept/remove) | Standard SF-1 | §5.3, §6.4 | ✓ | ✓ |
+| 6 | Pullup CRUD (create/read/update/delete) | Standard SF-2 | §5.4, §6.2, §6.5 | ✓ | Partial (delete API-only) |
+| 7 | Plus-ones toggle + invite Confirm | MVP [CPS-23](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-23/plus-ones-invite-and-approval-flow) | §6.6 | ✓ | ✓ (host approval removed from scope) |
+| 8 | Social circles CRUD | MVP [CPS-25](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-25/social-circles-management) | §5.2, §6.4 | ✓ | ✓ |
 | 9 | RSVP accept / toggle on card | MVP / SF-2 | §5.5, §6.8 | ✓ | ✓ |
 | 10 | Invitee avatars on pullup cards | MVP [CPS-24](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-24/my-pullup-dashboard) | §6.7 #UI-32 | ✓ | ✓ |
+| 11 | Auth0 login | M3 | §0.5 | ✓ | ✓ |
+| 12 | Maps page | M3 | §6.10 | ✓ | ✓ |
 
 ---
 
@@ -485,3 +657,8 @@ See [`.github/BUG_TRACKING.md`](../.github/BUG_TRACKING.md) for the full workflo
 | 2026-06-19 | Team 10 (David) | Updated for live dashboard/pullup lists, Redux friends/circles, detail modal, card RSVP, attendee icons, `upcoming`/`hosted` API tests |
 | 2026-06-19 | Team 10 (David) | Expanded Alice seed: Diana, Eve friends; Study Buddies and Weekend Crew circles |
 | 2026-06-28 | Team 10 (David) | CPS-53: Mocha/Chai/Supertest harness + core automated suite in `PullUp/api/test/` |
+| 2026-07-12 | Team 10 (David) | M3 alpha: §0 TA runbook (Auth0, Mocha, UI smoke); Auth0/Maps status updates; link [m3-alpha-scope.md](./m3-alpha-scope.md) |
+| 2026-07-12 | Team 10 (David) | Documented Auth0 seed logins: email + first name as password (§0.2.1) |
+| 2026-07-12 | Team 10 (David) | Marked Suggested Friends / mutual-friend suggestions as removed from scope |
+| 2026-07-12 | Team 10 (David) | Full M3 audit: §0.4 coverage matrix; CPS-22/23/25/26 + SF-1 marked Implemented; invite Confirm / circle edit-delete / friend accept wired; location display+edit; Maps §6.10; Mocha count 21; SF-2 delete still API-only |
+| 2026-07-12 | Team 10 (David) | Notifications marked **removed from scope** (not deferred) |

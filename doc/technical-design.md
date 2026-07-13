@@ -1,9 +1,9 @@
 # PullUp — Technical Design (M1)
 
 **Team PullUp:** Molly, Heaton, Daniel, Jake, David  
-**Related docs:** [Team proposal](./team-10-proposal.md) · [M2 MVP scope (CPS-20)](./m2-mvp-scope.md) · [Pull-up elaboration](./pullup-elaboration.md) · [Test plan](./test-plan.md)
+**Related docs:** [Team proposal](./team-10-proposal.md) · [M2 MVP scope (CPS-20)](./m2-mvp-scope.md) · [M3 alpha scope](./m3-alpha-scope.md) · [Pull-up elaboration](./pullup-elaboration.md) · [Test plan](./test-plan.md)
 
-This document is the M1 technical design. **M2 delivery scope** is defined separately in [m2-mvp-scope.md](./m2-mvp-scope.md) ([CPS-20](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-20/m2-mvp-prototype)). Sections marked **Implemented** reflect the current codebase; **Planned** items are post-M2 unless listed in the M2 scope doc.
+This document is the M1 technical design. **M2 delivery scope** is defined in [m2-mvp-scope.md](./m2-mvp-scope.md). **M3 alpha status** is defined in [m3-alpha-scope.md](./m3-alpha-scope.md). Sections marked **Implemented** reflect the codebase at the time of writing; prefer M3 scope/README for current TA-facing status.
 
 ---
 
@@ -103,9 +103,9 @@ Location is **opt-in only**. The map includes **search for a location** so the a
 
 ### Integration with external social networks? — Andrew Black
 
-**Planned:** mutual-friend **suggested friends** to speed onboarding (more mutual friends → higher suggestion rank).
+**Removed from scope:** mutual-friend **suggested friends** (previously planned to speed onboarding). Friends are added via username search / friend requests only.
 
-**Future extension:** import suggestions from OAuth providers if the user signed up with those credentials.
+**Future extension (optional, not committed):** import contacts from OAuth providers if the user signed up with those credentials.
 
 ---
 
@@ -277,8 +277,8 @@ These were in the original API design and remain targets for later milestones:
 | **Comments** | `/photos/:photo_id/comments`, `/comments/:comment_id` |
 | **Reactions** | `/photos/:photo_id/reactions`, `/reactions/:reaction_id` |
 | **Reports** | `/photos/:photo_id/reports`, `/reports/:report_id` |
-| **Notifications** | `/users/:user_id/notifications` |
-| **Suggestions** | `/users/:user_id/suggestions` |
+| **Notifications** | ~~`/users/:user_id/notifications`~~ — **removed from scope** |
+| **Suggestions** | ~~`/users/:user_id/suggestions`~~ — **removed from scope** |
 | **User pullups list** | `GET /users/:user_id/pullups` |
 
 > **Naming note:** Social circles use `/social_circles` (not `/circles`). Friend requests use `/friend_requests` with `DELETE` + `action` query param (not `PATCH /friend_requests/:id`).
@@ -372,8 +372,8 @@ Full TA runbook: **[test-plan.md](./test-plan.md)**. **M2 scope:** [m2-mvp-scope
 | **Authorization** | Non-owner DELETE/PATCH → 403 |
 | **Photos** | Presigned URLs; uploader delete; host delete any |
 | **Comments / reactions / reports** | CRUD + permission checks per [pullup elaboration](./pullup-elaboration.md) |
-| **Notifications** | Create, list, mark read, delete |
-| **Suggestions** | List, dismiss |
+| **Notifications** | **Removed from scope** — do not implement / test |
+| **Suggestions** | **Removed from scope** — do not implement / test |
 | **Data validation** | XSS/injection sanitization on all string inputs |
 
 ### Frontend E2E flows
@@ -383,7 +383,7 @@ Full TA runbook: **[test-plan.md](./test-plan.md)**. **M2 scope:** [m2-mvp-scope
 | # | Flow | M2 ([CPS-20](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-20/m2-mvp-prototype)) | Post-M2 |
 | --- | --- | --- | --- |
 | 1 | Registration & login (16+ checkbox) | Mock dev user only | Auth0 |
-| 2 | Friend management | API + placeholder UI ([CPS-26](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-26/friends-management)) | Suggestions |
+| 2 | Friend management | API + placeholder UI ([CPS-26](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-26/friends-management)) | — (Suggested Friends removed) |
 | 3 | Social circles | API + placeholder UI ([CPS-25](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-25/social-circles-management)) | — |
 | 4 | Pullup creation & sharing | **Required** ([CPS-21](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-21/pull-up-creation-flow)) | — |
 | 5 | Detail view + RSVP | **Required** partial ([CPS-22](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-22/pull-up-detail-view-host-attendee)) | Backend 403 enforcement |
@@ -391,7 +391,7 @@ Full TA runbook: **[test-plan.md](./test-plan.md)**. **M2 scope:** [m2-mvp-scope
 | 7 | Dashboard by date | **Required** partial ([CPS-24](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-24/my-pullup-dashboard)) | Filters |
 | 8 | Photo timeline | — | [CPS-27](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-27/shared-album-upload-reactions-comments-moderation) |
 | 9 | Map view | Stretch ([CPS-40](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-40/map-stuff)) | Filters |
-| 10 | Notifications | Cut from M2 | Future milestone |
+| 10 | Notifications | **Removed from scope** | — |
 
 Detailed step-by-step procedures for implemented flows are in [test-plan.md](./test-plan.md) §5–§6.
 
