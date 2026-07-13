@@ -1,4 +1,5 @@
 {
   "spec": ["test/**/*.test.js"],
-  "timeout": 10000
+  "timeout": 10000,
+  "require": ["test/helpers/env.js"]
 }
