@@ -10,5 +10,5 @@ export type ReactionId = keyof typeof REACTIONS;
 
 export interface Reaction {
   id: ReactionId;
-  count: number;
+  reactors: Set<string>;
 }

@@ -10,10 +10,22 @@ const handleError = async (response: Response, backupResponse: string) => {
   }
 }
 
+export interface Reaction {
+    reaction: 'heart' | 'fire' | 'like';
+    reactor: string;
+}
+
 export interface GetPhotoResponse {
   id: string;
   creator: string;
   presignedUrl: string;
+  reactions: Reaction[]
+}
+
+export interface UpdateReactionPayload {
+  action: "add" | "remove";
+  reaction: "heart" | "fire" | "like";
+  reactor: string;
 }
 
 export const getPullupPhotos = async (pullupId: string) => {
@@ -79,5 +91,23 @@ export const deletePhoto = async (photoId: string) => {
 export const getPhoto = async (photoId: string) => {
   const response = await secureFetch(`${API_URL}/photos/${photoId}`)
   if (!response.ok) await handleError(response, 'Failed to get photo')
+  return response.json()
+}
+
+export const getReaction = async (photoId: string) => {
+  const response = await secureFetch(`${API_URL}/photos/${photoId}/reactions`);
+  if (!response.ok) await handleError(response, 'Failed to get reactions for photo')
+  return response.json()
+}
+
+export const updateReaction = async (photoId: string, payload: UpdateReactionPayload) => {
+  const response = await secureFetch(`${API_URL}/photos/${photoId}/reactions`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload)
+  })
+  if (!response.ok) await handleError(response, 'Failed to update reaction')
   return response.json()
 }

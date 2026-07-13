@@ -7,7 +7,7 @@ interface ReactionsProps {
 
 const Reactions = ({reactions} : ReactionsProps) => {
   const visibleReactions = reactions.filter(
-    (reaction) => reaction.count > 0
+    (reaction) => reaction.reactors.size > 0
   )
 
   if (visibleReactions.length === 0) {
@@ -18,7 +18,7 @@ const Reactions = ({reactions} : ReactionsProps) => {
     <div className='reactionHeader'>
       {visibleReactions.map((reaction) => (
           <div key={reaction.id} className='reactionDisplay'>
-            <p>{REACTIONS[reaction.id]} {reaction.count}</p>
+            <p>{REACTIONS[reaction.id]} {reaction.reactors.size}</p>
           </div>
       ))}
     </div>
