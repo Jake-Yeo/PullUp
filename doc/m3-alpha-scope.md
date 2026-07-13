@@ -39,7 +39,7 @@ This document is the source of truth for **what M3 includes** relative to the M1
 | Pullup creation & sharing | Non-trivial | **Working** | Create modal → live `POST /pullups`; creator = logged-in user |
 | Pullup detail (host/attendee) | Non-trivial | **Working** | Drawer; host Edit (`isHost`); location map; RSVP |
 | Host Edit (fields + invitees + location) | Non-trivial | **Working** | `updatePullup` + `updateInvitations` |
-| Plus-ones | Non-trivial | **Working** (invite UI); host approval deferred | Attendee Confirm → `POST .../invitations` |
+| Plus-ones | Non-trivial | **Working** (invite UI); host approval **removed from scope** | Attendee Confirm → `POST .../invitations` |
 | Social circles | Non-trivial | **Working** | Create / edit / delete / members on Friends page |
 | Friends management | Non-trivial | **Working** | Send / accept / reject / remove |
 | Map view of events | Non-trivial | **Working** | `/map` with date filters; real user RSVPs |
@@ -60,7 +60,7 @@ This document is the source of truth for **what M3 includes** relative to the M1
 | Geolocation support for events | **Met** (Maps + location fields) |
 | Photo upload | **Partial** (API) |
 | Parse photo metadata for timeline | **Not met** |
-| Notifications | **Not met** |
+| Notifications | **Removed from scope** |
 
 ---
 
@@ -76,6 +76,7 @@ This document is the source of truth for **what M3 includes** relative to the M1
 
 | Feature | Notes |
 | --- | --- |
+| Notifications / notifications inbox | Dropped — no system notifications, invitee-on-create alerts, or host plus-one approval notifications |
 | Suggested Friends / mutual-friend suggestions | Dropped — Friends page covers add-by-username + friend requests only |
 
 ---
@@ -113,3 +114,4 @@ Mock friend/circle fixtures remain only behind `isMockApiEnabled()` for local mo
 | --- | --- | --- |
 | 2026-07-12 | Team 10 (David) | Initial M3 alpha scope for Milestone 3 branch |
 | 2026-07-12 | Team 10 (David) | Aligned with test-plan audit: friends/circles/invite Confirm/edit location Working; pullup delete + album Partial |
+| 2026-07-12 | Team 10 (David) | Notifications marked **removed from scope** (not deferred) |

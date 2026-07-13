@@ -277,7 +277,7 @@ These were in the original API design and remain targets for later milestones:
 | **Comments** | `/photos/:photo_id/comments`, `/comments/:comment_id` |
 | **Reactions** | `/photos/:photo_id/reactions`, `/reactions/:reaction_id` |
 | **Reports** | `/photos/:photo_id/reports`, `/reports/:report_id` |
-| **Notifications** | `/users/:user_id/notifications` |
+| **Notifications** | ~~`/users/:user_id/notifications`~~ — **removed from scope** |
 | **Suggestions** | ~~`/users/:user_id/suggestions`~~ — **removed from scope** |
 | **User pullups list** | `GET /users/:user_id/pullups` |
 
@@ -372,7 +372,7 @@ Full TA runbook: **[test-plan.md](./test-plan.md)**. **M2 scope:** [m2-mvp-scope
 | **Authorization** | Non-owner DELETE/PATCH → 403 |
 | **Photos** | Presigned URLs; uploader delete; host delete any |
 | **Comments / reactions / reports** | CRUD + permission checks per [pullup elaboration](./pullup-elaboration.md) |
-| **Notifications** | Create, list, mark read, delete |
+| **Notifications** | **Removed from scope** — do not implement / test |
 | **Suggestions** | **Removed from scope** — do not implement / test |
 | **Data validation** | XSS/injection sanitization on all string inputs |
 
@@ -391,7 +391,7 @@ Full TA runbook: **[test-plan.md](./test-plan.md)**. **M2 scope:** [m2-mvp-scope
 | 7 | Dashboard by date | **Required** partial ([CPS-24](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-24/my-pullup-dashboard)) | Filters |
 | 8 | Photo timeline | — | [CPS-27](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-27/shared-album-upload-reactions-comments-moderation) |
 | 9 | Map view | Stretch ([CPS-40](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-40/map-stuff)) | Filters |
-| 10 | Notifications | Cut from M2 | Future milestone |
+| 10 | Notifications | **Removed from scope** | — |
 
 Detailed step-by-step procedures for implemented flows are in [test-plan.md](./test-plan.md) §5–§6.
 

@@ -130,7 +130,7 @@ M3 is the **alpha** release: core hangout flows work end-to-end with real API + 
 - Pullup **delete** exists on the API only — no delete button in the UI yet.
 
 ### Plus-ones — Non-trivial / Core
-- **State:** Implemented (toggle + invite UI); host approve/reject notifications remain deferred
+- **State:** Implemented (toggle + invite UI); host approve/reject flow **removed from scope** (no notifications inbox)
 - **How to use:** Enable **Allow plus-ones** on create; RSVP’d attendees can **Invite Plus-One** → Confirm posts invitations. Hosts change invitees via **Edit**.
 
 ### Dashboard — Core
@@ -158,14 +158,11 @@ M3 is the **alpha** release: core hangout flows work end-to-end with real API + 
 - **State:** API routes for pullup photos + reactions exist; full UI timeline still maturing
 - **How to use:** Prefer API / upcoming UI on pullup detail; see [test plan](doc/test-plan.md) for coverage notes.
 
-### Notifications — Standard
-- **State:** Not implemented (cut from earlier scopes)
-- No dedicated notifications inbox in the sidebar.
-
 ### Stretch (proposal) — Not in M3
 - Shared expenses add-on, car pool add-on, tentative events — not built.
 
 ### Removed from scope
+- **Notifications** / notifications inbox — not part of M3 (or later) unless reintroduced. Includes invitee-on-create and host plus-one approval notifications.
 - **Suggested Friends** / mutual-friend suggestions — not part of M3 (or later) unless reintroduced. Friends are added by username / friend requests only.
 
 ---
@@ -183,7 +180,7 @@ Mapped from the [M1 proposal](doc/team-10-proposal.md) standard-feature list:
 | Geolocation support for events | **Met** | Maps page + location on create/edit (Google Maps) |
 | Photo upload | **Partial** | API photo upload routes; full album UI incomplete |
 | Parse photo metadata for timeline | **Not met** | Deferred with full album UX |
-| Notifications | **Not met** | Explicitly deferred |
+| Notifications | **Removed from scope** | Do not grade as missing |
 
 ---
 
@@ -208,7 +205,7 @@ Historical M2 notes (superseded by M3 where marked Implemented above):
 - Google Maps, filters, location picker, detail map link
 
 #### Notifications – Standard
-- Not implemented
+- **Removed from scope** (see M3)
 
 #### Profile / Login / Auth0
 - **M2:** not implemented · **M3:** Auth0, Auth page, Profile, onboarding implemented

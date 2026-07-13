@@ -98,7 +98,7 @@ Or open `test/user-manual-tests.http` and `test/pullup-manual-tests.http` with V
 | Create pullup | ✓ | ✓ | Creator = Redux `currentUser._id` |
 | Detail view (host / attendee) | ✓ | ✓ | `isHost` vs logged-in user; location map + label |
 | Host Edit (title/date/desc/location/invitees) | ✓ | ✓ | `updatePullup` + `updateInvitations` |
-| Plus-one invite (attendee) | ✓ | ✓ | Confirm → `POST .../invitations`; host approval deferred |
+| Plus-one invite (attendee) | ✓ | ✓ | Confirm → `POST .../invitations`; host approval **removed from scope** |
 | Dashboard / Pullups lists | ✓ | ✓ | `upcoming` + `hosted` RSVP lists |
 | Friends (send / accept / reject / remove) | ✓ | ✓ | Friends page |
 | Social circles (create / edit / delete) | ✓ | ✓ | Friends page |
@@ -106,7 +106,7 @@ Or open `test/user-manual-tests.http` and `test/pullup-manual-tests.http` with V
 | Profile + logout | ✓ | ✓ | Sidebar Profile |
 | Pullup delete | ✓ | — | API only — no delete control in UI |
 | Shared album / photo timeline | Partial | — | Routes exist; no detail-view album UI |
-| Notifications | — | — | Not implemented |
+| Notifications | — | — | **Removed from scope** |
 | Suggested Friends | — | — | **Removed from scope** |
 
 ### 0.5 Manual UI smoke tests (M3)
@@ -145,10 +145,10 @@ Detailed procedures: §6 (use Auth0 identity, not the old mock Alice auto-login)
 
 | Item | Notes |
 | --- | --- |
-| Notifications inbox | Not implemented |
 | Full photo timeline UI | API partial; album UX incomplete |
-| Host plus-one approval notifications | Deferred since M2 |
 | Pullup delete from UI | Delete API exists; no UI button |
+| Notifications / notifications inbox | **Removed from scope** — do not grade as missing |
+| Host plus-one approval (notification-based) | **Removed from scope** with notifications |
 | Suggested Friends / mutual-friend suggestions | **Removed from scope** — do not grade as missing |
 
 ---
@@ -250,7 +250,7 @@ Originally scoped from [CPS-20](https://linear.app/cpsc-455-pullup-by-team-10/is
 | --- | --- | --- | --- | --- |
 | [CPS-21](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-21/pull-up-creation-flow) | Pull-up creation | ✓ | ✓ | §5.4, §5.6–§5.7, §6.2–§6.3 |
 | [CPS-22](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-22/pull-up-detail-view-host-attendee) | Detail view (host / attendee) | ✓ | ✓ | §5.4, §6.5 — host Edit; location display + PATCH; host invitee changes via Edit |
-| [CPS-23](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-23/plus-ones-invite-and-approval-flow) | Plus-ones (toggle + invite) | ✓ | ✓ | §6.2 #UI-7, §6.6 — Confirm POSTs invitations; **no** host approval (deferred) |
+| [CPS-23](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-23/plus-ones-invite-and-approval-flow) | Plus-ones (toggle + invite) | ✓ | ✓ | §6.2 #UI-7, §6.6 — Confirm POSTs invitations; host approval **removed from scope** |
 | [CPS-24](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-24/my-pullup-dashboard) | Dashboard sorted by date | ✓ | ✓ | §5.5 #29–32, §6.7 |
 | [CPS-25](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-25/social-circles-management) | Social circles | ✓ | ✓ | §5.2, §6.4 — create / edit / delete wired |
 | [CPS-26](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-26/friends-management) | Friends management | ✓ | ✓ | §5.3, §6.4 — send / accept / reject / remove wired |
@@ -268,8 +268,7 @@ Originally scoped from [CPS-20](https://linear.app/cpsc-455-pullup-by-team-10/is
 | Item | Reason |
 | --- | --- |
 | Auth0 login / JWT | **M3:** implemented — see §0. M2 used a mock/dev user |
-| Invitee notifications on create | Cut from [CPS-21](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-21/pull-up-creation-flow) |
-| Host plus-one approval | Cut from [CPS-23](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-23/plus-ones-invite-and-approval-flow) |
+| Notifications (inbox, invitee-on-create, host plus-one approval) | **Removed from scope** — do not grade as missing |
 | Shared album ([CPS-27](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-27/shared-album-upload-reactions-comments-moderation)) | Partial API in M3; full UI still incomplete |
 | Map view ([CPS-40](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-40/map-stuff)) | **M3:** in scope for alpha demo (`/map`) |
 
@@ -344,10 +343,9 @@ Shared helpers: `test/helpers/setup.js` (in-memory Mongo + Express app), `test/h
 | `/pullups/:id/photos` | Presigned upload/download; non-attendee → 403 |
 | `/photos/:id`, comments, reactions | Uploader CRUD; attendee read/react; owner moderation |
 | `/photos/:id/reports` | Attendee report; host resolve/dismiss |
-| `/users/:id/notifications` | Create, list, mark read, delete |
 | **Sanitization** | XSS/injection rejected on all string inputs |
 
-**Removed from scope:** `/users/:id/suggestions` (mutual-friend / Suggested Friends) — not planned for M3 or later milestones unless reintroduced.
+**Removed from scope:** `/users/:id/notifications` (system notifications) and `/users/:id/suggestions` (mutual-friend / Suggested Friends) — not planned for M3 or later milestones unless reintroduced.
 
 #### How the TA runs them
 
@@ -567,7 +565,7 @@ Click any pullup card on the dashboard or Pullups page to open the detail drawer
 | UI-27a | Open detail as invitee who has **not** RSVP'd (e.g. Movie Night for Alice) | Invite button disabled; RSVP tooltip as in UI-26 |
 | UI-27b | Open **Morning Run** as Alice (host) | No **Invite Plus-One** row — host uses **Edit** for invitees |
 
-**Out of scope:** host approve/reject plus-one notifications — do not fail testing if absent.
+**Out of scope:** host approve/reject plus-one flow — **removed from scope** with notifications; do not fail testing if absent.
 
 ### 6.7 Dashboard and pullup lists — SF-3 / CPS-24
 
@@ -600,7 +598,7 @@ Not required for M3 alpha grading if listed in §0.7. Auth0 and Map are **in sco
 | E2E-1 | Registration & login (Auth0 + onboarding) | **In scope** — §0.5 M3-UI-1–2 |
 | E2E-6 | Photo timeline ([CPS-27](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-27/shared-album-upload-reactions-comments-moderation)) | Partial API; UI incomplete |
 | E2E-7 | Map view ([CPS-40](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-40/map-stuff)) | **In scope** — §6.10 |
-| E2E-8 | Notifications | Not implemented |
+| E2E-8 | Notifications | **Removed from scope** |
 
 ### 6.10 Maps page — M3
 
@@ -630,7 +628,7 @@ Status column updated to **current M3 codebase** for regression demos.
 | 4 | Dashboard pullups by date | MVP [CPS-24](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-24/my-pullup-dashboard) + SF-3 | §6.7 | ✓ | ✓ |
 | 5 | Friend requests (send/accept/remove) | Standard SF-1 | §5.3, §6.4 | ✓ | ✓ |
 | 6 | Pullup CRUD (create/read/update/delete) | Standard SF-2 | §5.4, §6.2, §6.5 | ✓ | Partial (delete API-only) |
-| 7 | Plus-ones toggle + invite Confirm | MVP [CPS-23](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-23/plus-ones-invite-and-approval-flow) | §6.6 | ✓ | ✓ (no host approval) |
+| 7 | Plus-ones toggle + invite Confirm | MVP [CPS-23](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-23/plus-ones-invite-and-approval-flow) | §6.6 | ✓ | ✓ (host approval removed from scope) |
 | 8 | Social circles CRUD | MVP [CPS-25](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-25/social-circles-management) | §5.2, §6.4 | ✓ | ✓ |
 | 9 | RSVP accept / toggle on card | MVP / SF-2 | §5.5, §6.8 | ✓ | ✓ |
 | 10 | Invitee avatars on pullup cards | MVP [CPS-24](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-24/my-pullup-dashboard) | §6.7 #UI-32 | ✓ | ✓ |
@@ -663,3 +661,4 @@ See [`.github/BUG_TRACKING.md`](../.github/BUG_TRACKING.md) for the full workflo
 | 2026-07-12 | Team 10 (David) | Documented Auth0 seed logins: email + first name as password (§0.2.1) |
 | 2026-07-12 | Team 10 (David) | Marked Suggested Friends / mutual-friend suggestions as removed from scope |
 | 2026-07-12 | Team 10 (David) | Full M3 audit: §0.4 coverage matrix; CPS-22/23/25/26 + SF-1 marked Implemented; invite Confirm / circle edit-delete / friend accept wired; location display+edit; Maps §6.10; Mocha count 21; SF-2 delete still API-only |
+| 2026-07-12 | Team 10 (David) | Notifications marked **removed from scope** (not deferred) |
