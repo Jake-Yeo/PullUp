@@ -28,7 +28,7 @@ This document is the source of truth for **what M3 includes** relative to the M1
 | **Auth0** | Login / JWT for API | Integrated (SPA + API `validateToken`) |
 | **Google Maps / Places (New)** | Map page, location picker | Integrated (`VITE_GOOGLE_MAPS_API_KEY`) |
 | **MongoDB** | Primary data store | Integrated via Docker Compose |
-| **AWS S3** | Photo storage (presigned) | API routes present; album UI partial |
+| **AWS S3** | Photo storage (presigned) | Integrated — upload/list/get/delete used by album UI |
 
 ---
 
@@ -45,7 +45,7 @@ This document is the source of truth for **what M3 includes** relative to the M1
 | Map view of events | Non-trivial | **Working** | `/map` with date filters; real user RSVPs |
 | Auth0 login | Non-trivial | **Working** | Auth page, protected routes, Bearer tokens |
 | Pullup delete | Standard (CRUD) | **Partial** | API yes; no UI delete control |
-| Photo timeline / shared album | Non-trivial | **Partial** | Photo/reaction API; full timeline UI incomplete |
+| Shared album / photos | Non-trivial | **Working** | Dashboard cards → `/album/:id`; upload/view/download/delete/react via S3 |
 
 ---
 
@@ -58,7 +58,7 @@ This document is the source of truth for **what M3 includes** relative to the M1
 | Friend requests | **Met** |
 | Creating and publishing events | **Met** |
 | Geolocation support for events | **Met** (Maps + location fields) |
-| Photo upload | **Partial** (API) |
+| Photo upload | **Met** (album UI + S3) |
 | Parse photo metadata for timeline | **Not met** |
 | Notifications | **Removed from scope** |
 
@@ -103,8 +103,9 @@ Mock friend/circle fixtures remain only behind `isMockApiEnabled()` for local mo
 5. **Friends / circles** — send/accept request; create/edit/delete circle  
 6. **Plus-one** — as RSVP’d attendee, Invite Plus-One → Confirm  
 7. **Map** — open `/map`; confirm upcoming pullups with locations plot (needs Maps API key)  
-8. **Profile** — open Profile; logout  
-9. **Automated tests** — `cd PullUp/api && npm install && npm test` (21 passing; see [test-plan.md](./test-plan.md))
+8. **Shared album** — Home → album card → upload JPEG/PNG; view / download / delete / react  
+9. **Profile** — open Profile; logout  
+10. **Automated tests** — `cd PullUp/api && npm install && npm test` (21 passing; see [test-plan.md](./test-plan.md))
 
 ---
 
@@ -115,3 +116,4 @@ Mock friend/circle fixtures remain only behind `isMockApiEnabled()` for local mo
 | 2026-07-12 | Team 10 (David) | Initial M3 alpha scope for Milestone 3 branch |
 | 2026-07-12 | Team 10 (David) | Aligned with test-plan audit: friends/circles/invite Confirm/edit location Working; pullup delete + album Partial |
 | 2026-07-12 | Team 10 (David) | Notifications marked **removed from scope** (not deferred) |
+| 2026-07-12 | Team 10 (David) | Shared album marked Working (upload/view/download/delete/react) |
