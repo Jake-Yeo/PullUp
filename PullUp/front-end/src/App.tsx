@@ -7,6 +7,7 @@ import FriendsPage from './pages/FriendsPage'
 import MapsPage from './pages/MapsPage'
 import ProfilePage from './pages/ProfilePage'
 import PullupsPage from './pages/PullupsPage'
+import AlbumPage from './pages/AlbumPage'
 
 import ManageFriendModal from './components/friend/ManageFriendModal'
 import AddFriendModal from './components/friend/AddFriendModal'
@@ -26,6 +27,8 @@ import AuthPage from './pages/AuthPage'
 
 import './App.css'
 import OnboardingPage from './pages/OnboardingPage'
+import DeletePhotoDialogModal from './components/album/DeletePhotoDialogModal'
+import PhotoModal from './components/album/PhotoModal'
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth0();
@@ -61,6 +64,7 @@ function App() {
               </ProtectedRoute>
             }
           >
+            <Route path="album/:id" element={<AlbumPage />} />
             <Route path="friends" element={<FriendsPage />} />
             <Route path="pullups" element={<PullupsPage />} />
             <Route path="map" element={<MapsPage />} />
@@ -78,6 +82,8 @@ function App() {
           <DeleteCircleDialogModal />
           <PullupDetailsModal />
           <InviteModal />
+          <DeletePhotoDialogModal/>
+          <PhotoModal/>
       </ModalProvider>
     </AppDataLoader>
   )
