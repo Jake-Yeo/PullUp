@@ -5,7 +5,7 @@ import InviteePicker from '../invitee/InviteePicker'
 
 import { useToast } from '../toast/ToastProvider';
 import { useSelector } from 'react-redux'
-import { MOCK_FRIENDS, MOCK_USER } from '../../lib/mockUser'
+import { MOCK_FRIENDS } from '../../lib/mockUser'
 import { getFriends } from '../../redux/friend/friendActions'
 import AppModal from '../modal/AppModal'
 import { useModal, MODALS } from '../modal/ModalContext';
@@ -34,7 +34,7 @@ function InviteModal() {
 
   const [hostInviteeIds, setHostInviteeIds] = useState<string[]>([])
 
-  const userId = useSelector((state: any) => state.user.currentUser._id) || MOCK_USER.id
+  const userId = useSelector((state: any) => state.user.currentUser?._id)
   const rawFriends = useSelector((state: any) => state.user.currentUser.friends)
 
   const friends = useMemo(

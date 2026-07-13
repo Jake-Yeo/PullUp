@@ -1,6 +1,5 @@
 import { useSelector } from 'react-redux'
 import PullupDetailsForm from './PullupDetailsForm'
-import { DEV_USER_ID } from '../../lib/mockUser'
 import { updateUserRsvp } from '../../redux/rsvp/rsvpActions'
 import { Drawer } from '@mui/material'
 import { useModal, MODALS } from '../modal/ModalContext'
@@ -26,7 +25,7 @@ function PullupDetailsModal() {
     )?.rsvp ?? false
 
   const creatorId = String(currentPullup?.creator?._id ?? currentPullup?.creator ?? '')
-  const isHost = creatorId === DEV_USER_ID
+  const isHost = creatorId !== '' && creatorId === String(currentUser?._id ?? '')
 
   const handleInviteFriend = () => {
     // TODO: Connect this to the invite friend modal

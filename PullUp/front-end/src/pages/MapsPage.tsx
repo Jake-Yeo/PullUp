@@ -9,7 +9,6 @@ import PlaceAutocompleteWidget from '../components/location/PlaceAutocompleteWid
 import { useGoogleMaps } from '../hooks/useGoogleMaps'
 import { formatLocationLabel, hasCoordinates, type PullupLocation } from '../lib/locationTypes'
 import { filterPullupsByDate, filterPullupsWithLocation, MAP_DATE_FILTERS, type MapDateFilterKey } from '../lib/filterPullupsByDate'
-import { MOCK_USER } from '../lib/mockUser'
 import {
   createMapMarkerIcon,
   getPullupMarkerType,
@@ -159,15 +158,17 @@ function MapsPage() {
   const { openModal } = useModal()
 
   const upcomingRaw = useSelector((state: any) => state.rsvp.listsByType.upcoming)
+  const userId = useSelector((state: any) => state.user.currentUser?._id)
 
   const [locationStatus, setLocationStatus] = useState<'idle' | 'locating' | 'granted' | 'denied'>('idle')
   const [dateFilter, setDateFilter] = useState<MapDateFilterKey>('all')
 
   useEffect(() => {
-    getUserRsvps(MOCK_USER.id, 'upcoming').catch((err) => {
+    if (!userId) return
+    getUserRsvps(userId, 'upcoming').catch((err) => {
       console.error('Failed to load pullups for map:', err)
     })
-  }, [])
+  }, [userId])
 
   const pullupsWithLocation = useMemo(() => {
     const withCoords = filterPullupsWithLocation(upcomingRaw)
@@ -187,7 +188,7 @@ function MapsPage() {
       const pullup = pullupsByIdRef.current.get(pullupId)
       if (!pullup) return
 
-      const markerType = getPullupMarkerType(pullup, MOCK_USER.id)
+      const markerType = getPullupMarkerType(pullup, userId ?? '')
       const isSelected = pullupId === selectedPullupId
 
       marker.setIcon(createMapMarkerIcon(
@@ -197,7 +198,7 @@ function MapsPage() {
       ))
       marker.setZIndex(isSelected ? 10 : markerType === 'myPullup' ? 3 : 2)
     })
-  }, [])
+  }, [userId])
 
   const closePullupPopup = useCallback(() => {
     popupOverlayRef.current?.setMap(null)
@@ -364,7 +365,7 @@ function MapsPage() {
         lng: pullup.location.lng,
       }
 
-      const markerType = getPullupMarkerType(pullup, MOCK_USER.id)
+      const markerType = getPullupMarkerType(pullup, userId ?? '')
 
       const marker = new window.google.maps.Marker({
         position,
@@ -382,7 +383,7 @@ function MapsPage() {
     })
 
     fitMapToPullups(map, pullupsWithLocation as Array<{ location: { lat: number; lng: number } }>)
-  }, [pullupsWithLocation, isLoaded, openPullupPopup, closePullupPopup])
+  }, [pullupsWithLocation, isLoaded, openPullupPopup, closePullupPopup, userId])
 
   return (
     <div className="mapsPage">
