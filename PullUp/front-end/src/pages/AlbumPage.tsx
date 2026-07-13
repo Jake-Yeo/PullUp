@@ -43,7 +43,7 @@ export default function AlbumPage() {
         showDeleteToastIfNecessary();
     }, []);
     
-    const photoCards = photos.map(({presignedUrl, id}) => <PhotoCard key={id} photo={new Photo(id, presignedUrl)}/>)
+    const photoCards = photos.map(({presignedUrl, id, reactions}) => <PhotoCard key={id} photo={new Photo(id, presignedUrl, reactions)}/>)
 
     return (
         <div className='albumPage'>

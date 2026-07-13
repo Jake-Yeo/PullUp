@@ -1,5 +1,4 @@
-import { uploadPhotoToPullup } from "../../api/photo";
-import { deletePhoto } from "../../api/photo";
+import { uploadPhotoToPullup, deletePhoto, updateReaction, type Reaction, type UpdateReactionPayload } from "../../api/photo";
 
 export const MAX_FILE_SIZE = 5242880;
 export const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png"];
@@ -7,10 +6,12 @@ export const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png"];
 export default class Photo {
     id: string;
     src: string;
+    reactions: Reaction[];
 
-    constructor(id: string, src: string) {
+    constructor(id: string, src: string, reactions: Reaction[]) {
         this.id = id;
         this.src = src;
+        this.reactions = reactions;
     }
 
     /**
@@ -39,6 +40,10 @@ export default class Photo {
 
     public async delete() {
         await deletePhoto(this.id);
+    }
+
+    public async updateReaction(payload : UpdateReactionPayload) {
+        await updateReaction(this.id, payload);
     }
 }
 

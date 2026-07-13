@@ -2,8 +2,10 @@ import { useState , useEffect} from 'react'
 import type { Reaction } from './reaction.ts'
 import ActionPopover from './ActionPopover'
 import Reactions from './Reactions'
+import { type UpdateReactionPayload, type Reaction as RawReaction } from '../../api/photo.ts'
 import { useToast } from '../toast/ToastProvider.tsx'
 import { useModal } from '../modal/ModalContext.js'
+import { useSelector } from 'react-redux'
 
 import './PhotoCard.css'
 import Photo from '../../utils/album/Photo.ts'
@@ -18,6 +20,7 @@ function PhotoCard({photo} : PhotoCardProps) {
   const [imageSrc, setImageSrc] = useState<string>(photo.src);
   const { showToast } = useToast();
   const { openModal } = useModal();
+  const { _id: userId} = useSelector((state: any) => state.user.currentUser);
 
   useEffect(() => {
     const refreshPresignedUrl = async () => {
@@ -30,13 +33,28 @@ function PhotoCard({photo} : PhotoCardProps) {
     setInterval(refreshPresignedUrl, refreshInterval);
   }, [])
 
-  // TODO: get from db
-  const [reactions, setReactions] = useState<Reaction[]>([
-    { id: 'heart', count: 1, },
-    { id: 'fire', count: 0, },
-    { id: 'like', count: 6, }
-  ])
+  const initalizeReactions = () : Reaction[]=> {
+    const fireReactors = new Set<string>();
+    const heartReactors = new Set<string>();
+    const likeReactors = new Set<string>();
 
+    photo.reactions.forEach(({reaction, reactor} : RawReaction) => {
+      if (reaction === 'fire')
+        fireReactors.add(reactor);
+      else if (reaction === 'heart')
+        heartReactors.add(reactor);
+      else
+        likeReactors.add(reactor);
+    });
+
+    return [
+      { id: 'heart', reactors: heartReactors},
+      { id: 'fire', reactors: fireReactors},
+      { id: 'like', reactors: likeReactors}
+    ];
+  }
+
+  const [reactions, setReactions] = useState<Reaction[]>(initalizeReactions)
   const handleMouseEnter = () => {
     setShowActions(true)
   }
@@ -45,15 +63,27 @@ function PhotoCard({photo} : PhotoCardProps) {
     setShowActions(false)
   }
 
-  const handleReactionSelect = (selectedId: Reaction['id']) => {
-    setReactions((current) => 
-      current.map((reaction) => 
-        reaction.id === selectedId ? {
-          ...reaction,
-          count: reaction.count + 1
-        } : reaction
-      )
-    )
+  const handleReactionSelect = async (selectedId: Reaction['id']) => {
+    const getUpdatedReactions = (current: Reaction[]) => {
+      const nextReactions : Reaction[] = [];
+      current.forEach(({id, reactors}) => {
+        if (id !== selectedId) {
+          nextReactions.push({id, reactors})
+        } else {
+          const newReactors = new Set(reactors);
+          if (reactors.has(userId)) { // un-react
+            newReactors.delete(userId);
+            nextReactions.push({id, reactors: newReactors})
+          } else { // react
+            newReactors.add(userId);
+            nextReactions.push({id, reactors: newReactors})
+          }
+      }
+    });
+      return nextReactions;
+    }
+    
+    setReactions(getUpdatedReactions);
   }
 
   const handleDownload = async () => {
