@@ -207,19 +207,19 @@ MongoDB is seeded on first startup (`PullUp/mongo/init.js`). Use these IDs in AP
 
 | Entity | ID | Notes |
 | --- | --- | --- |
-| Alice | `000000000000000000000001` | Friends: Charlie, Diana, Eve; 3 circles; hosts "Morning Run" |
-| Bob | `000000000000000000000002` | Invited to Morning Run (not RSVP'd) |
+| Alice | `000000000000000000000001` | Friends: Charlie, Diana, Avery; 3 circles; hosts "Morning Run" |
+| Bobby | `000000000000000000000002` | Invited to Morning Run (not RSVP'd); hosts "Movie Night" |
 | Charlie | `000000000000000000000003` | Friend of Alice; RSVP'd to Morning Run |
-| Joe | `000000000000000000000004` | Sent friend request to Alice |
+| Joey | `000000000000000000000004` | Sent friend request to Alice |
 | Diana | `000000000000000000000005` | Friend of Alice |
-| Eve | `000000000000000000000006` | Friend of Alice |
+| Avery | `000000000000000000000006` | Friend of Alice |
 | Alice's Run Club | `000000000000000000000011` | Circle with Charlie |
 | Study Buddies | `000000000000000000000012` | Circle with Charlie and Diana |
-| Weekend Crew | `000000000000000000000013` | Circle with Charlie and Eve |
-| Friend req. Alice → Bob | `000000000000000000000021` | Outgoing for Alice |
-| Friend req. Joe → Alice | `000000000000000000000022` | Incoming for Alice |
+| Weekend Crew | `000000000000000000000013` | Circle with Charlie and Avery |
+| Friend req. Alice → Bobby | `000000000000000000000021` | Outgoing for Alice |
+| Friend req. Joey → Alice | `000000000000000000000022` | Incoming for Alice |
 | Pullup "Morning Run" | `000000000000000000000031` | Alice hosts; Charlie RSVP'd |
-| Pullup "Movie Night" | `000000000000000000000032` | Bob hosts; Alice invited (not RSVP'd) |
+| Pullup "Movie Night" | `000000000000000000000032` | Bobby hosts; Alice invited (not RSVP'd) |
 | Pullup "Study Session" | `000000000000000000000033` | Charlie hosts; Alice RSVP'd |
 
 ### Dev user (UI)
@@ -404,7 +404,7 @@ Detailed steps mirror `PullUp/api/test/*.http`. Each case lists **action**, **ex
 | 4 | `GET /users/000000000000000000000001/social_circles` | 200; includes Run Club |
 | 5 | `POST .../social_circles` with `{ "name": "New Gaming Group", "circleMembers": ["000000000000000000000003"] }` | 201; new circle id returned |
 | 6 | `GET .../social_circles/000000000000000000000011` | 200; member list includes Charlie |
-| 7 | `PATCH` circle with `{ "action": "add", "member_id": "000000000000000000000002" }` | 200; Bob added |
+| 7 | `PATCH` circle with `{ "action": "add", "member_id": "000000000000000000000002" }` | 200; Bobby added |
 | 8 | `PATCH` with `{ "action": "remove", "member_id": "000000000000000000000003" }` | 200; Charlie removed |
 | 9 | `DELETE .../social_circles/000000000000000000000011` | 200; circle removed |
 
@@ -412,12 +412,12 @@ Detailed steps mirror `PullUp/api/test/*.http`. Each case lists **action**, **ex
 
 | # | Action | Expected |
 | --- | --- | --- |
-| 10 | `GET /users/000000000000000000000001/friends` | 200; includes Charlie, Diana, and Eve |
-| 11 | `POST /users/000000000000000000000003/friends/000000000000000000000002` | 201; Charlie → Bob request |
-| 12 | `GET .../friend_requests?type=incoming` (Alice) | 200; includes Joe's request |
-| 13 | `GET .../friend_requests?type=outgoing` (Alice) | 200; includes request to Bob |
-| 14 | `DELETE .../friend_requests/000000000000000000000022?action=accept` | 200; Joe becomes friend |
-| 15 | `DELETE .../friend_requests/000000000000000000000021?action=rescind` | 200; Alice's request to Bob withdrawn |
+| 10 | `GET /users/000000000000000000000001/friends` | 200; includes Charlie, Diana, and Avery |
+| 11 | `POST /users/000000000000000000000003/friends/000000000000000000000002` | 201; Charlie → Bobby request |
+| 12 | `GET .../friend_requests?type=incoming` (Alice) | 200; includes Joey's request |
+| 13 | `GET .../friend_requests?type=outgoing` (Alice) | 200; includes request to Bobby |
+| 14 | `DELETE .../friend_requests/000000000000000000000022?action=accept` | 200; Joey becomes friend |
+| 15 | `DELETE .../friend_requests/000000000000000000000021?action=rescind` | 200; Alice's request to Bobby withdrawn |
 | 16 | `DELETE /users/000000000000000000000001/friends/000000000000000000000003` | 200; Charlie removed |
 
 ### 5.4 Pullups
@@ -441,8 +441,8 @@ Use a future `pullupDate` (ISO 8601). Example body for create:
 | 17 | `POST /pullups` (body above) | 201; `{ "id": "<newId>" }` |
 | 18 | `GET /pullups/<newId>` | 200; matches created fields |
 | 19 | `PATCH /pullups/<newId>` (update title, `pullupDate`, `allowPlusOnes: true`) | 200; fields updated |
-| 20 | `GET /pullups/000000000000000000000031/invitations` | 200; Bob and Charlie ids |
-| 21 | `POST /pullups/<newId>/invitations` with `{ "invitee_ids": ["000000000000000000000004"] }` | 201; Joe invited |
+| 20 | `GET /pullups/000000000000000000000031/invitations` | 200; Bobby and Charlie ids |
+| 21 | `POST /pullups/<newId>/invitations` with `{ "invitee_ids": ["000000000000000000000004"] }` | 201; Joey invited |
 | 22 | `PATCH .../invitations/<invitationId>` with `{ "rsvp": true }` | 200; RSVP updated |
 | 23 | `GET /pullups/<newId>/rsvps` | 200; includes RSVP'd user ids |
 | 24 | `PATCH /pullups/<newId>/invitations` with `{ "user_ids": ["..."] }` | 200; invitations removed |
@@ -452,13 +452,13 @@ Use a future `pullupDate` (ISO 8601). Example body for create:
 
 | # | Action | Expected |
 | --- | --- | --- |
-| 26 | `GET /users/000000000000000000000002/rsvps?type=invitation` | 200; includes Morning Run (Bob not RSVP'd) |
+| 26 | `GET /users/000000000000000000000002/rsvps?type=invitation` | 200; includes Morning Run (Bobby not RSVP'd) |
 | 27 | `PATCH /users/000000000000000000000002/rsvps/000000000000000000000031` with `{ "action": "accept" }` | 200; updated pullup returned |
 | 28 | `GET .../rsvps?type=rsvp` | 200; Morning Run listed as accepted |
 | 29 | `GET /users/000000000000000000000001/rsvps?type=upcoming` | 200; Morning Run, Movie Night, Study Session (Alice host/invitee/RSVP'd); `invitees.inviteeId` populated with `name` |
 | 30 | `GET /users/000000000000000000000001/rsvps?type=hosted` | 200; Morning Run only |
 | 31 | `GET /users/000000000000000000000002/rsvps?type=upcoming` | 200; includes Morning Run and Movie Night |
-| 32 | `PATCH /users/000000000000000000000002/rsvps/000000000000000000000032` with `{ "action": "reject" }` | 200; Bob's RSVP on Movie Night set to `false` |
+| 32 | `PATCH /users/000000000000000000000002/rsvps/000000000000000000000032` with `{ "action": "reject" }` | 200; Bobby's RSVP on Movie Night set to `false` |
 
 ### 5.6 Validation and error handling (API)
 
@@ -524,12 +524,12 @@ The Friends page loads **live data** from Redux (`AppDataLoader` + `getFriends` 
 
 | # | Steps | Expected |
 | --- | --- | --- |
-| UI-14 | Open `/friends` as Alice | Charlie, Diana, Eve in friends list; Alice's Run Club, Study Buddies, Weekend Crew from API |
+| UI-14 | Open `/friends` as Alice | Charlie, Diana, Avery in friends list; Alice's Run Club, Study Buddies, Weekend Crew from API |
 | UI-15 | Click **+ Create Circle**, name circle, select members, submit | Circle appears in list (verify via `GET .../social_circles` §5.2) |
 | UI-15a | Edit an existing circle (name / members) and save | Circle updates; persists after refresh |
 | UI-15b | Delete a circle and confirm | Circle removed from list |
 | UI-16 | Click **+ Add Friend**, enter a username, submit | Request sent (outgoing list / §5.3 #13) |
-| UI-17 | View incoming friend requests (e.g. Joe → Alice) | Accept / Reject controls visible |
+| UI-17 | View incoming friend requests (e.g. Joey → Alice) | Accept / Reject controls visible |
 | UI-18 | Click **Accept** or **Reject** on a request | Request resolved in UI; friends list updates (Accept) or request dismissed (Reject) |
 | UI-18b | Manage friend → remove | Friend removed from list |
 
@@ -662,3 +662,4 @@ See [`.github/BUG_TRACKING.md`](../.github/BUG_TRACKING.md) for the full workflo
 | 2026-07-12 | Team 10 (David) | Marked Suggested Friends / mutual-friend suggestions as removed from scope |
 | 2026-07-12 | Team 10 (David) | Full M3 audit: §0.4 coverage matrix; CPS-22/23/25/26 + SF-1 marked Implemented; invite Confirm / circle edit-delete / friend accept wired; location display+edit; Maps §6.10; Mocha count 21; SF-2 delete still API-only |
 | 2026-07-12 | Team 10 (David) | Notifications marked **removed from scope** (not deferred) |
+| 2026-07-12 | Team 10 (David) | Seed display names aligned with Mongo/Auth0: Bobby, Joey, Avery (was Bob/Joe/Eve) |
