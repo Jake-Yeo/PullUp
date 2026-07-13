@@ -128,6 +128,30 @@ export const validatePhotoId = (req, res, next) => {
 }
 
 /**
+ * Middleware to check photo params for reaction
+ */
+export const validateReactionPatchBody = (req, res, next) => {
+    const { action, reaction, reactor } = req.body;
+
+    const allowedActions = ["add", "remove"];
+    const allowedReactions = ["heart", "fire", "like"];
+
+    if (!allowedActions.includes(action)) {
+        return res.status(400).json({ error: "action must be either 'add' or 'remove'" });
+    }
+
+    if (!allowedReactions.includes(reaction)) {
+        return res.status(400).json({ error: `reaction must be one of: ${allowedReactions.join(", ")}` });
+    }
+
+    if (!mongoose.isObjectIdOrHexString(reactor)) {
+        return res.status(400).json({ error: "reactor must be a valid ObjectId string" });
+    }
+
+    next();
+}
+
+/**
  * Middleware to check that users authID equals the authID in the JWT
  */
 export const validateUserOwnership = async (req, res, next) => {

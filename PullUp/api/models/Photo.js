@@ -2,6 +2,22 @@ import mongoose from "mongoose";
 
 const { Schema } = mongoose;
 
+const reactionSchema = new Schema(
+    {
+        reaction: {
+            type: String,
+            required: true,
+            trim: true,
+            enum: ["heart", "fire", "like"]
+        },
+        reactor: {
+            type: Schema.Types.ObjectId,
+            required: true,
+            ref: "User"
+        }
+    }
+);
+
 const photoSchema = new Schema(
     {
         creator: {
@@ -13,7 +29,8 @@ const photoSchema = new Schema(
             type: String,
             required: true,
             trim: true
-        }
+        },
+        reactions: [reactionSchema]
     },
     {
         _id: true,

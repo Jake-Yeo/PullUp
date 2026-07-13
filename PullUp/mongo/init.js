@@ -68,17 +68,20 @@ db.friendrequests.insertMany([
 db.photos.insertMany([{
     _id : image1Id,
     creator: user1Id,
-    fileKey: "test_photo1.jpg"
+    fileKey: "test_photo1.jpg",
+    reactions: []
 },
 {
     _id : image2Id,
     creator: user1Id,
-    fileKey: "test_photo2.jpg"
+    fileKey: "test_photo2.jpg",
+    reactions: []
 },
 {
     _id : image3Id,
     creator: user1Id,
-    fileKey: "test_photo3.jpg"
+    fileKey: "test_photo3.jpg",
+    reactions: []
 }]);
 
 db.pullups.insertMany([{

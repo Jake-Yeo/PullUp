@@ -315,6 +315,7 @@ export const getPullupPhotos = async (req, res) => {
                     id: photo._id,
                     creator: photo.creator,
                     presignedUrl: await storageService.getDownloadUrl(photo.fileKey, ttl),
+                    reactions: photo.reactions
                 };
             }));
 
