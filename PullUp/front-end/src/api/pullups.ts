@@ -150,27 +150,18 @@ export const updateInvitationRsvp = async (pullupId: string, invitationId: strin
 
 export const updateInvitations = async (
   pullupId: string,
-  originalInviteeIds: InviteePayload[],
-  updatedInviteeIds: InviteePayload[],
+  originalInviteeIds: string[],
+  updatedInviteeIds: string[],
 ) => {
-  const addedInvitees = updatedInviteeIds.filter((invitee) =>
-    !originalInviteeIds.some(
-      (original) => original.inviteeId === invitee.inviteeId
-    )
-  )
-
-  const removedInvitees = originalInviteeIds.filter((invitee) =>
-    !updatedInviteeIds.some(
-      (updated) => updated.inviteeId === invitee.inviteeId
-    )
-  )
+  const addedInvitees = updatedInviteeIds.filter((id) => !originalInviteeIds.includes(id))
+  const removedInvitees = originalInviteeIds.filter((id) => !updatedInviteeIds.includes(id))
 
   if (addedInvitees.length > 0) {
-    await createInvitation(pullupId, addedInvitees)
+    await createInvitation(pullupId, addedInvitees.map(id => ({
+      inviteeId: id,
+    })))
   }
   if (removedInvitees.length > 0) {
-    await removeInvitations(pullupId,
-      removedInvitees.map((invitee) => invitee.inviteeId)
-    )
+    await removeInvitations(pullupId, removedInvitees)
   }
 }

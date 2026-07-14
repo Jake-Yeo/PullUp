@@ -16,7 +16,7 @@ function InviteePicker({
   disabledIds,
 } : {
   friends: any[];
-  socialCircles: any[];
+  socialCircles?: any[];
   selectedIds: string[];
   onCancel: () => void;
   onConfirm: (ids: string[]) => void;
@@ -72,7 +72,7 @@ function InviteePicker({
     <div className='inviteePicker'>
 
       <div className='circlePicker'>
-        {socialCircles.map((circle: any) => {
+        {socialCircles?.map((circle: any) => {
           const active = isCircleFullySelected(circle)
           return (
             <button
@@ -95,7 +95,7 @@ function InviteePicker({
           return (
           <Tooltip
             key={friend.id}
-            title={disabled ? "This friend is already invited by host" : ""}
+            title={disabled ? "This friend is already invited" : ""}
           >
             <div className={`friendCardScaled ${disabled ? 'disabledFriend' : ''}`}>
               <FriendCard

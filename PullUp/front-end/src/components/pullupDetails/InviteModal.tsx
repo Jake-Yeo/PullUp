@@ -117,7 +117,6 @@ function InviteModal() {
 
       <InviteePicker
         friends={friends}
-        socialCircles={[]}
         selectedIds={inviteeIds}
         onCancel={closeModal}
         onConfirm={handleConfirm}
