@@ -51,6 +51,13 @@ function InviteModal() {
     async function loadInvitees() {
       const invitees = await getInvitees(pullupId)
       setHostInvitees(invitees)
+
+      const currentPlusOne = invitees.find(invitee => (invitee.extendedBy === userId))
+      if (currentPlusOne) {
+        setInviteeIds([currentPlusOne.inviteeId])
+      } else {
+        setInviteeIds([])
+      }
     }
     loadInvitees()
   }, [isOpen, pullupId])
@@ -59,7 +66,7 @@ function InviteModal() {
     try {
 
       const currentInvites = await getInvitees(pullupId);
-      const currentPlusOne = currentInvites.find((invitee: InviteePayload) => invitee.extendedBy === userId)
+      const currentPlusOne = currentInvites.find(invitee => invitee.extendedBy === userId)
 
       if (currentPlusOne) {
         await removeInvitations(pullupId, [currentPlusOne.inviteeId])

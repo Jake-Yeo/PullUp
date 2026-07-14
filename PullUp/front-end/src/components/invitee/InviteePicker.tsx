@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button, Tooltip } from '@mui/material';
 import FriendCard from '../friend/FriendCard';
 
@@ -30,6 +30,10 @@ function InviteePicker({
   const isDisabled = (friendId: string) => {
     return Boolean(isPlusOne && disabledIds?.includes(friendId))
   }
+
+  useEffect(() => {
+    setSelectedSet(new Set(selectedIds))
+  }, [selectedIds])
 
   const toggleFriend = (friendId: string) => {
     if (isDisabled(friendId)) return;
