@@ -5,8 +5,10 @@ import { secureFetch } from './secureFetch'
  * Sends structured PullupLocation on create/update when coordinates are present.
  */
 import { hasCoordinates, type PullupLocation } from '../lib/locationTypes'
+import type { InviteePayload } from '../lib/inviteeTypes'
 
 export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000'
+
 
 const handleError = async (response: Response, backupResponse: string) => {
   try {
@@ -99,7 +101,7 @@ export const getRsvps = async (pullupId: string) => {
   return response.json()
 }
 
-export const getInvitees = async (pullupId: string) => {
+export const getInvitees = async (pullupId: string): Promise<InviteePayload[]> => {
   const response = await secureFetch(`${API_URL}/pullups/${pullupId}/invitations`, {
     method: 'GET',
     headers: {
@@ -110,13 +112,13 @@ export const getInvitees = async (pullupId: string) => {
   return response.json()
 }
 
-export const createInvitation = async (pullupId: string, inviteeIds: string[]) => {
+export const createInvitation = async (pullupId: string, invitees: InviteePayload[]) => {
   const response = await secureFetch(`${API_URL}/pullups/${pullupId}/invitations`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ invitee_ids: inviteeIds }),
+    body: JSON.stringify({ invitees }),
   })
   if (!response.ok) await handleError(response, 'Failed to create invitation')
   return response.json()
@@ -148,16 +150,27 @@ export const updateInvitationRsvp = async (pullupId: string, invitationId: strin
 
 export const updateInvitations = async (
   pullupId: string,
-  originalInviteeIds: string[],
-  updatedInviteeIds: string[],
+  originalInviteeIds: InviteePayload[],
+  updatedInviteeIds: InviteePayload[],
 ) => {
-  const addedInvitees = updatedInviteeIds.filter((id) => !originalInviteeIds.includes(id))
-  const removedInvitees = originalInviteeIds.filter((id) => !updatedInviteeIds.includes(id))
+  const addedInvitees = updatedInviteeIds.filter((invitee) =>
+    !originalInviteeIds.some(
+      (original) => original.inviteeId === invitee.inviteeId
+    )
+  )
+
+  const removedInvitees = originalInviteeIds.filter((invitee) =>
+    !updatedInviteeIds.some(
+      (updated) => updated.inviteeId === invitee.inviteeId
+    )
+  )
 
   if (addedInvitees.length > 0) {
     await createInvitation(pullupId, addedInvitees)
   }
   if (removedInvitees.length > 0) {
-    await removeInvitations(pullupId, removedInvitees)
+    await removeInvitations(pullupId,
+      removedInvitees.map((invitee) => invitee.inviteeId)
+    )
   }
 }

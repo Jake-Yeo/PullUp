@@ -81,13 +81,13 @@ export const getInvitees = async (pullupId) => {
     return response.json();
 };
 
-export const createInvitation = async (pullupId, inviteeIds) => {
+export const createInvitation = async (pullupId, invitees) => {
     const response = await secureFetch(`${API_URL}/pullups/${pullupId}/invitations`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
         },
-        body: JSON.stringify({ invitee_ids: inviteeIds }),
+        body: JSON.stringify({ invitees }),
     });
     if (!response.ok) await handleError(response, "Failed to create invitation");
     return response.json();

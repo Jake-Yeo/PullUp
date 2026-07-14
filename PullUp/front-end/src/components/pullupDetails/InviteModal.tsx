@@ -12,6 +12,8 @@ import { useModal, MODALS } from '../modal/ModalContext';
 
 import { createInvitation } from '../../redux/pullup/pullupActions';
 import { getInvitees } from '../../redux/pullup/pullupActions';
+import { removeInvitations } from '../../api/pullups';
+import type { InviteePayload } from '../../lib/inviteeTypes';
 
 function normalizeFriends(users: any[]) {
   return (users ?? []).map((user) => ({
@@ -32,8 +34,9 @@ function InviteModal() {
     isMockApiEnabled() ? getAllFriendIds() : [],
   )
 
-  const [hostInviteeIds, setHostInviteeIds] = useState<string[]>([])
+  const [hostInvitees, setHostInvitees] = useState<InviteePayload[]>([])
 
+  const hostInviteeIds = hostInvitees.map(invitee => invitee.inviteeId)
   const userId = useSelector((state: any) => state.user.currentUser?._id)
   const rawFriends = useSelector((state: any) => state.user.currentUser.friends)
 
@@ -47,16 +50,37 @@ function InviteModal() {
 
     async function loadInvitees() {
       const invitees = await getInvitees(pullupId)
-      setHostInviteeIds(invitees)
+      setHostInvitees(invitees)
     }
     loadInvitees()
   }, [isOpen, pullupId])
 
   const handleConfirm = async(ids: string[]) => {  
     try {
+
+      const currentInvites = await getInvitees(pullupId);
+      const currentPlusOne = currentInvites.find((invitee: InviteePayload) => invitee.extendedBy === userId)
+
+      if (currentPlusOne) {
+        await removeInvitations(pullupId, [currentPlusOne.inviteeId])
+      }
+
       // TODO: remove previously selected plus-one from invitees list
+      console.log("BEFORE:\n", currentInvites)
+      console.log("Adding:", ids)
+
       setInviteeIds(ids);
-      await createInvitation(pullupId, ids);
+      await createInvitation(pullupId, [
+        {
+          inviteeId: ids[0],
+          extendedBy: userId,
+        }
+      ]);
+
+      const added = getInvitees(pullupId)
+
+      // TODO: remove when done
+      console.log("AFTER:\n", added)
 
       showToast({
         message: "Plus-one invited.",
