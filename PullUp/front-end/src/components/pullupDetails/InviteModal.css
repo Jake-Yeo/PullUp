@@ -1,0 +1,5 @@
+.confirmationMsg {
+  color: var(--text-primary);
+  line-height: normal;
+  padding-bottom: 8px;
+}

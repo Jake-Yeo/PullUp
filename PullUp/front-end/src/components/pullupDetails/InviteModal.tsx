@@ -14,6 +14,9 @@ import { createInvitation } from '../../redux/pullup/pullupActions';
 import { getInvitees } from '../../redux/pullup/pullupActions';
 import { removeInvitations } from '../../api/pullups';
 import type { InviteePayload } from '../../lib/inviteeTypes';
+import { Button } from '@mui/material';
+
+import './InviteModal.css'
 
 function normalizeFriends(users: any[]) {
   return (users ?? []).map((user) => ({
@@ -27,9 +30,10 @@ function InviteModal() {
 
   const { activeModal, closeModal, modalData } = useModal()
   const isOpen = (activeModal === MODALS.INVITE_PLUS_ONE)
-
   const pullupId = modalData
 
+  const [pendingPlusOne, setPendingPlusOne] = useState<string | null>(null)
+  const [showReplaceModal, setShowReplaceModal] = useState(false)
   const [inviteeIds, setInviteeIds] = useState(() =>
     isMockApiEnabled() ? getAllFriendIds() : [],
   )
@@ -39,6 +43,11 @@ function InviteModal() {
   const hostInviteeIds = hostInvitees.map(invitee => invitee.inviteeId)
   const userId = useSelector((state: any) => state.user.currentUser?._id)
   const rawFriends = useSelector((state: any) => state.user.currentUser.friends)
+
+  const currentPlusOne = useMemo(
+    () =>  hostInvitees.find(invitee => invitee.extendedBy === userId),
+    [hostInvitees, userId]
+  )
 
   const friends = useMemo(
     () => (isMockApiEnabled() ? MOCK_FRIENDS : normalizeFriends(rawFriends)),
@@ -64,30 +73,51 @@ function InviteModal() {
 
   const handleConfirm = async(ids: string[]) => {  
     try {
+      console.log("BEFORE:\n", hostInvitees)
+      console.log("Current +1:", currentPlusOne)
 
-      const currentInvites = await getInvitees(pullupId);
-      const currentPlusOne = currentInvites.find(invitee => invitee.extendedBy === userId)
+      if (currentPlusOne) {
+        setPendingPlusOne(ids[0])
+        setShowReplaceModal(true)
+        return
+      }
+
+      await invitePlusOne(ids[0])
+
+    } catch (err) {
+      showToast({
+        message: 'Failed to invite plus-one.',
+        variant: 'error',
+        autoDismiss: true,
+      })
+    }
+  }
+
+  const handleReplaceConfirm = async () => {
+    if (!pendingPlusOne) return
+    await invitePlusOne(pendingPlusOne)
+
+    setPendingPlusOne(null)
+    setShowReplaceModal(false)
+  }
+
+  const invitePlusOne = async (id: string) => {
+    try {
+
+      console.log("Adding:", id)
 
       if (currentPlusOne) {
         await removeInvitations(pullupId, [currentPlusOne.inviteeId])
       }
 
-      // TODO: remove previously selected plus-one from invitees list
-      console.log("BEFORE:\n", currentInvites)
-      console.log("Adding:", ids)
+      await createInvitation(pullupId, [{
+        inviteeId: id,
+        extendedBy: userId,
+      }]);
 
-      setInviteeIds(ids);
-      await createInvitation(pullupId, [
-        {
-          inviteeId: ids[0],
-          extendedBy: userId,
-        }
-      ]);
-
-      const added = getInvitees(pullupId)
-
-      // TODO: remove when done
-      console.log("AFTER:\n", added)
+      const test = getInvitees(pullupId)
+      console.log("AFTER:\n", test)
+      setInviteeIds([id]);
 
       showToast({
         message: "Plus-one invited.",
@@ -116,6 +146,7 @@ function InviteModal() {
   }, [userId])
 
   return (
+    <>
     <AppModal
       isOpen={isOpen}
       onClose={closeModal}
@@ -132,6 +163,28 @@ function InviteModal() {
       />
 
     </AppModal>
+
+    <AppModal
+      isOpen={showReplaceModal}
+      onClose={() => setShowReplaceModal(false)}
+      title="Change Plus-One"
+    >
+      <div className='confirmationBody'>
+        <p className='confirmationMsg'>You have already invited a plus-one for this pullup. Inviting this friend will replace your current plus-one invitation.</p>
+
+        <div className='inviteePickerActions'>
+          <Button variant='outlined' onClick={() => {
+              setPendingPlusOne(null)
+              setShowReplaceModal(false)
+            }}
+          >
+            Back
+          </Button>
+          <Button variant='contained' onClick={handleReplaceConfirm}>Confirm</Button>
+        </div>
+      </div>
+    </AppModal>
+    </>
   )
 }
 
