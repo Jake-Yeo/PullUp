@@ -73,9 +73,6 @@ function InviteModal() {
 
   const handleConfirm = async(ids: string[]) => {  
     try {
-      console.log("BEFORE:\n", hostInvitees)
-      console.log("Current +1:", currentPlusOne)
-
       if (currentPlusOne) {
         setPendingPlusOne(ids[0])
         setShowReplaceModal(true)
@@ -103,9 +100,6 @@ function InviteModal() {
 
   const invitePlusOne = async (id: string) => {
     try {
-
-      console.log("Adding:", id)
-
       if (currentPlusOne) {
         await removeInvitations(pullupId, [currentPlusOne.inviteeId])
       }
@@ -115,8 +109,6 @@ function InviteModal() {
         extendedBy: userId,
       }]);
 
-      const test = getInvitees(pullupId)
-      console.log("AFTER:\n", test)
       setInviteeIds([id]);
 
       showToast({
@@ -128,8 +120,6 @@ function InviteModal() {
       closeModal()
 
     } catch (err) {
-      console.error("invite plus-one failed:", err)
-
       showToast({
         message: 'Failed to invite plus-one.',
         variant: 'error',
