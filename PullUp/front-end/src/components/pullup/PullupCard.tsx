@@ -1,5 +1,6 @@
 import { memo } from 'react'
 import { updateUserRsvp } from '../../redux/rsvp/rsvpActions'
+import { getInvitees, removeInvitations } from '../../api/pullups'
 import RsvpButton from './RsvpButton'
 
 import placeholder from '../../assets/placeholder.png'  // TODO: replace with actual images
@@ -40,6 +41,21 @@ function PullupCard({
     onClick?.(id)
   }
 
+  const handleRsvpChange = async (nextRsvpd: boolean) => {
+    await updateUserRsvp(userId, id, nextRsvpd ? 'accept' : 'reject')
+
+    if (!nextRsvpd) {
+      const invitees = await getInvitees(id)
+      const plusOne = invitees.find(invitee => invitee.extendedBy === userId)
+
+      if (plusOne) {
+        await removeInvitations(id, [plusOne.inviteeId])
+      }
+    }
+
+    onRsvpChange?.(id, nextRsvpd)
+  }
+
   return (
     <div
       className="pullupCard"
@@ -69,10 +85,7 @@ function PullupCard({
         <div className="attendeeStatus">
           <RsvpButton
             isGoing={hasRsvpd}
-            onChange={async (nextRsvpd) => {
-              await updateUserRsvp(userId, id, nextRsvpd ? 'accept' : 'reject')
-              onRsvpChange?.(id, nextRsvpd)
-            }}
+            onChange={handleRsvpChange}
           />
         </div>
       )}
