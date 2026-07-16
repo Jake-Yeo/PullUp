@@ -17,6 +17,7 @@ import type { InviteePayload } from '../../lib/inviteeTypes';
 import { Button } from '@mui/material';
 
 import './InviteModal.css'
+import '../createPullup/ModalForm.css'
 
 function normalizeFriends(users: any[]) {
   return (users ?? []).map((user) => ({
@@ -34,16 +35,20 @@ function InviteModal() {
 
   const [pendingPlusOne, setPendingPlusOne] = useState<string | null>(null)
   const [showReplaceModal, setShowReplaceModal] = useState(false)
+  const [showRemoveModal, setShowRemoveModal] = useState(false)
   const [inviteeIds, setInviteeIds] = useState(() =>
     isMockApiEnabled() ? getAllFriendIds() : [],
   )
-
   const [hostInvitees, setHostInvitees] = useState<InviteePayload[]>([])
 
-  const hostInviteeIds = hostInvitees.map(invitee => invitee.inviteeId)
   const userId = useSelector((state: any) => state.user.currentUser?._id)
   const rawFriends = useSelector((state: any) => state.user.currentUser.friends)
 
+  const hostInviteeIds = hostInvitees
+    .filter(invitee => (invitee.extendedBy !== userId))
+    .map(invitee => invitee.inviteeId)
+
+  // TODO: if new selection is current plus-one, remove plus one
   const currentPlusOne = useMemo(
     () =>  hostInvitees.find(invitee => invitee.extendedBy === userId),
     [hostInvitees, userId]
@@ -73,6 +78,22 @@ function InviteModal() {
 
   const handleConfirm = async(ids: string[]) => {  
     try {
+
+      console.log("BEFORE:\n", hostInvitees)
+      console.log("Current +1:", currentPlusOne)
+
+      if (currentPlusOne?.inviteeId === ids[0]) {
+        setShowRemoveModal(true)
+
+        // TODO: not updated
+        // TODO: confirm button not disabled now
+        console.log("Removed:", currentPlusOne)
+        const test = getInvitees(pullupId)
+        console.log("AFTER:\n", test)
+
+        return
+      }
+      
       if (currentPlusOne) {
         setPendingPlusOne(ids[0])
         setShowReplaceModal(true)
@@ -98,8 +119,21 @@ function InviteModal() {
     setShowReplaceModal(false)
   }
 
+  const handleRemove = async () => {
+    if (!currentPlusOne) return
+    await removeInvitations(pullupId, [currentPlusOne.inviteeId])
+    
+    setPendingPlusOne(null)
+    setShowRemoveModal(false)
+
+    closeModal()
+  }
+
   const invitePlusOne = async (id: string) => {
     try {
+
+      console.log("Adding:", id)
+
       if (currentPlusOne) {
         await removeInvitations(pullupId, [currentPlusOne.inviteeId])
       }
@@ -108,6 +142,11 @@ function InviteModal() {
         inviteeId: id,
         extendedBy: userId,
       }]);
+
+
+      const test = getInvitees(pullupId)
+      console.log("AFTER:\n", test)
+      console.log("Invited by HOST:\n", hostInviteeIds)
 
       setInviteeIds([id]);
 
@@ -171,6 +210,23 @@ function InviteModal() {
             Back
           </Button>
           <Button variant='contained' onClick={handleReplaceConfirm}>Confirm</Button>
+        </div>
+      </div>
+    </AppModal>
+
+    <AppModal
+      isOpen={showRemoveModal}
+      onClose={() => setShowRemoveModal(false)}
+      title="Remove Plus-One"
+    >
+      <div className='confirmationBody'>
+        <p className='confirmationMsg'>
+          Are you sure you want to remove this friend as a plus-one? They will no longer see this pullup on their dashboard, unless they are invited again.
+        </p>
+
+        <div className='formActions'>
+          <Button className='deleteButton' variant='contained' onClick={handleRemove}>Remove</Button>
+          <Button variant='outlined' onClick={() => setShowRemoveModal(false)}>Back</Button>
         </div>
       </div>
     </AppModal>

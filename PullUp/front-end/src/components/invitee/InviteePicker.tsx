@@ -31,10 +31,6 @@ function InviteePicker({
     return Boolean(isPlusOne && disabledIds?.includes(friendId))
   }
 
-  const hasSelectionChanged =
-    (selectedIds.length !== selectedSet.size) || 
-    (selectedIds.some(id => !selectedSet.has(id)))
-
   useEffect(() => {
     setSelectedSet(new Set(selectedIds))
   }, [selectedIds])
@@ -120,7 +116,7 @@ function InviteePicker({
 
       <div className='inviteePickerActions'>
         <Button variant='outlined' onClick={onCancel}>Back</Button>
-        <Button variant='contained' disabled={!hasSelectionChanged} onClick={() => onConfirm([...selectedSet])}>Confirm</Button>
+        <Button variant='contained' onClick={() => onConfirm([...selectedSet])}>Confirm</Button>
       </div>
 
     </div>
