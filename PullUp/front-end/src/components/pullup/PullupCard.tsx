@@ -1,8 +1,9 @@
 import { memo } from 'react'
 import { updateUserRsvp } from '../../redux/rsvp/rsvpActions'
+import { useToast } from '../toast/ToastProvider'
 import { getInvitees, removeInvitations } from '../../api/pullups'
-import RsvpButton from './RsvpButton'
 
+import RsvpButton from './RsvpButton'
 import placeholder from '../../assets/placeholder.png'  // TODO: replace with actual images
 import AttendeeIcons from './AttendeeIcons'
 
@@ -37,23 +38,34 @@ function PullupCard({
   onClick,
 } : PullupCardProps) {
 
+  const { showToast } = useToast()
+
   const handleCardClick = () => {
     onClick?.(id)
   }
 
   const handleRsvpChange = async (nextRsvpd: boolean) => {
-    await updateUserRsvp(userId, id, nextRsvpd ? 'accept' : 'reject')
+    try {
+      await updateUserRsvp(userId, id, nextRsvpd ? 'accept' : 'reject')
 
-    if (!nextRsvpd) {
-      const invitees = await getInvitees(id)
-      const plusOne = invitees.find(invitee => invitee.extendedBy === userId)
+      if (!nextRsvpd) {
+        const invitees = await getInvitees(id)
+        const plusOne = invitees.find(invitee => invitee.extendedBy === userId)
 
-      if (plusOne) {
-        await removeInvitations(id, [plusOne.inviteeId])
+        if (plusOne) {
+          await removeInvitations(id, [plusOne.inviteeId])
+        }
       }
+      
+      onRsvpChange?.(id, nextRsvpd)
+    } catch (err) {
+      showToast({
+        message: "Failed to update RSVP status. Please try again later!",
+        variant: 'error',
+        autoDismiss: true,
+      }); 
+      throw err
     }
-
-    onRsvpChange?.(id, nextRsvpd)
   }
 
   return (
