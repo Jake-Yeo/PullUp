@@ -48,7 +48,6 @@ function InviteModal() {
     .filter(invitee => (invitee.extendedBy !== userId))
     .map(invitee => invitee.inviteeId)
 
-  // TODO: if new selection is current plus-one, remove plus one
   const currentPlusOne = useMemo(
     () =>  hostInvitees.find(invitee => invitee.extendedBy === userId),
     [hostInvitees, userId]
@@ -78,22 +77,13 @@ function InviteModal() {
 
   const handleConfirm = async(ids: string[]) => {  
     try {
-
-      console.log("BEFORE:\n", hostInvitees)
-      console.log("Current +1:", currentPlusOne)
-
-      if (currentPlusOne?.inviteeId === ids[0]) {
+      // User deselects their current plus-one
+      if (currentPlusOne && ids.length === 0) {
         setShowRemoveModal(true)
-
-        // TODO: not updated
-        // TODO: confirm button not disabled now
-        console.log("Removed:", currentPlusOne)
-        const test = getInvitees(pullupId)
-        console.log("AFTER:\n", test)
-
         return
       }
       
+      // User picked someone else
       if (currentPlusOne) {
         setPendingPlusOne(ids[0])
         setShowReplaceModal(true)
@@ -131,9 +121,6 @@ function InviteModal() {
 
   const invitePlusOne = async (id: string) => {
     try {
-
-      console.log("Adding:", id)
-
       if (currentPlusOne) {
         await removeInvitations(pullupId, [currentPlusOne.inviteeId])
       }
@@ -142,11 +129,6 @@ function InviteModal() {
         inviteeId: id,
         extendedBy: userId,
       }]);
-
-
-      const test = getInvitees(pullupId)
-      console.log("AFTER:\n", test)
-      console.log("Invited by HOST:\n", hostInviteeIds)
 
       setInviteeIds([id]);
 
