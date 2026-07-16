@@ -39,18 +39,18 @@ function InviteModal() {
   const [inviteeIds, setInviteeIds] = useState(() =>
     isMockApiEnabled() ? getAllFriendIds() : [],
   )
-  const [hostInvitees, setHostInvitees] = useState<InviteePayload[]>([])
+  const [pullupInvitees, setPullupInvitees] = useState<InviteePayload[]>([])
 
   const userId = useSelector((state: any) => state.user.currentUser?._id)
   const rawFriends = useSelector((state: any) => state.user.currentUser.friends)
 
-  const hostInviteeIds = hostInvitees
+  const disabledInviteeIds = pullupInvitees
     .filter(invitee => (invitee.extendedBy !== userId))
     .map(invitee => invitee.inviteeId)
 
   const currentPlusOne = useMemo(
-    () =>  hostInvitees.find(invitee => invitee.extendedBy === userId),
-    [hostInvitees, userId]
+    () =>  pullupInvitees.find(invitee => invitee.extendedBy === userId),
+    [pullupInvitees, userId]
   )
 
   const friends = useMemo(
@@ -63,7 +63,7 @@ function InviteModal() {
 
     async function loadInvitees() {
       const invitees = await getInvitees(pullupId)
-      setHostInvitees(invitees)
+      setPullupInvitees(invitees)
 
       const currentPlusOne = invitees.find(invitee => (invitee.extendedBy === userId))
       if (currentPlusOne) {
@@ -74,6 +74,11 @@ function InviteModal() {
     }
     loadInvitees()
   }, [isOpen, pullupId])
+
+  const resetReplaceModal = () => {
+    setPendingPlusOne(null)
+    setShowReplaceModal(false)
+  }
 
   const handleConfirm = async(ids: string[]) => {  
     try {
@@ -104,9 +109,7 @@ function InviteModal() {
   const handleReplaceConfirm = async () => {
     if (!pendingPlusOne) return
     await invitePlusOne(pendingPlusOne)
-
-    setPendingPlusOne(null)
-    setShowReplaceModal(false)
+    resetReplaceModal()
   }
 
   const handleRemove = async () => {
@@ -170,7 +173,7 @@ function InviteModal() {
         onCancel={closeModal}
         onConfirm={handleConfirm}
         isPlusOne={true}
-        disabledIds={hostInviteeIds}
+        disabledIds={disabledInviteeIds}
       />
 
     </AppModal>
@@ -184,13 +187,7 @@ function InviteModal() {
         <p className='confirmationMsg'>You have already invited a plus-one for this pullup. Inviting this friend will replace your current plus-one invitation.</p>
 
         <div className='inviteePickerActions'>
-          <Button variant='outlined' onClick={() => {
-              setPendingPlusOne(null)
-              setShowReplaceModal(false)
-            }}
-          >
-            Back
-          </Button>
+          <Button variant='outlined' onClick={resetReplaceModal}>Back</Button>
           <Button variant='contained' onClick={handleReplaceConfirm}>Confirm</Button>
         </div>
       </div>
