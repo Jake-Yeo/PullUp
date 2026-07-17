@@ -18,12 +18,14 @@ interface AttendeeIconProps {
 }
 
 function AttendeeIcons({ attendees = [] }: AttendeeIconProps) {
-  if (attendees.length === 0) {
+  const rsvpdAttendees = attendees.filter(attendee => attendee.hasRsvpd)
+
+  if (rsvpdAttendees.length === 0) {
     return null
   }
 
-  const visibleAttendees = attendees.slice(0, MAX_VISIBLE_ATTENDEES)
-  const overflowCount = attendees.length - visibleAttendees.length
+  const visibleAttendees = rsvpdAttendees.slice(0, MAX_VISIBLE_ATTENDEES)
+  const overflowCount = rsvpdAttendees.length - visibleAttendees.length
 
   return (
     <div className="attendeeIcons">

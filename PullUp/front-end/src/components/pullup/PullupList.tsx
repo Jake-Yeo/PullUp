@@ -48,12 +48,6 @@ function PullupList({
           onClick={(id) => openModal(MODALS.PULLUP_DETAILS, {pullupId: id})}
         />
       ))}
-
-      {/* TODO: remove when done */}
-      {/* <PullupCard />
-      <PullupCard />
-      <PullupCard />
-      <PullupCard /> */}
     </div>
   )
 }
