@@ -13,6 +13,7 @@ import trashIcon from '../../assets/icons/trash.svg'
 interface PullupDetailsFormProps {
   pullup: any;
   onEdit: () => void;
+  onDelete: () => void;
   onInvite: () => void;
   onRsvp: (nextRsvp: boolean) => Promise<void>;
   isHost: boolean;
@@ -22,6 +23,7 @@ interface PullupDetailsFormProps {
 const PullupDetailsForm = ({
   pullup,
   onEdit,
+  onDelete,
   onInvite,
   onRsvp,
   isHost,
@@ -40,8 +42,7 @@ const PullupDetailsForm = ({
   // Filter attendees: host sees all, others see only RSVP'd
   const displayAttendees = isHost
     ? pullup.invitees
-    : pullup.invitees?.filter((i : any) => i.rsvp);
-
+    : pullup.invitees?.filter((i : any) => i.rsvp);  
 
   return (
     <div className="pullup-details-container">
@@ -50,10 +51,10 @@ const PullupDetailsForm = ({
           <h1 className='pullup-title'>{pullup.title || "Untitled Pullup"}</h1>
           {isHost && (
             <div className='hostActions'>
-              <button className="edit-button-icon" onClick={onEdit} aria-label="Edit Event">
+              <button onClick={onEdit} aria-label="Edit Event">
                 <img src={editIcon}/>
               </button>
-              <button>
+              <button onClick={onDelete} aria-label="Delete Event">
                 <img src={trashIcon}/>
               </button>
             </div>

@@ -3,11 +3,12 @@ import PullupDetailsForm from './PullupDetailsForm'
 import { updateUserRsvp } from '../../redux/rsvp/rsvpActions'
 import { Drawer } from '@mui/material'
 import { useModal, MODALS } from '../modal/ModalContext'
+import { deletePullup } from '../../api/pullups'
 
 import './PullupDetailsModal.css'
 
 function PullupDetailsModal() {
-  const {activeModal, modalData, openModal, closeModal} = useModal()
+  const {activeModal, modalData, openModal, closeModal, notifyPullupAction} = useModal()
 
   const isOpen = (activeModal === MODALS.PULLUP_DETAILS)
   const activePullupId = modalData?.pullupId
@@ -41,6 +42,12 @@ function PullupDetailsModal() {
 
   }
 
+  const handleDelete = async () => {
+    await deletePullup(currentPullup._id)
+    notifyPullupAction()
+    closeModal()
+  }
+
   return (
     <Drawer
       className='pullupDrawer'
@@ -52,6 +59,7 @@ function PullupDetailsModal() {
       <PullupDetailsForm
         pullup={currentPullup}
         onEdit={handleEdit}
+        onDelete={handleDelete}
         onInvite={handleInvite}
         onRsvp={async (nextRsvpd) => {
           if (!currentPullup || !currentUser._id) return
