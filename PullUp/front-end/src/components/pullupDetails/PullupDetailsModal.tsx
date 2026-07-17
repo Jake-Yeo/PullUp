@@ -1,12 +1,15 @@
 import { useSelector } from 'react-redux'
 import PullupDetailsForm from './PullupDetailsForm'
-import { updateUserRsvp } from '../../redux/rsvp/rsvpActions'
 import { Drawer } from '@mui/material'
 import { useModal, MODALS } from '../modal/ModalContext'
+import { useToast } from '../toast/ToastProvider'
+import { handleRsvpChange } from '../pullup/rsvpHandler'
 
 import './PullupDetailsModal.css'
 
 function PullupDetailsModal() {
+  const { showToast } = useToast()
+
   const {activeModal, modalData, openModal, closeModal} = useModal()
 
   const isOpen = (activeModal === MODALS.PULLUP_DETAILS)
@@ -27,10 +30,6 @@ function PullupDetailsModal() {
   const creatorId = String(currentPullup?.creator?._id ?? currentPullup?.creator ?? '')
   const isHost = creatorId !== '' && creatorId === String(currentUser?._id ?? '')
 
-  const handleInviteFriend = () => {
-    // TODO: Connect this to the invite friend modal
-  }
-
   const handleEdit = () => {
     openModal(MODALS.EDIT_PULLUP, {
       pullupId: currentPullup._id,
@@ -39,6 +38,22 @@ function PullupDetailsModal() {
 
   const handleInvite = () => {
 
+  }
+
+  const handleRsvpClick = async (nextRsvpd: boolean) => {
+    if (!currentPullup || !currentUser._id) return
+
+    try {
+      await handleRsvpChange(currentUser._id, currentPullup._id, nextRsvpd)
+    } catch (err) {
+      showToast({
+        message: "Failed to update RSVP status. Please try again later!",
+        variant: 'error',
+        autoDismiss: true,
+      });
+
+      throw err
+    }
   }
 
   return (
@@ -53,10 +68,7 @@ function PullupDetailsModal() {
         pullup={currentPullup}
         onEdit={handleEdit}
         onInvite={handleInvite}
-        onRsvp={async (nextRsvpd) => {
-          if (!currentPullup || !currentUser._id) return
-          await updateUserRsvp(currentUser._id, currentPullup._id, nextRsvpd ? 'accept' : 'reject')
-        }}
+        onRsvp={handleRsvpClick}
         isHost={isHost}
         isGoing={rsvpdToCurrentPullup}
       />
