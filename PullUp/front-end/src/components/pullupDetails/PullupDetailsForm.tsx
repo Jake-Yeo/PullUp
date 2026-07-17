@@ -6,7 +6,9 @@ import RsvpButton from '../pullup/RsvpButton';
 import { formatLocationLabel, hasCoordinates } from '../../lib/locationTypes';
 
 import calendarIcon from '../../assets/icons/calendar.svg'
+import editIcon from '../../assets/icons/edit.svg'
 import locationPinIcon from '../../assets/icons/location-pin.svg'
+import trashIcon from '../../assets/icons/trash.svg'
 
 interface PullupDetailsFormProps {
   pullup: any;
@@ -44,15 +46,17 @@ const PullupDetailsForm = ({
   return (
     <div className="pullup-details-container">
       <div className="pullup-header">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <div className='pullup-title-row'>
           <h1 className='pullup-title'>{pullup.title || "Untitled Pullup"}</h1>
           {isHost && (
-            <button className="edit-button-icon" onClick={onEdit} aria-label="Edit Event">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="grey" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-              </svg>
-            </button>
+            <div className='hostActions'>
+              <button className="edit-button-icon" onClick={onEdit} aria-label="Edit Event">
+                <img src={editIcon}/>
+              </button>
+              <button>
+                <img src={trashIcon}/>
+              </button>
+            </div>
           )}
         </div>
         <p>Hosted by {pullup.creator?.name || "Unknown"}</p>
