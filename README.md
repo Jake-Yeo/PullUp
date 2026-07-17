@@ -154,9 +154,9 @@ M3 is the **alpha** release: core hangout flows work end-to-end with real API + 
 - **State:** Implemented
 - **How to use:** Sidebar **Profile** — view/edit profile fields; Auth0 logout.
 
-### Shared album / photos — Non-trivial (partial)
-- **State:** API routes for pullup photos + reactions exist; full UI timeline still maturing
-- **How to use:** Prefer API / upcoming UI on pullup detail; see [test plan](doc/test-plan.md) for coverage notes.
+### Shared album / photos — Non-trivial
+- **State:** Implemented (dashboard albums + `/album/:id` UI + S3 upload/view/download/delete + reactions)
+- **How to use:** Home → **Pullup Albums** card → album page → **Upload Photo** (JPEG/PNG, ≤5 MB). Hover a photo for download/delete/react; click to expand.
 
 ### Stretch (proposal) — Not in M3
 - Shared expenses add-on, car pool add-on, tentative events — not built.
@@ -178,8 +178,8 @@ Mapped from the [M1 proposal](doc/team-10-proposal.md) standard-feature list:
 | Friend requests | **Met** | Friends page + friend request API |
 | Creating and publishing events | **Met** | Create pullup modal → `POST /pullups` |
 | Geolocation support for events | **Met** | Maps page + location on create/edit (Google Maps) |
-| Photo upload | **Partial** | API photo upload routes; full album UI incomplete |
-| Parse photo metadata for timeline | **Not met** | Deferred with full album UX |
+| Photo upload | **Met** | Dashboard album → `/album/:id` → S3 presigned upload |
+| Parse photo metadata for timeline | **Not met** | |
 | Notifications | **Removed from scope** | Do not grade as missing |
 
 ---

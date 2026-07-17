@@ -104,8 +104,8 @@ Or open `test/user-manual-tests.http` and `test/pullup-manual-tests.http` with V
 | Social circles (create / edit / delete) | ✓ | ✓ | Friends page |
 | Maps page | ✓ | ✓ | Real user RSVPs; date filters |
 | Profile + logout | ✓ | ✓ | Sidebar Profile |
-| Pullup delete | ✓ | — | API only — no delete control in UI |
-| Shared album / photo timeline | Partial | — | Routes exist; no detail-view album UI |
+| Pullup delete | ✓ | — | API only — no UI delete control |
+| Shared album / photos | ✓ | ✓ | Dashboard → `/album/:id`; upload/view/download/delete/react (S3) |
 | Notifications | — | — | **Removed from scope** |
 | Suggested Friends | — | — | **Removed from scope** |
 
@@ -123,7 +123,8 @@ Log in via Auth0 as a seed user (§0.2.1) before UI steps that need an account.
 | M3-UI-6 | As RSVP’d attendee on a plus-ones-allowed pullup → **Invite Plus-One** → Confirm | `POST /pullups/:id/invitations`; invitees update |
 | M3-UI-7 | Open `/map` (with Maps API key) | No 403 on `/users/<yourId>/rsvps?type=upcoming`; markers for located upcoming pullups |
 | M3-UI-8 | Friends → accept/reject a request; create/edit/delete a circle | Changes persist after refresh |
-| M3-UI-9 | Profile → logout | Return to auth; protected routes blocked |
+| M3-UI-9 | Home → open a **Pullup Albums** card → **Upload Photo** (JPEG/PNG ≤5 MB); react on a photo | Photo appears on `/album/:id`; download/delete/react work |
+| M3-UI-10 | Profile → logout | Return to auth; protected routes blocked |
 
 Detailed procedures: §6 (use Auth0 identity, not the old mock Alice auto-login).
 
@@ -139,13 +140,13 @@ Detailed procedures: §6 (use Auth0 identity, not the old mock Alice auto-login)
 | 6 | Friends (send/accept) + circles CRUD | Non-trivial |
 | 7 | Plus-one invite Confirm (attendee) | Non-trivial |
 | 8 | Map with filters | Non-trivial |
-| 9 | `npm test` green in `PullUp/api` (21 cases) | Test plan |
+| 9 | Shared album upload / view / delete / react | Non-trivial |
+| 10 | `npm test` green in `PullUp/api` (21 cases) | Test plan |
 
 ### 0.7 Known gaps (not missing bugs if documented)
 
 | Item | Notes |
 | --- | --- |
-| Full photo timeline UI | API partial; album UX incomplete |
 | Pullup delete from UI | Delete API exists; no UI button |
 | Notifications / notifications inbox | **Removed from scope** — do not grade as missing |
 | Host plus-one approval (notification-based) | **Removed from scope** with notifications |
@@ -269,7 +270,7 @@ Originally scoped from [CPS-20](https://linear.app/cpsc-455-pullup-by-team-10/is
 | --- | --- |
 | Auth0 login / JWT | **M3:** implemented — see §0. M2 used a mock/dev user |
 | Notifications (inbox, invitee-on-create, host plus-one approval) | **Removed from scope** — do not grade as missing |
-| Shared album ([CPS-27](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-27/shared-album-upload-reactions-comments-moderation)) | Partial API in M3; full UI still incomplete |
+| Shared album ([CPS-27](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-27/shared-album-upload-reactions-comments-moderation)) | **M3:** album UI Working (upload/view/download/delete/react) |
 | Map view ([CPS-40](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-40/map-stuff)) | **M3:** in scope for alpha demo (`/map`) |
 
 ---
@@ -481,7 +482,7 @@ Open http://localhost:5173 after starting Docker. **M3:** log in via Auth0 as a 
 
 | # | Steps | Expected |
 | --- | --- | --- |
-| UI-1 | Load `/` while logged in | Dashboard with sidebar, upcoming pullups, friends/circles sections |
+| UI-1 | Load `/` while logged in | Dashboard with sidebar, upcoming pullups, **Pullup Albums**, friends/circles sections |
 | UI-2 | Click **Friends** in sidebar | Navigate to `/friends` |
 | UI-3 | Click **Pullups** in sidebar | Navigate to `/pullups` |
 | UI-4 | Click **Home** / logo | Return to dashboard |
@@ -539,7 +540,7 @@ Click any pullup card on the dashboard or Pullups page to open the detail drawer
 | UI-21 | As RSVP'd **non-host** on a plus-ones-allowed pullup → **Invite Plus-One** → Confirm | Modal with `InviteePicker`; Confirm → `POST /pullups/:id/invitations` |
 | UI-22 | Open **Study Session** as Alice (RSVP'd attendee) | Attendees section shows RSVP'd users only; **Edit** hidden |
 | UI-23 | Non-host uses **I'm Going** / RSVP in drawer | RSVP toggles without closing drawer |
-| UI-24 | Shared album section in drawer | **Absent** — full album UI not in M3 (API only) |
+| UI-24 | Home → **Pullup Albums** → open album → upload / view / download / delete / react | See §6.11 |
 
 **API fallback:** `GET /pullups/000000000000000000000031` — verify `invitees` array and `rsvp` flags match seed data.
 
@@ -587,7 +588,7 @@ Not required for M3 alpha grading if listed in §0.7. Auth0 and Map are **in sco
 | # | Flow | M3 status |
 | --- | --- | --- |
 | E2E-1 | Registration & login (Auth0 + onboarding) | **In scope** — §0.5 M3-UI-1–2 |
-| E2E-6 | Photo timeline ([CPS-27](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-27/shared-album-upload-reactions-comments-moderation)) | Partial API; UI incomplete |
+| E2E-6 | Photo timeline / shared album ([CPS-27](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-27/shared-album-upload-reactions-comments-moderation)) | **In scope** — §6.11 |
 | E2E-7 | Map view ([CPS-40](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-40/map-stuff)) | **In scope** — §6.10 |
 | E2E-8 | Notifications | **Removed from scope** |
 
@@ -600,6 +601,21 @@ Requires `VITE_GOOGLE_MAPS_API_KEY`. RSVP fetch uses the **logged-in** user id.
 | UI-36 | Open `/map` as Alice | Upcoming located pullups plot; Network shows `/users/<AliceId>/rsvps?type=upcoming` (not a hardcoded mock id) |
 | UI-37 | Switch Today / This Week / This Month / All | Markers filter by date |
 | UI-38 | Click a marker | Popup / open detail for that pullup |
+
+### 6.11 Shared album / photos — M3 (CPS-27)
+
+Requires API S3 config (`AWS_REGION`, `PULLUP_BUCKET_NAME`, etc. in Canvas `PullUp/api/.env`).
+
+| # | Steps | Expected |
+| --- | --- | --- |
+| UI-39 | Load `/` as Alice | **Pullup Albums** lists hosted + upcoming pullups as cards |
+| UI-40 | Click an album card | Navigate to `/album/<pullupId>`; title matches pullup |
+| UI-41 | Click **Upload Photo** with JPEG or PNG ≤5 MB | Success toast after reload; photo appears in album |
+| UI-42 | Upload with file >5 MB or non-image | Error toast; no upload |
+| UI-43 | Click a photo | Expanded view modal |
+| UI-44 | Hover photo → download | File downloads via presigned URL |
+| UI-45 | Hover photo → trash → confirm **Remove** | Photo removed from album |
+| UI-46 | Hover photo → select a reaction | Reaction updates on the photo |
 
 ## 7. Demo checklists
 
@@ -625,6 +641,7 @@ Status column updated to **current M3 codebase** for regression demos.
 | 10 | Invitee avatars on pullup cards | MVP [CPS-24](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-24/my-pullup-dashboard) | §6.7 #UI-32 | ✓ | ✓ |
 | 11 | Auth0 login | M3 | §0.5 | ✓ | ✓ |
 | 12 | Maps page | M3 | §6.10 | ✓ | ✓ |
+| 13 | Shared album upload/view/delete/react | M3 / CPS-27 | §6.11 | ✓ | ✓ |
 
 ---
 
@@ -653,3 +670,5 @@ See [`.github/BUG_TRACKING.md`](../.github/BUG_TRACKING.md) for the full workflo
 | 2026-07-12 | Team 10 (David) | Marked Suggested Friends / mutual-friend suggestions as removed from scope |
 | 2026-07-12 | Team 10 (David) | Full M3 audit: §0.4 coverage matrix; CPS-22/23/25/26 + SF-1 marked Implemented; invite Confirm / circle edit-delete / friend accept wired; location display+edit; Maps §6.10; Mocha count 21; SF-2 delete still API-only |
 | 2026-07-12 | Team 10 (David) | Notifications marked **removed from scope** (not deferred) |
+| 2026-07-12 | Team 10 (David) | Seed display names aligned with Mongo/Auth0: Bobby, Joey, Avery (was Bob/Joe/Eve) |
+| 2026-07-12 | Team 10 (David) | Shared album Working: §0/§6.11 upload/view/download/delete/react |
