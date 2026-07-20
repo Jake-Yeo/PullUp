@@ -27,6 +27,14 @@ function PullupDetailsModal() {
   const creatorId = String(currentPullup?.creator?._id ?? currentPullup?.creator ?? '')
   const isHost = creatorId !== '' && creatorId === String(currentUser?._id ?? '')
 
+  const canInvitePlusOne = currentPullup?.invitees?.some(
+    (invitee: any) => {
+      const isCurrentUser = String(invitee.inviteeId?._id ?? invitee.inviteeId) === String(currentUser._id)
+      const isDirectInvite = !invitee.extendedBy
+
+      return isCurrentUser && isDirectInvite
+  })
+
   const handleInviteFriend = () => {
     // TODO: Connect this to the invite friend modal
   }
@@ -59,6 +67,7 @@ function PullupDetailsModal() {
         }}
         isHost={isHost}
         isGoing={rsvpdToCurrentPullup}
+        canInvitePlusOne={canInvitePlusOne}
       />
 
     </Drawer>

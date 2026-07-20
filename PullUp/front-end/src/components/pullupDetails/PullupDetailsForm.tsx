@@ -15,6 +15,7 @@ interface PullupDetailsFormProps {
   onRsvp: (nextRsvp: boolean) => Promise<void>;
   isHost: boolean;
   isGoing: boolean;
+  canInvitePlusOne: boolean;
 }
 
 const PullupDetailsForm = ({
@@ -24,6 +25,7 @@ const PullupDetailsForm = ({
   onRsvp,
   isHost,
   isGoing,
+  canInvitePlusOne,
 } : PullupDetailsFormProps) => {
 
   if (!pullup) return <div className="pullup-details-container">Loading...</div>;
@@ -127,8 +129,12 @@ const PullupDetailsForm = ({
           onChange={onRsvp}
         />
 
-        <InviteModal />
-        <InviteButton pullup={pullup} onInvite={onInvite} isGoing={isGoing}/>
+        {canInvitePlusOne && (
+          <div className='inviteActions'>
+          <InviteModal />
+          <InviteButton pullup={pullup} onInvite={onInvite} isGoing={isGoing}/>
+          </div>
+        )}
       </div>
     )}
   </div>
