@@ -5,7 +5,7 @@ import InviteModal from './InviteModal';
 import PullupLocationMap from '../location/PullupLocationMap';
 import RsvpButton from '../pullup/RsvpButton';
 
-import { Button } from '@mui/material';
+import { Button, Tooltip } from '@mui/material';
 import { useState } from 'react';
 import { formatLocationLabel, hasCoordinates } from '../../lib/locationTypes';
 
@@ -62,12 +62,18 @@ const PullupDetailsForm = ({
           <h1 className='pullup-title'>{pullup.title || "Untitled Pullup"}</h1>
           {isHost && (
             <div className='hostActions'>
-              <button onClick={onEdit} aria-label="Edit Event">
-                <img src={editIcon}/>
-              </button>
-              <button onClick={() => setShowDeleteModal(true)} aria-label="Delete Event">
-                <img src={trashIcon}/>
-              </button>
+              <Tooltip title='Edit pullup'>
+                <button onClick={onEdit} aria-label="Edit Event">
+                  <img src={editIcon}/>
+                </button>
+              </Tooltip>
+
+              <Tooltip title='Delete pullup'>
+                <button onClick={() => setShowDeleteModal(true)} aria-label="Delete Event">
+                  <img src={trashIcon}/>
+                </button>
+              </Tooltip>
+
             </div>
           )}
         </div>
