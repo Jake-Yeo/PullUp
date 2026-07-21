@@ -129,3 +129,10 @@
   color: var(--text-secondary);
   cursor: default;
 }
+
+.confirmationMsg {
+  color: var(--text-primary);
+  font-size: var(--h2-font-size);
+  line-height: normal;
+  padding-bottom: 8px;
+}

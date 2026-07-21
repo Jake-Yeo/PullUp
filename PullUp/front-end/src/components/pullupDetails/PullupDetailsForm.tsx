@@ -1,8 +1,12 @@
 import './PullupDetailsForm.css';
+import AppModal from '../modal/AppModal';
 import InviteButton from './InviteButton'
 import InviteModal from './InviteModal';
 import PullupLocationMap from '../location/PullupLocationMap';
 import RsvpButton from '../pullup/RsvpButton';
+
+import { Button } from '@mui/material';
+import { useState } from 'react';
 import { formatLocationLabel, hasCoordinates } from '../../lib/locationTypes';
 
 import calendarIcon from '../../assets/icons/calendar.svg'
@@ -32,6 +36,8 @@ const PullupDetailsForm = ({
 
   if (!pullup) return <div className="pullup-details-container">Loading...</div>;
 
+  const [showDeleteModal, setShowDeleteModal] = useState(false)
+
   const dateObject = new Date(pullup.pullupDate || Date.now());
   const formattedDate = dateObject.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
   const formattedTime = dateObject.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
@@ -44,6 +50,11 @@ const PullupDetailsForm = ({
     ? pullup.invitees
     : pullup.invitees?.filter((i : any) => i.rsvp);  
 
+  const handleDeleteConfirm = () => {
+    onDelete()
+    setShowDeleteModal(false)
+  }
+  
   return (
     <div className="pullup-details-container">
       <div className="pullup-header">
@@ -54,7 +65,7 @@ const PullupDetailsForm = ({
               <button onClick={onEdit} aria-label="Edit Event">
                 <img src={editIcon}/>
               </button>
-              <button onClick={onDelete} aria-label="Delete Event">
+              <button onClick={() => setShowDeleteModal(true)} aria-label="Delete Event">
                 <img src={trashIcon}/>
               </button>
             </div>
@@ -136,7 +147,25 @@ const PullupDetailsForm = ({
         <InviteButton pullup={pullup} onInvite={onInvite} isGoing={isGoing}/>
       </div>
     )}
-  </div>
+
+    <AppModal
+      isOpen={showDeleteModal}
+      onClose={() => setShowDeleteModal(false)}
+      title='Delete Pullup'
+    >
+      <div className='confirmationBody'>
+        <p className='confirmationMsg'>
+          Are you sure you want to delete this pullup? This action cannot be undone.
+        </p>
+
+        <div className='formActions'>
+          <Button className='deleteButton' variant='contained' onClick={handleDeleteConfirm}>Remove</Button>
+          <Button variant='outlined' onClick={() => setShowDeleteModal(false)}>Back</Button>
+        </div>
+      </div>
+    </AppModal>
+
+    </div>
   );
 };
 
