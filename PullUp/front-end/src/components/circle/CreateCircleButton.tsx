@@ -13,7 +13,8 @@ const CreateCircleButton = ({ label, isDisabled }: CreateCircleProps) => {
   return (
     <button className="smallBtn"
       onClick={() => openModal(MODALS.CREATE_CIRCLE)}
-      disabled={isDisabled}>
+      disabled={isDisabled}
+      title={isDisabled ? "Add two or more friends to start creating circles" : "Create a circle"}>
       {label}
     </button>
   )
