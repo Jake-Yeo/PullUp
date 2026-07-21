@@ -19,6 +19,14 @@ button:hover {
   margin-left: 8px;
 }
 
+.smallBtn:disabled {
+  background-color: #CCCCCC;
+  border: 2px solid #CCCCCC;
+  color: var(--text-secondary);
+  cursor: default;
+}
+
+
 .btnNoFill {
   border: var(--btn-border);
   color: var(--text-secondary);
