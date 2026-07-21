@@ -203,8 +203,6 @@ function PullupEditor({
                     plusOneAllowed: event.target.checked,
                   }))
                 }
-                // TODO: disable if plus-one already invited
-                // TODO: disable save/create button until change detected
                 disabled={isSubmitting || hasPlusOnes}
                 sx={{ p: 0 }}
               />

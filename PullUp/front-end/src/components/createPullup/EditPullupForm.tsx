@@ -29,7 +29,7 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
   const date = new Date(pullup.pullupDate)
   const originalInviteeIds = pullup.invitees?.map((invitee: any) => String(invitee.inviteeId._id)) ?? []
 
-  const [formData, setFormData] = useState<PullupFormData>({
+  const initialFormData: PullupFormData = {
     title: pullup.title,
     description: pullup.description ?? "",
     location: hasCoordinates(pullup.location) ? pullup.location : null,
@@ -37,13 +37,17 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
     time: formatForTimeInput(date),
     plusOneAllowed: pullup.allowPlusOnes,
     inviteeIds: pullup.invitees?.map((invitee: any) => String(invitee.inviteeId._id)) ?? []
-  })
+  }
+
+  const [formData, setFormData] = useState<PullupFormData>(initialFormData)
 
   const { showToast } = useToast()
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [step, setStep] = useState<'form' | 'invitees'>('form')
   const [hasPlusOnes, setHasPlusOnes] = useState(false);
+
+  const hasChanged = JSON.stringify(formData) !== JSON.stringify(initialFormData)
 
   const handleCancel = () => {
     onCancel?.()
@@ -156,7 +160,7 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
           <Button
             type="submit"
             variant="contained"
-            disabled={isSubmitting}
+            disabled={isSubmitting || !hasChanged}
             fullWidth
           >
             {isSubmitting ? 'Saving…' : 'Save'}
