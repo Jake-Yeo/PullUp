@@ -3,6 +3,7 @@ import { DatePicker } from '@mui/x-date-pickers/DatePicker'
 import { TimePicker } from '@mui/x-date-pickers/TimePicker'
 import { formatForDateInput, formatForTimeInput, type FieldErrors, } from '../../lib/validatePullupForm'
 import type { PullupFormData } from '../../types/PullupFormData'
+import { Tooltip } from '@mui/material'
 
 import dayjs from 'dayjs'
 import Box from '@mui/material/Box'
@@ -20,9 +21,9 @@ import clockIcon from '../../assets/icons/clock.svg'
 interface PullupEditorProps {
   formData: PullupFormData;
   setFormData: React.Dispatch<React.SetStateAction<PullupFormData>>;
-
   friends: any[];
   fieldErrors: FieldErrors;
+  hasPlusOnes?: boolean;
   onEditInvitees: () => void;
   isSubmitting: boolean;
 }
@@ -32,6 +33,7 @@ function PullupEditor({
   setFormData,
   friends,
   fieldErrors,
+  hasPlusOnes,
   onEditInvitees,
   isSubmitting
 } : PullupEditorProps) {
@@ -184,8 +186,12 @@ function PullupEditor({
           />
         </Box>
 
-        <Box className="createPlusOneField pullupField">
+        <Box className={`createPlusOneField pullupField ${hasPlusOnes ? ' disabled-field' : ''}`}>
           <h2>Allow plus-one</h2>
+
+          <Tooltip
+            title={hasPlusOnes ? "Cannot edit this field because someone has already invited a plus-one" : ""}
+          >
           <FormControlLabel
             control={
               <Checkbox
@@ -197,13 +203,17 @@ function PullupEditor({
                     plusOneAllowed: event.target.checked,
                   }))
                 }
-                disabled={isSubmitting}
+                // TODO: disable if plus-one already invited
+                // TODO: disable save/create button until change detected
+                disabled={isSubmitting || hasPlusOnes}
                 sx={{ p: 0 }}
               />
             }
             label=""
             sx={{ m: 0 }}
           />
+          </Tooltip>
+
         </Box>
       </Box>
     </>

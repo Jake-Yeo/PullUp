@@ -1,9 +1,9 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import type { PullupFormData } from '../../types/PullupFormData';
 import { formatForDateInput, formatForTimeInput, validatePullupForm, type FieldErrors } from '../../lib/validatePullupForm';
 import { moderatePullupContent } from '../../lib/moderatePullupContent'
 import { hasCoordinates } from '../../lib/locationTypes'
-import { updatePullup, updateInvitations } from '../../api/pullups.ts';
+import { updatePullup, updateInvitations, getInvitees } from '../../api/pullups.ts';
 import { useToast } from '../toast/ToastProvider'
 
 import Box from '@mui/material/Box'
@@ -43,6 +43,7 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [step, setStep] = useState<'form' | 'invitees'>('form')
+  const [hasPlusOnes, setHasPlusOnes] = useState(false);
 
   const handleCancel = () => {
     onCancel?.()
@@ -112,6 +113,16 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
     }
   }
 
+  useEffect(() => {
+    const loadPlusOnes = async () => {
+      const invitees = await getInvitees(pullup._id)
+      const hasAnyPlusOnes = invitees.some(invitee => invitee.extendedBy)
+      setHasPlusOnes(hasAnyPlusOnes)
+    }
+
+    loadPlusOnes()
+  }, [pullup._id])
+
   if (step === 'form') {
     return (
       <Box
@@ -126,6 +137,7 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
           setFormData={setFormData}
           friends={friends}
           fieldErrors={fieldErrors}
+          hasPlusOnes={hasPlusOnes}
           onEditInvitees={() => setStep('invitees')}
           isSubmitting={isSubmitting}
         />
@@ -154,7 +166,6 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
     )
   } else if (step === 'invitees') {
     return (
-      // TODO: edit invitees
       <div>
         <InviteePicker
           friends={friends}
