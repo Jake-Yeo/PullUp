@@ -4,6 +4,7 @@ import InviteModal from './InviteModal';
 import PullupLocationMap from '../location/PullupLocationMap';
 import RsvpButton from '../pullup/RsvpButton';
 import { formatLocationLabel, hasCoordinates } from '../../lib/locationTypes';
+import { useSelector } from 'react-redux';
 
 import calendarIcon from '../../assets/icons/calendar.svg'
 import locationPinIcon from '../../assets/icons/location-pin.svg'
@@ -15,7 +16,6 @@ interface PullupDetailsFormProps {
   onRsvp: (nextRsvp: boolean) => Promise<void>;
   isHost: boolean;
   isGoing: boolean;
-  canInvitePlusOne: boolean;
 }
 
 const PullupDetailsForm = ({
@@ -25,7 +25,6 @@ const PullupDetailsForm = ({
   onRsvp,
   isHost,
   isGoing,
-  canInvitePlusOne,
 } : PullupDetailsFormProps) => {
 
   if (!pullup) return <div className="pullup-details-container">Loading...</div>;
@@ -42,6 +41,14 @@ const PullupDetailsForm = ({
     ? pullup.invitees
     : pullup.invitees?.filter((i : any) => i.rsvp);
 
+  const currentUser = useSelector((state: any) => state.user.currentUser)
+  const canInvitePlusOne = pullup?.invitees?.some(
+    (invitee: any) => {
+      const isCurrentUser = String(invitee.inviteeId?._id ?? invitee.inviteeId) === String(currentUser._id)
+      const isDirectInvite = !invitee.extendedBy
+
+      return isCurrentUser && isDirectInvite
+  })
 
   return (
     <div className="pullup-details-container">
