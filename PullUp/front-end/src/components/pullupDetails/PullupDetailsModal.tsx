@@ -4,10 +4,12 @@ import { updateUserRsvp } from '../../redux/rsvp/rsvpActions'
 import { Drawer } from '@mui/material'
 import { useModal, MODALS } from '../modal/ModalContext'
 import { deletePullup } from '../../api/pullups'
+import { useToast } from '../toast/ToastProvider'
 
 import './PullupDetailsModal.css'
 
 function PullupDetailsModal() {
+  const { showToast } = useToast()
   const {activeModal, modalData, openModal, closeModal, notifyPullupAction} = useModal()
 
   const isOpen = (activeModal === MODALS.PULLUP_DETAILS)
@@ -43,9 +45,23 @@ function PullupDetailsModal() {
   }
 
   const handleDelete = async () => {
-    await deletePullup(currentPullup._id)
-    notifyPullupAction()
-    closeModal()
+    try {
+      await deletePullup(currentPullup._id)
+      notifyPullupAction()
+      closeModal()
+
+      showToast({
+        message: 'Pullup deleted successfully.',
+        variant: 'success',
+        autoDismiss: true,
+      })
+    } catch (err) {
+      showToast({
+        message: 'Something went wrong while deleting the pullup. Try again later.',
+        variant: 'error',
+        autoDismiss: false,
+      })
+    }
   }
 
   return (
