@@ -98,7 +98,7 @@ function ProfilePage() {
         </div>
 
         <div className='userDetails'>
-          <h1>{displayName}</h1>
+          <h1>{reduxUser.name}</h1>
           <h2>{reduxUser?.friends?.length || 0} friends</h2>
         </div>
       </div>
