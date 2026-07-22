@@ -118,7 +118,7 @@ const OnboardingPage = () => {
                             onChange={handleChange}
                             required
                             pattern="^\S+$"
-                            title="Username cannot contain spaces or whitespace."
+                            title="Username cannot contain spaces or whitespace"
                         />
                     </div>
 
