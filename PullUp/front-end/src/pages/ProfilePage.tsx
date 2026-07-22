@@ -111,6 +111,12 @@ function ProfilePage() {
           onChange={(event) => setDisplayName(event.target.value)}
           disabled={isSubmitting}
           fullWidth
+          slotProps={{
+            htmlInput: {
+              pattern: "(?!\\s+$)[a-zA-Z\\s.']+",
+              title: "Name can only contain alphanumeric characters, and periods"
+            }
+          }}
         />
       </div>
 
@@ -122,6 +128,12 @@ function ProfilePage() {
           onChange={(event) => setUsername(event.target.value)}
           disabled={isSubmitting}
           fullWidth
+          slotProps={{
+            htmlInput: {
+              pattern: `[a-zA-Z0-9\\._\\-]+`,
+              title: "Username can only contain alphanumeric characters, hyphens, underscore, and periods"
+            }
+          }}
         />
       </div>
 
