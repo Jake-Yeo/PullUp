@@ -102,6 +102,8 @@ const OnboardingPage = () => {
                             value={formData.name}
                             onChange={handleChange}
                             required
+                            pattern="^(?!\s*$).+"
+                            title="Name is empty"
                         />
                     </div>
 
@@ -115,6 +117,8 @@ const OnboardingPage = () => {
                             value={formData.username}
                             onChange={handleChange}
                             required
+                            pattern="^\S+$"
+                            title="Username cannot contain spaces or whitespace."
                         />
                     </div>
 
