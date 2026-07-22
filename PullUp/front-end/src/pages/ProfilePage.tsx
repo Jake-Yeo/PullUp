@@ -75,7 +75,7 @@ function ProfilePage() {
       })
     } catch (error) {
       showToast({
-        message: error ?? 'Something went wrong while updating your profile.',
+        message: 'Something went wrong while updating your profile.',
         variant: 'error',
         autoDismiss: false,
       })
@@ -114,7 +114,8 @@ function ProfilePage() {
           slotProps={{
             htmlInput: {
               pattern: "(?!\\s+$)[a-zA-Z\\s.']+",
-              title: "Name can only contain alphanumeric characters, and periods"
+              title: "Name can only contain alphanumeric characters, and periods",
+              required: true
             }
           }}
         />
@@ -131,7 +132,8 @@ function ProfilePage() {
           slotProps={{
             htmlInput: {
               pattern: `[a-zA-Z0-9\\._\\-]+`,
-              title: "Username can only contain alphanumeric characters, hyphens, underscore, and periods"
+              title: "Username can only contain alphanumeric characters, hyphens, underscore, and periods",
+              required: true
             }
           }}
         />
