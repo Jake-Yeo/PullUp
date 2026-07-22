@@ -15,8 +15,8 @@ This document is the TA-facing test plan. **§0** is the Milestone 3 runbook (co
 
 | Layer | Approach | M3 status |
 | --- | --- | --- |
-| **Backend / API** | Mocha + Chai + Supertest + mongodb-memory-server | `npm test` in `PullUp/api` |
-| **Frontend / UI** | Manual QA | §0.4 + §6 (Auth0 instead of mock Alice where noted) |
+| **Backend / API** | Mocha + Chai + Supertest + mongodb-memory-server | `npm test` in `PullUp/api` (~67 cases) |
+| **Frontend / UI** | Vitest (unit) + Manual QA | `npm test` in `PullUp/front-end`; UI smoke §0.4 + §6 |
 | **Bugs** | GitHub Issues | P0–P5; New / Open / Closed / Won't-Fix |
 
 ### 0.2 Environment (Docker only)
@@ -53,7 +53,9 @@ Seeded Mongo users are also Auth0 accounts. On the Auth0 login screen, sign in w
 
 **Recommended for demos:** start as **Alice** (`alice@example.com` / `Alice`) — she has the richest seed data (friends, circles, hosted pullups). Use a second account (e.g. Charlie) to verify invitee / RSVP behavior.
 
-### 0.3 Automated API tests (Mocha / Chai) — required for M3
+### 0.3 Automated tests — required for M3
+
+#### Backend (Mocha / Chai)
 
 Docker is **not** required for unit/integration tests (in-memory Mongo).
 
@@ -63,9 +65,9 @@ npm install
 npm test
 ```
 
-**Expected:** Mocha summary with all tests passing (zero failures).
+**Expected:** Mocha summary with all tests passing (zero failures). ~67 cases across unit + integration.
 
-Coverage report:
+Coverage report (local; CI gate deferred — CPS-54):
 
 ```bash
 npm run test:coverage
@@ -77,9 +79,14 @@ npm run test:coverage
 | Unit — validators | `test/unit/validators.test.js` |
 | Integration — users | `test/integration/users.test.js` |
 | Integration — pullups | `test/integration/pullups.test.js` |
+| Integration — friends | `test/integration/friends.test.js` |
+| Integration — circles | `test/integration/circles.test.js` |
+| Integration — user RSVPs | `test/integration/rsvps.test.js` |
+| Integration — invitations | `test/integration/invitations.test.js` |
+| Integration — photos (mocked S3) | `test/integration/photos.test.js` |
 | Integration — validation | `test/integration/validation.test.js` |
 
-In `NODE_ENV=test`, Auth0 JWT middleware is bypassed with a test auth header helper (see `middleware/validators.js` + `test/helpers/env.js`) so tests do not need a live Auth0 tenant.
+In `NODE_ENV=test`, Auth0 JWT middleware is bypassed; use `x-test-auth-id` (see `test/helpers/auth.js` + `middleware/validators.js`) so tests do not need a live Auth0 tenant. Ownership **403** cases are covered for friends, circles, RSVPs, and pullup delete.
 
 Optional full Docker API regression:
 
@@ -89,6 +96,16 @@ npm run test:api
 ```
 
 Or open `test/user-manual-tests.http` and `test/pullup-manual-tests.http` with VS Code REST Client against a running stack (§4.1).
+
+#### Frontend (Vitest)
+
+```bash
+cd PullUp/front-end
+npm install
+npm test
+```
+
+**Expected:** Vitest summary with all tests passing. Covers pure libs (`validatePullupForm`, `filterPullupsByDate`, `formatPullup`, `moderatePullupContent`), `friend` / `pullup` Redux reducers, and the `friends` API client (mocked `secureFetch`). Playwright E2E remains deferred (§4.3).
 
 ### 0.4 M3 feature coverage (current codebase)
 
@@ -141,7 +158,7 @@ Detailed procedures: §6 (use Auth0 identity, not the old mock Alice auto-login)
 | 7 | Plus-one invite Confirm (attendee) | Non-trivial |
 | 8 | Map with filters | Non-trivial |
 | 9 | Shared album upload / view / delete / react | Non-trivial |
-| 10 | `npm test` green in `PullUp/api` (21 cases) | Test plan |
+| 10 | `npm test` green in `PullUp/api` (~67 cases) + `PullUp/front-end` Vitest | Test plan |
 
 ### 0.7 Known gaps (not missing bugs if documented)
 
@@ -308,42 +325,46 @@ Expected: JSON profile for Alice (`name: "Alice"`, etc.).
 
 ### 4.2 Mocha + Chai (backend)
 
-Per [technical design § Test coverage](./technical-design.md#test-coverage-plan) and [CPS-53](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-53/set-up-mochachai-tests), backend unit and integration tests use **Mocha**, **Chai**, and **Supertest**, with **mongodb-memory-server** for an isolated test database (no Docker required). Target **≥ 70% coverage** enforced in CI ([CPS-54](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-54/set-up-jenkins-pipeline)) once the full route suite lands.
+Per [technical design § Test coverage](./technical-design.md#test-coverage-plan) and [CPS-53](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-53/set-up-mochachai-tests), backend unit and integration tests use **Mocha**, **Chai**, and **Supertest**, with **mongodb-memory-server** for an isolated test database (no Docker required). Target **≥ 70% coverage** via local `npm run test:coverage`; CI enforcement ([CPS-54](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-54/set-up-jenkins-pipeline)) remains future work.
 
-#### Automated suite (CPS-53 core)
+#### Automated suite
 
 | File | Type | Covers |
 | --- | --- | --- |
 | `PullUp/api/test/unit/moderateContent.test.js` | Unit | Content moderation (§5.7) |
-| `PullUp/api/test/unit/validators.test.js` | Unit | ObjectId validation middleware |
+| `PullUp/api/test/unit/validators.test.js` | Unit | ObjectId / photo upload / reaction validators |
 | `PullUp/api/test/integration/users.test.js` | Integration | User profile GET/PATCH (§5.1) |
 | `PullUp/api/test/integration/pullups.test.js` | Integration | Pullup CRUD, validation, moderation (§5.4, §5.6–§5.7) |
+| `PullUp/api/test/integration/friends.test.js` | Integration | Friends list, send/accept/reject/rescind/remove + 403 (§5.3) |
+| `PullUp/api/test/integration/circles.test.js` | Integration | Social circle CRUD + 403 (§5.2) |
+| `PullUp/api/test/integration/rsvps.test.js` | Integration | User RSVP list types + accept/reject + 403 (§5.5) |
+| `PullUp/api/test/integration/invitations.test.js` | Integration | Pullup invitations + RSVP list + ownership 403 (§5.4) |
+| `PullUp/api/test/integration/photos.test.js` | Integration | Upload/list/get/react/delete with mocked S3; mime/size validation |
 | `PullUp/api/test/integration/validation.test.js` | Integration | Invalid ObjectId → 400; not found → 404 (§5.6 #36–37) |
 
-Shared helpers: `test/helpers/setup.js` (in-memory Mongo + Express app), `test/helpers/seed.js` (same seed IDs as §2).
+Shared helpers: `test/helpers/setup.js` (in-memory Mongo + Express app), `test/helpers/seed.js` (same seed IDs as §2), `test/helpers/auth.js` (`x-test-auth-id` headers).
 
-#### Implemented routes — target first
+#### Implemented routes
 
-| Area | Key cases | Manual coverage today |
+| Area | Key cases | Automated |
 | --- | --- | --- |
-| `/pullups` | Valid create → 201; missing fields → 400; past date → 400; profanity → 400; GET/PATCH/DELETE | §5.4, §5.6–§5.7 |
-| `/pullups/:id/invitations` | List, POST add, PATCH remove, PATCH RSVP | §5.4 #20–24 |
-| `/pullups/:id/rsvps` | GET RSVP'd user ids | §5.4 #23 |
-| `/users/:id` | Profile CRUD | §5.1 |
-| `/users/:id/social_circles` | CRUD, add/remove members | §5.2 |
-| `/users/:id/friends`, `/friend_requests` | Send, accept, reject, rescind, remove | §5.3 |
-| `/users/:id/rsvps` | List invitations, RSVPs, upcoming, hosted; accept/reject | §5.5 |
-| Validators | Invalid ObjectId → 400; missing resource → 404 | §5.6 #36–37 |
+| `/pullups` | Valid create → 201; missing fields → 400; past date → 400; profanity → 400; GET/PATCH/DELETE | ✓ Mocha |
+| `/pullups/:id/invitations` | List, POST add, PATCH remove, PATCH RSVP | ✓ Mocha |
+| `/pullups/:id/rsvps` | GET RSVP'd user ids | ✓ Mocha |
+| `/users/:id` | Profile GET/PATCH | ✓ Mocha |
+| `/users/:id/social_circles` | CRUD, replace members | ✓ Mocha |
+| `/users/:id/friends`, `/friend_requests` | Send, accept, reject, rescind, remove | ✓ Mocha |
+| `/users/:id/rsvps` | List invitations, RSVPs, upcoming, hosted; accept/reject | ✓ Mocha |
+| `/pullups/:id/photos`, `/photos/:id` | Presigned upload/download (mocked S3); delete; reactions; mime/size | ✓ Mocha |
+| Validators | Invalid ObjectId → 400; missing resource → 404 | ✓ Mocha |
+| Authorization | Non-owner mutate friends/circles/RSVPs/pullup → 403 | ✓ Mocha |
 
-#### Planned routes — add when endpoints ship
+#### Planned routes — still open
 
 | Area | Key cases (from design) |
 | --- | --- |
-| **Authentication** | Valid JWT → access; missing/invalid → 401; Auth0 login success/failure |
-| **Authorization** | Non-owner DELETE/PATCH pullup → 403 |
-| `/pullups/:id/photos` | Presigned upload/download; non-attendee → 403 |
-| `/photos/:id`, comments, reactions | Uploader CRUD; attendee read/react; owner moderation |
-| `/photos/:id/reports` | Attendee report; host resolve/dismiss |
+| **Authentication** | Valid JWT → access; missing/invalid → 401 outside `NODE_ENV=test` |
+| `/photos/:id/reports` | Attendee report; host resolve/dismiss (if/when shipped) |
 | **Sanitization** | XSS/injection rejected on all string inputs |
 
 **Removed from scope:** `/users/:id/notifications` (system notifications) and `/users/:id/suggestions` (mutual-friend / Suggested Friends) — not planned for M3 or later milestones unless reintroduced.
@@ -370,11 +391,34 @@ npm run test:api
 
 Or continue using the `.http` suites (§4.1) or `test/run-api-test.ps1` directly.
 
-**Current status:** `npm test` runs **21** automated cases (unit + integration), including location create/update/clear. Circles, friends, RSVPs, and invitations remain in the manual suites (§5.2–§5.5) and optional `npm run test:api` / `.http` files.
+**Current status:** `npm test` runs **~67** automated cases (unit + integration), including friends, circles, RSVPs, invitations, photos (mocked S3), and ownership 403s. Manual `.http` / `test:api` suites remain useful for Docker stack smoke.
 
-### 4.3 Frontend automation (deferred)
+### 4.3 Frontend automation
 
-Playwright E2E tests are planned after UI flows stabilize (CPS-18). 
+#### Vitest (unit) — local
+
+```bash
+cd PullUp/front-end
+npm install
+npm test
+```
+
+| Area | Path |
+| --- | --- |
+| Form / date helpers | `src/lib/validatePullupForm.test.ts` |
+| Map date filters | `src/lib/filterPullupsByDate.test.ts` |
+| Card formatting | `src/lib/formatPullup.test.ts` |
+| Content moderation | `src/lib/moderatePullupContent.test.js` |
+| Friend Redux slice | `src/redux/friend/friendSlice.test.js` |
+| Pullup Redux slice | `src/redux/pullup/pullupSlice.test.js` |
+| Friends API client | `src/api/friends.test.js` |
+
+Optional local coverage: `npm run test:coverage`.
+
+#### Playwright E2E (deferred)
+
+Playwright E2E tests remain planned after UI flows stabilize (CPS-18). Auth0 login, Maps, and S3 are environment-heavy and stay manual for M3 (§0.4, §6).
+
 ---
 
 ## 5. Manual API test procedures
