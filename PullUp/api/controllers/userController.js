@@ -17,6 +17,21 @@ export const createUser = async (req, res) => {
             return res.status(400).json({ error: "Authentication token missing" });
         }
 
+        const nameRegex = /^(?!\s+$)[a-zA-Z\s.']+$/;
+        const usernameRegex = /^[a-zA-Z0-9_.-]+$/;
+
+        if (!name || !nameRegex.test(name)) {
+            return res.status(400).json({
+                error: "Name can only contain letters, spaces, apostrophes, and periods"
+            });
+        }
+
+        if (!username || !usernameRegex.test(username)) {
+            return res.status(400).json({
+                error: "Username can only contain alphanumeric characters, hyphens, underscores, and periods"
+            });
+        }
+
         const existingUser = await User.findOne({
             $or: [
                 { authId },
@@ -61,9 +76,26 @@ export const updateUser = async (req, res) => {
 
         if (name !== undefined) {
             update.name = name;
+
+            const nameRegex = /^(?!\s+$)[a-zA-Z\s.']+$/;
+
+            if (!name || !nameRegex.test(name)) {
+                return res.status(400).json({
+                    error: "Name can only contain letters, spaces, apostrophes, and periods"
+                });
+            }
         }
+
         if (username !== undefined) {
             update.username = username;
+
+            const usernameRegex = /^[a-zA-Z0-9_.-]+$/;
+
+            if (!username || !usernameRegex.test(username)) {
+                return res.status(400).json({
+                    error: "Username can only contain alphanumeric characters, hyphens, underscores, and periods"
+                });
+            }
         }
         if (email !== undefined) {
             update.email = email;
