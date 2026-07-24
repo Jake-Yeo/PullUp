@@ -1,4 +1,4 @@
-import { Button } from "@mui/material";
+import '../components/Button.css';
 import { useNavigate } from "react-router-dom";
 
 const NotFoundPage = () => {
@@ -8,13 +8,13 @@ const NotFoundPage = () => {
         <div style={{ textAlign: 'center', padding: '50px 20px' }}>
             <h1>404 - Page Not Found</h1>
             <p>The page you are looking for does not exist.</p>
-            <Button
+            <button
+                className="smallBtn"
                 onClick={() => navigate('/')}
-                type="submit"
-                variant="contained"
+                type="button"
             >
                 Back to Home
-            </Button>
+            </button>
         </div>
     );
 };
