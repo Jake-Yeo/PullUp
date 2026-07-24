@@ -58,7 +58,7 @@ function ProfilePage() {
       showToast({
         message: 'Unable to update profile: User ID is missing.',
         variant: 'error',
-        autoDismiss: false,
+        autoDismiss: true,
       })
       return;
     }
@@ -77,7 +77,7 @@ function ProfilePage() {
       showToast({
         message: 'Something went wrong while updating your profile.',
         variant: 'error',
-        autoDismiss: false,
+        autoDismiss: true,
       })
     } finally {
       setIsSubmitting(false)
