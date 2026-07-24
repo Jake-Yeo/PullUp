@@ -29,6 +29,7 @@ import './App.css'
 import OnboardingPage from './pages/OnboardingPage'
 import DeletePhotoDialogModal from './components/album/DeletePhotoDialogModal'
 import PhotoModal from './components/album/PhotoModal'
+import NotFoundPage from './pages/NotFoundPage'
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth0();
@@ -36,29 +37,6 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   if (isLoading) return <div>Loading...</div>;
 
   return isAuthenticated ? children : <Navigate to="/auth" />;
-}
-
-function NotFound() {
-  return (
-    <div style={{ textAlign: 'center', padding: '50px 20px' }}>
-      <h1>404 - Page Not Found</h1>
-      <p>The page you are looking for does not exist.</p>
-      <Link 
-        to="/" 
-        style={{ 
-          display: 'inline-block', 
-          marginTop: '15px', 
-          padding: '10px 20px', 
-          backgroundColor: '#007bff', 
-          color: '#fff', 
-          textDecoration: 'none', 
-          borderRadius: '5px' 
-        }}
-      >
-        Go Back Home
-      </Link>
-    </div>
-  )
 }
 
 function App() {
@@ -93,7 +71,7 @@ function App() {
             <Route path="map" element={<MapsPage />} />
             <Route path="profile" element={<ProfilePage />} />
           </Route>
-          <Route path="*" element={<NotFound />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
 
           <ManageFriendModal />
