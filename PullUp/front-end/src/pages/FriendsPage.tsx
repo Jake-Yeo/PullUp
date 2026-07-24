@@ -45,7 +45,7 @@ function FriendsPage() {
             <p className='emptyMsg'>No circles created</p>
             :
             circles.map((circle: any) => (
-              <Circle key={circle._id} name={circle.name} id={circle._id} members={circle.members} /> // TODO: Update interface in Circle.tsx when adding img prop
+              <Circle key={circle._id} name={circle.name} id={circle._id} /> // TODO: Update interface in Circle.tsx when adding img prop
             ))}
         </div>
       </div>

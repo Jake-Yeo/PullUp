@@ -10,11 +10,11 @@ import '../createPullup/ModalForm.css'
 
 interface RemoveFriendDialogProps {
   friendId: string;
-  friendName: string;
+  friendUsername: string;
   onClose: () => void;
 }
 
-const RemoveFriendDialog = ({ friendId, friendName, onClose }: RemoveFriendDialogProps) => {
+const RemoveFriendDialog = ({ friendId, friendUsername, onClose }: RemoveFriendDialogProps) => {
   const userId = useSelector((state: any) => state.user.currentUser._id)
   const { showToast } = useToast()
 
@@ -40,7 +40,9 @@ const RemoveFriendDialog = ({ friendId, friendName, onClose }: RemoveFriendDialo
   return (
     <Box className="modalForm removeFriendForm">
       <Typography>
-        Are you sure you want to remove "{friendName}" from your friends? This action cannot be undone.
+        Are you sure you want to remove {friendUsername} from your friends? 
+        This will also remove {friendUsername} from any circles. Any circles that fall below two members as a result will also be deleted.
+        This action cannot be undone.
       </Typography>
 
       <Box className="formActions">
