@@ -24,13 +24,14 @@
 
 .cardHeader {
     display: flex;
-    gap: 8px;
+    gap: 6px;
     align-items: center;
 }
 
 .hostIcon {
     position: relative;
-    top: 2px;
+    top: 3px;
+    width: 14px;
 }
 
 .pullupDetails {
