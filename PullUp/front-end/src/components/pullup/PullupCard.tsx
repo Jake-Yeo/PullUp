@@ -65,17 +65,15 @@ function PullupCard({
         </div>
       </div>
 
-      {!isHost && (
-        <div className="attendeeStatus">
-          <RsvpButton
-            isGoing={hasRsvpd}
-            onChange={async (nextRsvpd) => {
-              await updateUserRsvp(userId, id, nextRsvpd ? 'accept' : 'reject')
-              onRsvpChange?.(id, nextRsvpd)
-            }}
-          />
-        </div>
-      )}
+      <div className="attendeeStatus">
+        <RsvpButton
+          isGoing={hasRsvpd}
+          onChange={async (nextRsvpd) => {
+            await updateUserRsvp(userId, id, nextRsvpd ? 'accept' : 'reject')
+            onRsvpChange?.(id, nextRsvpd)
+          }}
+        />
+      </div>
     </div>
   )
 }
