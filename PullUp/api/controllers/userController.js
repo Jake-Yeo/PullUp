@@ -477,12 +477,10 @@ export const sendFriendRequest = async (req, res) => {
             return res.status(400).json({ error: "Missing friend username" });
         }
 
-        const friend = await User.findOne({
-            username: { $regex: new RegExp(`^${friend_username}$`, 'i') }
-        });
+        const friend = await User.findOne({ username: friend_username }).collation({ locale: 'en', strength: 2 });
 
         if (!friend) {
-            return res.status(404).json({ error: "Friend does not exist" });
+            return res.status(404).json({ error: `${friend_username} does not exist` });
         }
 
         const friend_id = friend._id;
@@ -491,8 +489,14 @@ export const sendFriendRequest = async (req, res) => {
             return res.status(400).json({ error: "Cannot send friend request to yourself" });
         }
 
-        if (!mongoose.Types.ObjectId.isValid(friend_id)) {
-            return res.status(400).json({ error: "Invalid friend_id format" });
+        const userFriends = await User.findOne({ _id: user_id }).populate('friends');
+
+        const isAlreadyFriend = userFriends.friends.some(
+            f => f._id.toString() === friend_id.toString()
+        )
+
+        if (isAlreadyFriend) {
+            return res.status(400).json({ error: `Already friends with ${friend_username}` })
         }
 
         const existingRequest = await FriendRequest.exists({
@@ -507,7 +511,7 @@ export const sendFriendRequest = async (req, res) => {
         })
 
         if (existingRequest) {
-            return res.status(409).json({ error: "Friend request already exists" });
+            return res.status(409).json({ error: `Friend request to ${friend_username} already exists` });
         }
 
         const newFriendRequest = new FriendRequest({
