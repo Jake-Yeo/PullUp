@@ -157,7 +157,8 @@ export const getUserByAuthId = async (req, res) => {
             .populate("socialCircles", "name");
 
         if (!user) {
-            return res.status(404).json({ exists: false, error: "User not found in database" });
+            // Function should be used to check for user, 404 status will always print in console
+            return res.status(200).json({ exists: false, error: "User not found in database" });
         }
 
         res.status(200).json({ exists: true, user });
