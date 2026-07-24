@@ -336,6 +336,10 @@ export const createSocialCircle = async (req, res) => {
         if (!name) {
             return res.status(400).json({ error: "Social circle name is required" });
         }
+        
+        if (name.length > 50) {
+            return res.status(400).json({ error: "Social circle name must not be greater than 50 characters" });
+        }
 
         const user = await User.findById(user_id);
         if (!user) {
