@@ -29,6 +29,7 @@ import './App.css'
 import OnboardingPage from './pages/OnboardingPage'
 import DeletePhotoDialogModal from './components/album/DeletePhotoDialogModal'
 import PhotoModal from './components/album/PhotoModal'
+import NotFoundPage from './pages/NotFoundPage'
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth0();
