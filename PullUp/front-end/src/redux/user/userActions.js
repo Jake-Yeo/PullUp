@@ -23,6 +23,14 @@ export const getUserViaAuthId = async (authId) => {
     return await store.dispatch(getUserViaAuthIdThunk(authId)).unwrap();
 };
 
+export const doesAuthIdExist = async (authId) => {
+    return await store.dispatch(doesAuthIdExistThunk(authId)).unwrap();
+};
+
+export const doesUserIdExist = async (userId) => {
+    return await store.dispatch(doesUserIdExistThunk(userId)).unwrap();
+};
+
 export const deleteUser = async (userId) => {
     return await store.dispatch(deleteUserThunk(userId)).unwrap();
 };

@@ -15,6 +15,12 @@ router.post("/", userController.createUser);
 /**
  *  User Auth Endpoints
  */
+// GET /users/exists/auth/:auth_id - Check if a user exists by auth_id
+router.get("/exists/auth/:auth_id", userController.doesAuthIdExist);
+
+// GET /users/exists/id/:user_id - Check if a user exists by user_id
+router.get("/exists/id/:user_id", userController.doesUserIdExist);
+
 // GET /users/auth/:auth_id (must be before /:user_id middleware)
 router.get("/auth/:auth_id", userController.getUserByAuthId);
 

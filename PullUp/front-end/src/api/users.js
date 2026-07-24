@@ -65,6 +65,36 @@ export const getUserViaAuthId = async (authId) => {
     return response.json();
 };
 
+export const doesAuthIdExist = async (authId) => {
+    const response = await secureFetch(`${API_URL}/users/exists/auth/${authId}`, {
+        method: "GET",
+        headers: {
+            "Content-Type": "application/json",
+        },
+    });
+
+    if (!response.ok) {
+        await handleError(response, "Failed to check if auth ID exists");
+    }
+
+    return response.json(); // Returns { exists: true } or { exists: false }
+};
+
+export const doesUserIdExist = async (userId) => {
+    const response = await secureFetch(`${API_URL}/users/exists/id/${userId}`, {
+        method: "GET",
+        headers: {
+            "Content-Type": "application/json",
+        },
+    });
+
+    if (!response.ok) {
+        await handleError(response, "Failed to check if user ID exists");
+    }
+
+    return response.json(); // Returns { exists: true } or { exists: false }
+};
+
 export const deleteUser = async (userId) => {
     const response = await secureFetch(`${API_URL}/users/${userId}`, {
         method: "DELETE",

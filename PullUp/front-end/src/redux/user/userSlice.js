@@ -57,6 +57,28 @@ export const deleteUserThunk = createAsyncThunk(
     }
 );
 
+export const doesAuthIdExistThunk = createAsyncThunk(
+    "user/doesAuthIdExist",
+    async (authId, thunkAPI) => {
+        try {
+            return await userApi.doesAuthIdExist(authId);
+        } catch (error) {
+            return thunkAPI.rejectWithValue(error.message);
+        }
+    }
+);
+
+export const doesUserIdExistThunk = createAsyncThunk(
+    "user/doesUserIdExist",
+    async (userId, thunkAPI) => {
+        try {
+            return await userApi.doesUserIdExist(userId);
+        } catch (error) {
+            return thunkAPI.rejectWithValue(error.message);
+        }
+    }
+);
+
 const userSlice = createSlice({
     name: "user",
     initialState: {

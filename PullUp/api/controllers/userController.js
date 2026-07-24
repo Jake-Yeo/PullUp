@@ -157,8 +157,7 @@ export const getUserByAuthId = async (req, res) => {
             .populate("socialCircles", "name");
 
         if (!user) {
-            // Function should be used to check for user, 404 status will always print in console
-            return res.status(200).json({ exists: false, error: "User not found in database" });
+            return res.status(404).json({ exists: false, error: "User not found in database" });
         }
 
         res.status(200).json({ exists: true, user });
@@ -182,6 +181,38 @@ export const getUser = async (req, res) => {
         res.status(200).json(user);
     } catch (error) {
         res.status(500).json({ error: error.message });
+    }
+};
+
+export const doesAuthIdExist = async (req, res) => {
+    try {
+        const { auth_id } = req.params;
+
+        if (!auth_id) {
+            return res.status(400).json({ error: "AuthId is missing from request parameters" });
+        }
+
+        const userExists = await User.exists({ authId: auth_id });
+
+        return res.status(200).json({ exists: Boolean(userExists) });
+    } catch (error) {
+        return res.status(500).json({ error: error.message });
+    }
+};
+
+export const doesUserIdExist = async (req, res) => {
+    try {
+        const userId = req.params.userId || req.validatedUserId;
+
+        if (!userId) {
+            return res.status(400).json({ error: "UserId is missing from request" });
+        }
+
+        const userExists = await User.exists({ _id: userId });
+
+        return res.status(200).json({ exists: Boolean(userExists) });
+    } catch (error) {
+        return res.status(500).json({ error: error.message });
     }
 };
 
