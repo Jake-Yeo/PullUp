@@ -86,6 +86,11 @@ function PullupEditor({
           multiline
           minRows={3}
           maxRows={3}
+          slotProps={{
+            htmlInput: {
+              maxLength: 500
+            }
+          }}
           fullWidth
         />
       </div>
