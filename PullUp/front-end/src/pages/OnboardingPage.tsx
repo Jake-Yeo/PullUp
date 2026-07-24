@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
 import { useNavigate } from "react-router-dom";
 import { createUser } from "../redux/user/userActions";
@@ -9,6 +9,12 @@ const OnboardingPage = () => {
     const { user: auth0User, logout } = useAuth0();
     const { showToast } = useToast();
     const navigate = useNavigate();
+
+    useEffect(() => {
+        if (!auth0User) {
+            navigate("/", { replace: true });
+        }
+    }, [auth0User])
 
     const [formData, setFormData] = useState({
         name: "",
