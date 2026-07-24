@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button, Tooltip } from '@mui/material';
 import FriendCard from '../friend/FriendCard';
 
@@ -16,7 +16,7 @@ function InviteePicker({
   disabledIds,
 } : {
   friends: any[];
-  socialCircles: any[];
+  socialCircles?: any[];
   selectedIds: string[];
   onCancel: () => void;
   onConfirm: (ids: string[]) => void;
@@ -30,6 +30,14 @@ function InviteePicker({
   const isDisabled = (friendId: string) => {
     return Boolean(isPlusOne && disabledIds?.includes(friendId))
   }
+
+  const hasSelectionChanged =
+    (selectedIds.length !== selectedSet.size) || 
+    (selectedIds.some(id => !selectedSet.has(id)))
+
+  useEffect(() => {
+    setSelectedSet(new Set(selectedIds))
+  }, [selectedIds])
 
   const toggleFriend = (friendId: string) => {
     if (isDisabled(friendId)) return;
@@ -72,7 +80,7 @@ function InviteePicker({
     <div className='inviteePicker'>
 
       <div className='circlePicker'>
-        {socialCircles.map((circle: any) => {
+        {socialCircles?.map((circle: any) => {
           const active = isCircleFullySelected(circle)
           return (
             <button
@@ -95,7 +103,7 @@ function InviteePicker({
           return (
           <Tooltip
             key={friend.id}
-            title={disabled ? "This friend is already invited by host" : ""}
+            title={disabled ? "This friend is already invited" : ""}
           >
             <div className={`friendCardScaled ${disabled ? 'disabledFriend' : ''}`}>
               <FriendCard
@@ -112,7 +120,7 @@ function InviteePicker({
 
       <div className='inviteePickerActions'>
         <Button variant='outlined' onClick={onCancel}>Back</Button>
-        <Button variant='contained' onClick={() => onConfirm([...selectedSet])}>Confirm</Button>
+        <Button variant='contained' disabled={!hasSelectionChanged} onClick={() => onConfirm([...selectedSet])}>Confirm</Button>
       </div>
 
     </div>

@@ -49,12 +49,26 @@ function RsvpButton({
     }
   }
 
+  const getTooltip = () => {
+    var tooltip : string = '';
+    
+    if (isUpdating)
+      tooltip = '';
+    else if (isGoing) 
+      tooltip = 'Remove RSVP for this pullup';
+    else
+      tooltip = 'RSVP for this pullup';
+
+    return tooltip;
+  }
+
   return (
     <button
       type="button"
       className={isGoing ? 'goingBtn' : 'rsvpBtn'}
       onClick={handleRsvpClick}
       disabled={disabled || isUpdating}
+      title={getTooltip()}
     >
       {isGoing ? "RSVP'd" : 'RSVP'}
     </button>

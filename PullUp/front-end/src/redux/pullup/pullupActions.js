@@ -35,8 +35,8 @@ export const getInvitees = async (pullupId) => {
     return await store.dispatch(getInviteesThunk(pullupId)).unwrap();
 };
 
-export const createInvitation = async (pullupId, inviteeIds) => {
-    return await store.dispatch(createInvitationThunk({ pullupId, inviteeIds })).unwrap();
+export const createInvitation = async (pullupId, invitees) => {
+    return await store.dispatch(createInvitationThunk({ pullupId, invitees })).unwrap();
 };
 
 export const removeInvitations = async (pullupId, userIds) => {
