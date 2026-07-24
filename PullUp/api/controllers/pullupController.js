@@ -49,6 +49,9 @@ export const createPullup = async (req, res) => {
             return res.status(400).json({ error: violation.message, field: violation.field });
         }
 
+        // Add creator as invitee
+        const inviteeIds = [...new Set([...invitees, creator])];
+        
         const pullupData = {
             title: title.trim(),
             allowPlusOnes,
@@ -56,7 +59,11 @@ export const createPullup = async (req, res) => {
             description: trimmedDescription,
             creator,
             album: { photos: [] },
-            invitees: invitees.map((inviteeId) => new Invitee({ inviteeId })),
+            invitees: inviteeIds.map((inviteeId) => ({
+                    inviteeId,
+                    rsvp: inviteeId.toString() === creator.toString()
+                })
+            ),
         };
 
         if (location !== undefined) pullupData.location = location;
