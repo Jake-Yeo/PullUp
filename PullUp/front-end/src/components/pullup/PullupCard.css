@@ -22,6 +22,17 @@
     transform: translateX(-2px);
 }
 
+.cardHeader {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.hostIcon {
+    position: relative;
+    top: 2px;
+}
+
 .pullupDetails {
     margin-left: 14px;
     margin-right: 14px;
@@ -80,6 +91,12 @@
 
     .pullupImg {
         height: 100px;
+    }
+
+    .hostIcon {
+        width: 12px;
+        position: relative;
+        top: 3px;
     }
 
     .attendeeStatus button {
