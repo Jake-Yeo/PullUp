@@ -7,20 +7,22 @@ import trashIcon from '../../assets/icons/trash.svg'
 import './PhotoCard.css'
 
 interface ActionPopoverProps {
+  disableDelete: boolean;
   onReactionSelect: (reaction: Reaction['id']) => void;
   onDownload: () => void;
   onDelete: () => void;
 }
 
-const ActionPopover = ({ onReactionSelect, onDownload, onDelete } : ActionPopoverProps) => {
+const ActionPopover = ({ disableDelete, onReactionSelect, onDownload, onDelete } : ActionPopoverProps) => {
   const reactionOptions = Object.entries(REACTIONS)
+  const disableDeleteTooltip = "Only the uploader or pullup host has permission to delete this photo"
 
   return (
     <Box className='uploadActions'>
       <button className='actionBtn' onClick={onDownload}>
         <img src={downloadIcon}/>
       </button>
-      <button className='actionBtn' onClick={onDelete}>
+      <button className='actionBtn' onClick={onDelete} disabled={disableDelete} title={disableDelete ? disableDeleteTooltip : undefined}>
         <img src={trashIcon}/>
       </button>
 

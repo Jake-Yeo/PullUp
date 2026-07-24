@@ -2,7 +2,7 @@ import { useState , useEffect} from 'react'
 import type { Reaction } from './reaction.ts'
 import ActionPopover from './ActionPopover'
 import Reactions from './Reactions'
-import { type UpdateReactionPayload, type Reaction as RawReaction } from '../../api/photo.ts'
+import { type Reaction as RawReaction } from '../../api/photo.ts'
 import { useToast } from '../toast/ToastProvider.tsx'
 import { useModal } from '../modal/ModalContext.js'
 import { useSelector } from 'react-redux'
@@ -13,9 +13,10 @@ import { getPhoto } from '../../api/photo.ts'
 
 interface PhotoCardProps {
   photo: Photo;
+  isHost: boolean;
 }
 
-function PhotoCard({photo} : PhotoCardProps) {
+function PhotoCard({photo, isHost} : PhotoCardProps) {
   const [showActions, setShowActions] = useState(false)
   const [imageSrc, setImageSrc] = useState<string>(photo.src);
   const { showToast } = useToast();
@@ -106,12 +107,20 @@ function PhotoCard({photo} : PhotoCardProps) {
     openModal('viewPhoto', {photo})
   }
 
+  const disableDelete : boolean = userId !== photo.creator && !isHost;
+
   return (
     <div className='photoCard'>
       <div className='photoContainer' onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>
         <img className="photoUpload" src={imageSrc} crossOrigin='anonymous' onClick={handlePhotoCardClicked}/>
           <Reactions reactions={reactions}/>
-          {showActions && <ActionPopover onReactionSelect={handleReactionSelect} onDownload={handleDownload} onDelete={handleDeleteClicked}/>}
+          {showActions && 
+          <ActionPopover 
+            onReactionSelect={handleReactionSelect} 
+            onDownload={handleDownload} 
+            onDelete={handleDeleteClicked}
+            disableDelete={disableDelete}
+          />}
       </div>
     </div>
   );

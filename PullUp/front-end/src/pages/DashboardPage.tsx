@@ -5,7 +5,6 @@ import { useUserPullups } from '../hooks/useUserPullups.js'
 import { getFriends } from '../redux/friend/friendActions.js'
 import { getSocialCircles } from '../redux/socialcircle/socialCircleActions.js'
 
-import AlbumCard from '../components/album/AlbumCard'
 import Circle from '../components/circle/Circle'
 import CreateCircleButton from '../components/circle/CreateCircleButton'
 import CreatePullupButton from '../components/createPullup/CreatePullupButton'
