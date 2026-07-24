@@ -15,8 +15,8 @@ import Sidebar from '../components/layout/Sidebar'
 
 import './DashboardPage.css'
 import '../components/Button.css'
-import SharedAlbum from '../components/album/SharedAlbumView.js'
-import PhotoCard from '../components/album/PhotoCard.js'
+import SharedAlbum from '../components/album/SharedAlbumView'
+import { type Pullup } from "../components/pullup/types"
 
 function DashboardPage() {
   const { _id: userId, friends, socialCircles: circles } = useSelector(
@@ -30,6 +30,20 @@ function DashboardPage() {
     getFriends(userId)
     getSocialCircles(userId)
   }, [userId])
+
+  const getUniquePullups = () => {
+    const pullupIds : Set<string> = new Set();
+    const uniquePullups : Pullup[] = [];
+
+    [...upcoming, ...hosted].forEach((pullup : Pullup) => {
+      if (pullupIds.has(pullup.id)) return;
+      pullupIds.add(pullup.id);
+      uniquePullups.push(pullup)
+    });
+
+    return uniquePullups;
+  }
+  
 
   return (
     <>
@@ -55,7 +69,7 @@ function DashboardPage() {
               />
             </div>
 
-            <SharedAlbum pullups={[...hosted, ...upcoming]}/>
+            <SharedAlbum pullups={getUniquePullups()}/>
 
             <div className='box vertScroll' style={{ gridArea: 'box-3' }}>
               <h1>Friends</h1>
