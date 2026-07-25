@@ -72,6 +72,7 @@ function App() {
             <Route path="profile" element={<ProfilePage />} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />
+          <Route path="/404-not-found" element={<NotFoundPage />} />
         </Routes>
 
           <ManageFriendModal />

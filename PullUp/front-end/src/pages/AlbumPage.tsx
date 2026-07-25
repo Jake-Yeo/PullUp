@@ -1,4 +1,4 @@
-import { useParams } from 'react-router-dom';
+import { useParams, Navigate } from 'react-router-dom';
 import { type Pullup } from '../components/pullup/types';
 import PhotoCard from '../components/album/PhotoCard';
 import { useSelector } from 'react-redux'
@@ -10,7 +10,6 @@ import Photo from '../utils/album/Photo';
 
 import './AlbumPage.css';
 import UploadPhotoButton from '../components/album/UploadPhotoButton';
-import NotFound from '../components/album/NotFound';
 
 export default function AlbumPage() {
     const { id } = useParams();
@@ -21,7 +20,7 @@ export default function AlbumPage() {
     const {upcoming, hosted} = useUserPullups(userId);
     const pullup : Pullup | undefined  = [...upcoming, ...hosted].find((pullup : Pullup) => pullup.id === id);
     if (!pullup) {
-        return <NotFound/>
+        return <Navigate to="/404-not-found" relative="route"/>;
     }
 
     const {isHost, title} = pullup
