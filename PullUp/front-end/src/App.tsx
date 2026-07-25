@@ -65,6 +65,7 @@ function App() {
               </ProtectedRoute>
             }
           >
+            <Route path="album" element={<AlbumPage />} />
             <Route path="album/:id" element={<AlbumPage />} />
             <Route path="friends" element={<FriendsPage />} />
             <Route path="pullups" element={<PullupsPage />} />
@@ -72,6 +73,7 @@ function App() {
             <Route path="profile" element={<ProfilePage />} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />
+          <Route path="/404-not-found" element={<NotFoundPage />} />
         </Routes>
 
           <ManageFriendModal />
