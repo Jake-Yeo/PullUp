@@ -36,7 +36,7 @@ export const createPullup = async (req, res) => {
         const floorNow = new Date();
         floorNow.setSeconds(0, 0);
         if (parsedPullupDate.getTime() < floorNow.getTime()) {
-            return res.status(400).json({ error: "Date and time cannot be in the past.", field: "dateTime" });
+            return res.status(400).json({ error: "Date and time cannot be in the past", field: "dateTime" });
         }
 
         const trimmedDescription = description?.trim() ?? '';
@@ -49,9 +49,15 @@ export const createPullup = async (req, res) => {
             return res.status(400).json({ error: violation.message, field: violation.field });
         }
 
-        // Add creator as invitee
-        const inviteeIds = [...new Set([...invitees, creator])];
-        
+        const inviteeSet = new Set(invitees.map(id => id.toString()))
+        if (inviteeSet.size !== invitees.length) {
+            return res.status(400).json({ error: "invitees must not contain duplicates"})
+        }
+        const inviteeIds = [...invitees];
+        if (!inviteeIds.some(id => id.toString() === creator.toString())) {
+            inviteeIds.push(creator)
+        }
+
         const pullupData = {
             title: title.trim(),
             allowPlusOnes,
