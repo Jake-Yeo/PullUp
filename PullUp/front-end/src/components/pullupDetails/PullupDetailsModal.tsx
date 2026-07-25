@@ -30,10 +30,6 @@ function PullupDetailsModal() {
   const creatorId = String(currentPullup?.creator?._id ?? currentPullup?.creator ?? '')
   const isHost = creatorId !== '' && creatorId === String(currentUser?._id ?? '')
 
-  const handleInviteFriend = () => {
-    // TODO: Connect this to the invite friend modal
-  }
-
   const handleEdit = () => {
     openModal(MODALS.EDIT_PULLUP, {
       pullupId: currentPullup._id,
@@ -71,20 +67,20 @@ function PullupDetailsModal() {
       open={isOpen}
       onClose={closeModal}
     >
-
-      <PullupDetailsForm
-        pullup={currentPullup}
-        onEdit={handleEdit}
-        onDelete={handleDelete}
-        onInvite={handleInvite}
-        onRsvp={async (nextRsvpd) => {
-          if (!currentPullup || !currentUser._id) return
-          await updateUserRsvp(currentUser._id, currentPullup._id, nextRsvpd ? 'accept' : 'reject')
-        }}
-        isHost={isHost}
-        isGoing={rsvpdToCurrentPullup}
-      />
-
+      <div className='pullupDrawerContent'>
+        <PullupDetailsForm
+          pullup={currentPullup}
+          onEdit={handleEdit}
+          onDelete={handleDelete}
+          onInvite={handleInvite}
+          onRsvp={async (nextRsvpd) => {
+            if (!currentPullup || !currentUser._id) return
+            await updateUserRsvp(currentUser._id, currentPullup._id, nextRsvpd ? 'accept' : 'reject')
+          }}
+          isHost={isHost}
+          isGoing={rsvpdToCurrentPullup}
+        />
+      </div>
     </Drawer>
   )
 }
