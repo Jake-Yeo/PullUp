@@ -1,0 +1,57 @@
+# Ephemeral stack for Playwright e2e.
+# No persistent volumes — Mongo starts empty every `up`, so init.js reseeds.
+# Use project name `pullup-e2e` (see e2e/run-e2e.mjs). Reuses ports 5173/4000 —
+# stop the dev stack first if those ports are busy.
+services:
+  frontend:
+    build:
+      context: ./front-end
+      dockerfile: Dockerfile
+    ports:
+      - 5173:5173
+    networks:
+      - app-network
+    restart: unless-stopped
+    environment:
+      - WATCHPACK_POLLING=true
+      - VITE_USE_MOCK_API=false
+      - VITE_API_URL=http://localhost:4000
+      - VITE_DEV_USER_ID=000000000000000000000001
+    depends_on:
+      api:
+        condition: service_started
+        restart: true
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    ports:
+      - 4000:4000
+    restart: unless-stopped
+    env_file:
+      - ./api/.env
+    depends_on:
+      mongo:
+        condition: service_healthy
+        restart: true
+    networks:
+      - app-network
+  mongo:
+    image: mongodb/mongodb-atlas-local
+    restart: always
+    env_file:
+      - ./mongo/.env-mongo
+    volumes:
+      - ./mongo:/docker-entrypoint-initdb.d
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+networks:
+  app-network:
+    driver: bridge
