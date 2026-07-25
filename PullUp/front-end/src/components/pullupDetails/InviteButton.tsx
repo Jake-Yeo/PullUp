@@ -13,7 +13,10 @@ export default function InviteButton({ pullup, isGoing} : InviteButtonProps) {
   return (
     <button
       className="invite-button"
-      onClick={() => openModal(MODALS.INVITE_PLUS_ONE, pullup._id)}
+      onClick={() => openModal(MODALS.INVITE_PLUS_ONE, {
+        pullupId: pullup._id,
+        hostId: pullup.creator._id
+      })}
       disabled={!isGoing || !pullup.allowPlusOnes}
       title={!isGoing ? "You must RSVP before you can invite a plus-one" : "Forward this invite to one of your friends"}
     >

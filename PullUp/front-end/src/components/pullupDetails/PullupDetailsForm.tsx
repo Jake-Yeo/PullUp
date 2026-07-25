@@ -8,6 +8,7 @@ import RsvpButton from '../pullup/RsvpButton';
 import { Button, Tooltip } from '@mui/material';
 import { useState } from 'react';
 import { formatLocationLabel, hasCoordinates } from '../../lib/locationTypes';
+import { useSelector } from 'react-redux';
 
 import calendarIcon from '../../assets/icons/calendar.svg'
 import editIcon from '../../assets/icons/edit.svg'
@@ -50,6 +51,14 @@ const PullupDetailsForm = ({
     ? pullup.invitees
     : pullup.invitees?.filter((i : any) => i.rsvp);  
 
+  const currentUser = useSelector((state: any) => state.user.currentUser)
+  const canInvitePlusOne = pullup?.invitees?.some(
+    (invitee: any) => {
+      const isCurrentUser = String(invitee.inviteeId?._id ?? invitee.inviteeId) === String(currentUser._id)
+      const isDirectInvite = !invitee.extendedBy
+
+      return isCurrentUser && isDirectInvite
+  })
   const handleDeleteConfirm = () => {
     onDelete()
     setShowDeleteModal(false)
@@ -149,8 +158,12 @@ const PullupDetailsForm = ({
           onChange={onRsvp}
         />
 
-        <InviteModal />
-        <InviteButton pullup={pullup} onInvite={onInvite} isGoing={isGoing}/>
+        {canInvitePlusOne && (
+          <div className='inviteActions'>
+          <InviteModal />
+          <InviteButton pullup={pullup} onInvite={onInvite} isGoing={isGoing}/>
+          </div>
+        )}
       </div>
     )}
 

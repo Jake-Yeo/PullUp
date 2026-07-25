@@ -119,6 +119,7 @@
 }
 
 .invite-button {
+  width: 100%;
   background-color: var(--text-secondary);
   border: 2px solid var(--text-secondary);
 }

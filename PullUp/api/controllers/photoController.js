@@ -8,10 +8,8 @@ import {Photo} from "../models/Photo.js";
  */
 export const getPhoto = async (req, res) => {
   try {
-    const { photo_id: photoId } = req.params;
     const ttl = 300;
-
-    const photo = await Photo.findById(photoId);
+    const photo = req.photo;
 
     if (!photo) {
       return res.status(404).json({ error: "Photo not found" });
@@ -34,13 +32,7 @@ export const getPhoto = async (req, res) => {
  */
 export const deletePhoto = async (req, res) => {
   try {
-    const { photo_id: photoId } = req.params;
-
-    const photo = await Photo.findById(photoId).select("fileKey");
-
-    if (!photo) {
-      return res.status(404).json({ error: "Photo not found" });
-    }
+    const photo = req.photo;
 
     await storageService.deleteFile(photo.fileKey);
     await photo.deleteOne();

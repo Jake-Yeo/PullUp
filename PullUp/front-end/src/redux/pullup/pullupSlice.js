@@ -75,9 +75,9 @@ export const getInviteesThunk = createAsyncThunk(
 
 export const createInvitationThunk = createAsyncThunk(
     "pullup/createInvitation",
-    async ({ pullupId, inviteeIds }, thunkAPI) => {
+    async ({ pullupId, invitees }, thunkAPI) => {
         try {
-            await pullupApi.createInvitation(pullupId, inviteeIds);
+            await pullupApi.createInvitation(pullupId, invitees);
             const pullup = await pullupApi.getPullup(pullupId);
             return pullup;
         } catch (error) {

@@ -63,27 +63,6 @@ db.friendrequests.insertMany([
     { _id: request2Id, requesterId: user4Id, requesteeId: user1Id }
 ]);
 
-// Note: This script does not have the capability to add back delete photos on S3. If testing any endpoint that modifies
-// the fileKey on S3, please manually restore the photo
-db.photos.insertMany([{
-    _id : image1Id,
-    creator: user1Id,
-    fileKey: "test_photo1.jpg",
-    reactions: []
-},
-{
-    _id : image2Id,
-    creator: user1Id,
-    fileKey: "test_photo2.jpg",
-    reactions: []
-},
-{
-    _id : image3Id,
-    creator: user1Id,
-    fileKey: "test_photo3.jpg",
-    reactions: []
-}]);
-
 db.pullups.insertMany([{
     _id: pullup1Id,
     title: "Morning Run",
@@ -102,7 +81,7 @@ db.pullups.insertMany([{
         { inviteeId: user1Id, rsvp: false },
         { inviteeId: user3Id, rsvp: true }
     ],
-    photos: [image1Id, image2Id, image3Id]
+    photos: []
 },
 {
     _id: pullup2Id,

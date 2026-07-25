@@ -1,12 +1,17 @@
 import express from 'express';
 import { deletePhoto, getPhoto, updatePhotoReactions } from '../controllers/photoController.js';
-import { validatePhotoId, validateReactionPatchBody } from '../middleware/validators.js';
+import { validatePhotoExists, validatePhotoId, validatePhotoDeletionAuthorized, validateReactionPatchBody, validateToken } from '../middleware/validators.js';
 
 const router = express.Router();
 
 router.use(
     ['/:photo_id'],
-    [validatePhotoId]
+    [validateToken, validatePhotoId, validatePhotoExists]
+);
+
+router.delete(
+    ['/:photo_id'],
+    [validatePhotoDeletionAuthorized]
 );
 
 router.use(
