@@ -48,6 +48,11 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
   const [hasPlusOnes, setHasPlusOnes] = useState(false);
 
   const hasChanged = JSON.stringify(formData) !== JSON.stringify(initialFormData)
+  const requiredFieldsFilled =
+    Boolean(formData.title) &&
+    Boolean(formData.date) &&
+    Boolean(formData.time) &&
+    formData.inviteeIds.length > 0
 
   const handleCancel = () => {
     onCancel?.()
@@ -160,7 +165,7 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
           <Button
             type="submit"
             variant="contained"
-            disabled={isSubmitting || !hasChanged}
+            disabled={isSubmitting || !hasChanged || !requiredFieldsFilled}
             fullWidth
           >
             {isSubmitting ? 'Saving…' : 'Save'}
