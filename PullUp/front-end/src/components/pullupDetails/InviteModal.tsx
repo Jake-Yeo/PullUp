@@ -31,7 +31,7 @@ function InviteModal() {
 
   const { activeModal, closeModal, modalData } = useModal()
   const isOpen = (activeModal === MODALS.INVITE_PLUS_ONE)
-  const pullupId = modalData
+  const { pullupId, hostId } = modalData ?? {}
 
   const [pendingPlusOne, setPendingPlusOne] = useState<string | null>(null)
   const [showReplaceModal, setShowReplaceModal] = useState(false)
@@ -44,10 +44,6 @@ function InviteModal() {
   const userId = useSelector((state: any) => state.user.currentUser?._id)
   const rawFriends = useSelector((state: any) => state.user.currentUser.friends)
 
-  const disabledInviteeIds = pullupInvitees
-    .filter(invitee => (invitee.extendedBy !== userId))
-    .map(invitee => invitee.inviteeId)
-
   const currentPlusOne = useMemo(
     () =>  pullupInvitees.find(invitee => invitee.extendedBy === userId),
     [pullupInvitees, userId]
@@ -56,6 +52,18 @@ function InviteModal() {
   const friends = useMemo(
     () => (isMockApiEnabled() ? MOCK_FRIENDS : normalizeFriends(rawFriends)),
     [rawFriends],
+  )
+
+  const disabledInviteeIds = useMemo(
+    () => [
+      ...new Set([
+        ...pullupInvitees
+          .filter(invitee => (invitee.extendedBy !== userId))
+          .map(invitee => invitee.inviteeId),
+        hostId
+      ].filter((id: string) => Boolean(id))),
+    ],
+    [pullupInvitees, userId, hostId]
   )
 
   useEffect(() => {

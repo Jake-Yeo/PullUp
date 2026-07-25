@@ -60,7 +60,7 @@ Tracked in Linear but **not** required for CPS-20 MVP grading:
 
 | Issue | Feature | Why post-M2 |
 | --- | --- | --- |
-| [CPS-27](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-27/shared-album-upload-reactions-comments-moderation) | Shared album (S3, reactions, comments, flagging) | Backlog; needs S3 + photo routes |
+| [CPS-27](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-27/shared-album-upload-reactions-comments-moderation) | Shared album (S3, reactions, comments, flagging) | **M3:** upload/view/download/delete/react Working |
 | — | Auth0 / JWT on all routes | M2 uses dev mock user |
 | — | System notifications | **Removed from scope** (was struck from CPS-21/CPS-23; not planned) |
 | — | Mutual-friend suggestions | **Removed from scope** (was future onboarding; not planned) |

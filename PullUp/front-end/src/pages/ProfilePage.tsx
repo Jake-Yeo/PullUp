@@ -58,7 +58,7 @@ function ProfilePage() {
       showToast({
         message: 'Unable to update profile: User ID is missing.',
         variant: 'error',
-        autoDismiss: false,
+        autoDismiss: true,
       })
       return;
     }
@@ -75,9 +75,9 @@ function ProfilePage() {
       })
     } catch (error) {
       showToast({
-        message: error ?? 'Something went wrong while updating your profile.',
+        message: 'Something went wrong while updating your profile.',
         variant: 'error',
-        autoDismiss: false,
+        autoDismiss: true,
       })
     } finally {
       setIsSubmitting(false)
@@ -94,11 +94,11 @@ function ProfilePage() {
 
       <div className='profileHeader'>
         <div className="friendCardAvatar friendCardAvatarDefault profilePicture">
-          {displayName ? displayName.charAt(0) : '?'}
+          {reduxUser.name}
         </div>
 
         <div className='userDetails'>
-          <h1>{displayName}</h1>
+          <h1>{reduxUser.name}</h1>
           <h2>{reduxUser?.friends?.length || 0} friends</h2>
         </div>
       </div>
@@ -111,6 +111,13 @@ function ProfilePage() {
           onChange={(event) => setDisplayName(event.target.value)}
           disabled={isSubmitting}
           fullWidth
+          slotProps={{
+            htmlInput: {
+              pattern: "(?!\\s+$)[a-zA-Z\\s.']+",
+              title: "Name can only contain alphanumeric characters, and periods",
+              required: true
+            }
+          }}
         />
       </div>
 
@@ -122,6 +129,13 @@ function ProfilePage() {
           onChange={(event) => setUsername(event.target.value)}
           disabled={isSubmitting}
           fullWidth
+          slotProps={{
+            htmlInput: {
+              pattern: `[a-zA-Z0-9\\._\\-]+`,
+              title: "Username can only contain alphanumeric characters, hyphens, underscore, and periods",
+              required: true
+            }
+          }}
         />
       </div>
 

@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { Pullup } from '../models/Pullup.js';
+import { Photo } from '../models/Photo.js';
 import { storageService } from '../services/s3StorageService.js';
 import User from '../models/User.js';
 import { auth } from 'express-oauth2-jwt-bearer';
@@ -115,8 +116,8 @@ export const validateUploadPhotoBody = async (req, res, next) => {
 }
 
 /**
- * Middleware to check if photo referenced by req.photo_id exists. 
- * If photo_id is valid object id, pass along to next middleware function, otherwise return 400 bad request
+ * Middleware to check if photo_id in request params is a valid object ID. 
+ * If photo_id is valid object id, pass along to next middleware function. Otherwise, return 400 bad request
  */
 export const validatePhotoId = (req, res, next) => {
     const photoId = req.params.photo_id;
@@ -125,6 +126,21 @@ export const validatePhotoId = (req, res, next) => {
     }
 
     next()
+}
+
+/**
+ * Middleware to check if photo referenced by req.photo_id exists. 
+ * If the photo referenced by photo_id exists, pass along to next middleware function. Otherwise, return 404 not found
+ */
+export const validatePhotoExists = async (req, res, next) => {
+    const photo = await Photo.findById(req.params.photo_id).populate('pullup', 'creator');
+    if (!photo) {
+        return res.status(404).json({ error: "Photo not found" });
+    } else {
+        req.photo = photo;
+    }
+    
+    next();
 }
 
 /**
@@ -218,6 +234,38 @@ export const validatePullupOwnership = async (req, res, next) => {
         return res.status(500).json({ error: "Internal server error during ownership verification." });
     }
 };
+
+/**
+ * Middleware to check that the owner of the token's authId is authorized to access the photo.
+ * Requires: validatePhotoExists middleware called first to assert that photo exists
+ */
+export const validatePhotoDeletionAuthorized = async (req, res, next) => {
+    try {
+        const tokenAuthId = req.auth?.payload?.sub;
+        const photo = req.photo;
+
+        if (!tokenAuthId) {
+            return res.status(401).json({ error: "Unauthorized: Invalid or missing token payload." });
+        }
+
+        const user = await User.findOne({ authId: tokenAuthId });
+        if (!user) {
+            return res.status(404).json({ error: "Authenticated user context not found in database." });
+        }
+
+        if (!photo.creator.equals(user._id) && !photo.pullup.creator.equals(user._id)) {
+            return res.status(403).json({ 
+                error: "Forbidden: You are neither the creator of this photo nor the host of the pullup this photo was uploaded to." 
+            });
+        }
+
+        next();
+    } catch (error) {
+        console.error("Photo ownership validation error:", error);
+        return res.status(500).json({ error: "Internal server error during ownership verification." });
+    }
+};
+
 /**
  * Middleware to validate incoming Auth0 Bearer tokens.
  * Automatically throws a 401 Unauthorized if missing, expired, or tampered with.

@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import User from '../../models/User.js';
 import FriendRequest from '../../models/FriendRequest.js';
 import { Pullup } from '../../models/Pullup.js';
+import { Photo } from '../../models/Photo.js';
 
 const id = (hex) => new mongoose.Types.ObjectId(hex);
 
@@ -27,6 +28,7 @@ export async function seedDatabase() {
         User.deleteMany({}),
         Pullup.deleteMany({}),
         FriendRequest.deleteMany({}),
+        Photo.deleteMany({}),
     ]);
 
     const user1Id = id(SEED_IDS.alice);
@@ -127,7 +129,7 @@ export async function seedDatabase() {
                 { inviteeId: user1Id, rsvp: false },
                 { inviteeId: user3Id, rsvp: true },
             ],
-            album: { photos: [] },
+            photos: [],
         },
         {
             _id: id(SEED_IDS.movieNight),
@@ -147,7 +149,7 @@ export async function seedDatabase() {
                 { inviteeId: user3Id, rsvp: true },
                 { inviteeId: user2Id, rsvp: true },
             ],
-            album: { photos: [] },
+            photos: [],
         },
         {
             _id: id(SEED_IDS.studySession),
@@ -160,7 +162,7 @@ export async function seedDatabase() {
                 { inviteeId: user3Id, rsvp: true },
                 { inviteeId: user2Id, rsvp: false },
             ],
-            album: { photos: [] },
+            photos: [],
         },
     ]);
 }

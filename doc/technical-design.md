@@ -157,7 +157,7 @@ Target: **Auth0** (or equivalent) with JWT in the `Authorization` header on API 
 | Technology | Role | Status |
 | --- | --- | --- |
 | **MongoDB** (Atlas Local in Docker) | Users, pullups, friend requests, embedded albums | **Implemented** |
-| **Amazon S3** | Photo object storage; MongoDB stores references | **Planned** |
+| **Amazon S3** | Photo object storage; MongoDB stores references | **Implemented** (presigned upload/download used by album UI) |
 
 ### Map — **Planned**
 

@@ -358,6 +358,7 @@ export const uploadPullupPhoto = async (req, res) => {
         const photo = await Photo.create({
             creator,
             fileKey,
+            pullup : pullup._id
         });
 
         pullup.photos.push(photo._id);

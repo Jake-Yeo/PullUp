@@ -5,11 +5,13 @@ export const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png"];
 
 export default class Photo {
     id: string;
+    creator: string;
     src: string;
     reactions: Reaction[];
 
-    constructor(id: string, src: string, reactions: Reaction[]) {
+    constructor(id: string, creator: string, src: string, reactions: Reaction[]) {
         this.id = id;
+        this.creator = creator;
         this.src = src;
         this.reactions = reactions;
     }

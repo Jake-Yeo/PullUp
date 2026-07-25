@@ -2,6 +2,7 @@ import { useSelector } from 'react-redux'
 import PullupDetailsForm from './PullupDetailsForm'
 import { Drawer } from '@mui/material'
 import { useModal, MODALS } from '../modal/ModalContext'
+import { deletePullup } from '../../api/pullups'
 import { useToast } from '../toast/ToastProvider'
 import { handleRsvpChange } from '../pullup/rsvpHandler'
 
@@ -9,8 +10,7 @@ import './PullupDetailsModal.css'
 
 function PullupDetailsModal() {
   const { showToast } = useToast()
-
-  const {activeModal, modalData, openModal, closeModal} = useModal()
+  const {activeModal, modalData, openModal, closeModal, notifyPullupAction} = useModal()
 
   const isOpen = (activeModal === MODALS.PULLUP_DETAILS)
   const activePullupId = modalData?.pullupId
@@ -56,6 +56,26 @@ function PullupDetailsModal() {
     }
   }
 
+  const handleDelete = async () => {
+    try {
+      await deletePullup(currentPullup._id)
+      notifyPullupAction()
+      closeModal()
+
+      showToast({
+        message: 'Pullup deleted successfully.',
+        variant: 'success',
+        autoDismiss: true,
+      })
+    } catch (err) {
+      showToast({
+        message: 'Something went wrong while deleting the pullup. Try again later.',
+        variant: 'error',
+        autoDismiss: false,
+      })
+    }
+  }
+
   return (
     <Drawer
       className='pullupDrawer'
@@ -67,6 +87,7 @@ function PullupDetailsModal() {
       <PullupDetailsForm
         pullup={currentPullup}
         onEdit={handleEdit}
+        onDelete={handleDelete}
         onInvite={handleInvite}
         onRsvp={handleRsvpClick}
         isHost={isHost}

@@ -17,7 +17,7 @@ export default function AlbumPage() {
         (state: any) => state.user.currentUser,
     );
     const {upcoming, hosted} = useUserPullups(userId);
-    const {title}  = [...upcoming, ...hosted].find((pullup : Pullup) => pullup.id === id);
+    const {isHost, title}  = [...upcoming, ...hosted].find((pullup : Pullup) => pullup.id === id);
     
     const [photos, setPhotos] = useState<GetPhotoResponse[]>([]);
     const {showToast} = useToast();
@@ -43,7 +43,7 @@ export default function AlbumPage() {
         showDeleteToastIfNecessary();
     }, []);
     
-    const photoCards = photos.map(({presignedUrl, id, reactions}) => <PhotoCard key={id} photo={new Photo(id, presignedUrl, reactions)}/>)
+    const photoCards = photos.map(({presignedUrl, id, creator, reactions}) => <PhotoCard key={id} photo={new Photo(id, creator, presignedUrl, reactions)} isHost={isHost}/>)
 
     return (
         <div className='albumPage'>
