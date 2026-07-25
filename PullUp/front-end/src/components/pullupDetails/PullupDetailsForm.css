@@ -99,6 +99,11 @@
   font-weight: 500;
 }
 
+.info-text {
+  flex: 1;
+  min-width: 0;
+}
+
 .description-section p {
   color: var(--text-secondary);
   font-weight: 500;
