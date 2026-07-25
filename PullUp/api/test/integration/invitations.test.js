@@ -9,12 +9,38 @@ setupIntegrationTests();
 const validPullupBody = {
     title: 'Library Study Session',
     description: 'Quiet study at IKB',
-    allowPlusOnes: false,
+    allowPlusOnes: true,
     location: { lat: 49.26, lng: -123.25 },
     creator: SEED_IDS.alice,
     invitees: [SEED_IDS.bob, SEED_IDS.charlie],
     pullupDate: '2026-12-01T18:00:00.000Z',
 };
+
+async function createPullup() {
+    const res = await request(getTestApp())
+        .post('/pullups')
+        .send(validPullupBody)
+        .expect(201);
+
+    return res.body.id;
+}
+
+function inviteeIdsOf(body) {
+    return body.map((invitee) => String(invitee.inviteeId));
+}
+
+/** Invitation ids are only exposed on the pullup document, not the invitations response. */
+async function findInvitationId(pullupId, userId) {
+    const res = await request(getTestApp())
+        .get(`/pullups/${pullupId}`)
+        .expect(200);
+
+    const invitee = res.body.invitees.find(
+        (entry) => String(entry.inviteeId?._id ?? entry.inviteeId) === userId,
+    );
+
+    return invitee?._id;
+}
 
 describe('Pullup Invitations API', () => {
     it('GET /pullups/:id/invitations lists Morning Run invitees', async () => {
@@ -23,42 +49,55 @@ describe('Pullup Invitations API', () => {
             .expect(200);
 
         expect(res.body.length).to.be.at.least(2);
-        const ids = res.body.map((id) => String(id));
+        const ids = inviteeIdsOf(res.body);
         expect(ids).to.include(SEED_IDS.bob);
         expect(ids).to.include(SEED_IDS.charlie);
     });
 
     it('POST /pullups/:id/invitations invites Joe', async () => {
-        const createRes = await request(getTestApp())
-            .post('/pullups')
-            .send(validPullupBody)
-            .expect(201);
-
-        const pullupId = createRes.body.id;
+        const pullupId = await createPullup();
 
         const res = await request(getTestApp())
             .post(`/pullups/${pullupId}/invitations`)
-            .send({ invitee_ids: [SEED_IDS.joe] })
+            .send({ invitees: [{ inviteeId: SEED_IDS.joe }] })
             .expect(201);
 
-        expect(res.body.length).to.equal(1);
-        expect(res.body[0].id).to.be.a('string');
+        expect(inviteeIdsOf(res.body)).to.include(SEED_IDS.joe);
+    });
+
+    it('POST /pullups/:id/invitations records plus-one extendedBy', async () => {
+        const pullupId = await createPullup();
+
+        const res = await request(getTestApp())
+            .post(`/pullups/${pullupId}/invitations`)
+            .send({
+                invitees: [{ inviteeId: SEED_IDS.joe, extendedBy: SEED_IDS.charlie }],
+            })
+            .expect(201);
+
+        const plusOne = res.body.find((invitee) => String(invitee.inviteeId) === SEED_IDS.joe);
+        expect(String(plusOne.extendedBy)).to.equal(SEED_IDS.charlie);
+    });
+
+    it('POST /pullups/:id/invitations rejects invalid invitees payload', async () => {
+        const pullupId = await createPullup();
+
+        await request(getTestApp())
+            .post(`/pullups/${pullupId}/invitations`)
+            .send({ invitees: [] })
+            .expect(400);
     });
 
     it('PATCH invitation RSVP and GET rsvps includes invitee', async () => {
-        const createRes = await request(getTestApp())
-            .post('/pullups')
-            .send(validPullupBody)
-            .expect(201);
+        const pullupId = await createPullup();
 
-        const pullupId = createRes.body.id;
-
-        const inviteRes = await request(getTestApp())
+        await request(getTestApp())
             .post(`/pullups/${pullupId}/invitations`)
-            .send({ invitee_ids: [SEED_IDS.joe] })
+            .send({ invitees: [{ inviteeId: SEED_IDS.joe }] })
             .expect(201);
 
-        const invitationId = inviteRes.body[0].id;
+        const invitationId = await findInvitationId(pullupId, SEED_IDS.joe);
+        expect(invitationId).to.be.a('string');
 
         await request(getTestApp())
             .patch(`/pullups/${pullupId}/invitations/${invitationId}`)
@@ -74,16 +113,11 @@ describe('Pullup Invitations API', () => {
     });
 
     it('PATCH /invitations removes invitees by user_ids', async () => {
-        const createRes = await request(getTestApp())
-            .post('/pullups')
-            .send(validPullupBody)
-            .expect(201);
-
-        const pullupId = createRes.body.id;
+        const pullupId = await createPullup();
 
         await request(getTestApp())
             .post(`/pullups/${pullupId}/invitations`)
-            .send({ invitee_ids: [SEED_IDS.joe] })
+            .send({ invitees: [{ inviteeId: SEED_IDS.joe }] })
             .expect(201);
 
         await request(getTestApp())
@@ -95,8 +129,7 @@ describe('Pullup Invitations API', () => {
             .get(`/pullups/${pullupId}/invitations`)
             .expect(200);
 
-        const ids = invitees.body.map((id) => String(id));
-        expect(ids).to.not.include(SEED_IDS.joe);
+        expect(inviteeIdsOf(invitees.body)).to.not.include(SEED_IDS.joe);
     });
 
     it('returns 403 when Bob deletes Alice pullup', async () => {
