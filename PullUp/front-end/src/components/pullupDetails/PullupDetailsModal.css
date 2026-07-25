@@ -9,3 +9,11 @@
   border-top: var(--item-border);
   border-bottom: var(--item-border);
 }
+
+@media (max-width: 600px) {
+  .pullupDrawer .MuiDrawer-paper {
+    width: min(450px, 65vw);
+    height: 75%;
+    top: 12.5%;
+  }
+}

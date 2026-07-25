@@ -137,3 +137,9 @@
   line-height: normal;
   padding-bottom: 8px;
 }
+
+@media (max-width: 500px) {
+  .attendees-grid {
+    grid-template-columns: 1fr;
+  }
+}
