@@ -116,11 +116,13 @@
   bottom: 0;
   left: 0;
   right: 0;
-  padding: 0 24px 24px 24px;
+  padding: 44px 24px 24px 24px;
 
   display: flex;
   flex-direction: column;
   gap: 8px;
+
+  background: linear-gradient(transparent, white 20%);
 }
 
 .button-row button {
