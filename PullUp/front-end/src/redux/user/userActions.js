@@ -4,7 +4,8 @@ import {
     updateUserThunk,
     getUserThunk,
     deleteUserThunk,
-    getUserViaAuthIdThunk
+    getUserViaAuthIdThunk,
+    doesUsernameExistThunk
 } from "./userSlice";
 
 export const createUser = async (name, username, email, age) => {
@@ -29,6 +30,10 @@ export const doesAuthIdExist = async (authId) => {
 
 export const doesUserIdExist = async (userId) => {
     return await store.dispatch(doesUserIdExistThunk(userId)).unwrap();
+};
+
+export const doesUsernameExist = async (username) => {
+    return await store.dispatch(doesUsernameExistThunk(username)).unwrap();
 };
 
 export const deleteUser = async (userId) => {

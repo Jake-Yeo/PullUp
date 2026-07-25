@@ -80,6 +80,21 @@ export const doesAuthIdExist = async (authId) => {
     return response.json(); // Returns { exists: true } or { exists: false }
 };
 
+export const doesUsernameExist = async (username) => {
+    const response = await secureFetch(`${API_URL}/users/exists/username/${encodeURIComponent(username)}`, {
+        method: "GET",
+        headers: {
+            "Content-Type": "application/json",
+        },
+    });
+
+    if (!response.ok) {
+        await handleError(response, "Failed to check if username exists");
+    }
+
+    return response.json(); // Returns { exists: true } or { exists: false }
+};
+
 export const doesUserIdExist = async (userId) => {
     const response = await secureFetch(`${API_URL}/users/exists/id/${userId}`, {
         method: "GET",

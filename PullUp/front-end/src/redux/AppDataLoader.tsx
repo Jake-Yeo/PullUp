@@ -7,6 +7,7 @@ import { useAuth0 } from "@auth0/auth0-react";
 import { useToast } from "../components/toast/ToastProvider";
 import { useNavigate, useLocation } from "react-router-dom";
 import { setIdTokenGetter } from "../api/secureFetch";
+import { doesAuthIdExist } from "../api/users";
 
 const AppDataLoader = ({ children }: any) => {
     const { isAuthenticated, isLoading, user: auth0User, getIdTokenClaims, logout } = useAuth0();
@@ -28,22 +29,24 @@ const AppDataLoader = ({ children }: any) => {
             try {
                 const claims = await getIdTokenClaims();
                 if (claims?.exp && claims.exp * 1000 < Date.now()) {
-                    
+
                     showToast("Your session has expired. Logging out...");
                     logout({ logoutParams: { returnTo: window.location.origin } });
                     return;
                 }
 
-                const data = await getUserViaAuthId(auth0User?.sub);
+                const existsData = await doesAuthIdExist(auth0User?.sub);
 
-                if (data?.exists === false) {
+                if (existsData?.exists === false) {
                     setIsDataLoaded(true);
                     navigate("/onboarding");
                     return;
                 }
 
-                if (data?.exists === true && data.user) {
-                    const userId = data.user._id;
+                const userData = await getUserViaAuthId(auth0User?.sub);
+
+                if (userData?.exists === true && userData.user) {
+                    const userId = userData.user._id;
 
                     await Promise.all([
                         getFriends(userId),

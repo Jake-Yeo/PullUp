@@ -216,6 +216,23 @@ export const doesUserIdExist = async (req, res) => {
     }
 };
 
+export const doesUsernameExist = async (req, res) => {
+    try {
+        const username = req.params.username || req.query.username;
+
+        if (!username) {
+            return res.status(400).json({ error: "Username is missing from request" });
+        }
+
+        const userExists = await User.exists({ username })
+            .collation({ locale: 'en', strength: 2 });
+
+        return res.status(200).json({ exists: Boolean(userExists) });
+    } catch (error) {
+        return res.status(500).json({ error: error.message });
+    }
+};
+
 export const deleteUser = async (req, res) => {
     try {
         const user_id = req.validatedUserId;

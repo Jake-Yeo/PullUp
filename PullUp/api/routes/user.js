@@ -18,6 +18,9 @@ router.post("/", userController.createUser);
 // GET /users/exists/auth/:auth_id - Check if a user exists by auth_id
 router.get("/exists/auth/:auth_id", userController.doesAuthIdExist);
 
+// GET /users/exists/auth/:auth_id - Check if a user exists by username
+router.get("/exists/username/:username", userController.doesUsernameExist);
+
 // GET /users/exists/id/:user_id - Check if a user exists by user_id
 router.get("/exists/id/:user_id", userController.doesUserIdExist);
 

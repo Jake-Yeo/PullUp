@@ -79,6 +79,18 @@ export const doesUserIdExistThunk = createAsyncThunk(
     }
 );
 
+
+export const doesUsernameExistThunk = createAsyncThunk(
+    "user/doesUsernameExist",
+    async (username, thunkAPI) => {
+        try {
+            return await userApi.doesUsernameExist(username);
+        } catch (error) {
+            return thunkAPI.rejectWithValue(error.message);
+        }
+    }
+);
+
 const userSlice = createSlice({
     name: "user",
     initialState: {

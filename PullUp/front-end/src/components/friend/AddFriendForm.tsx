@@ -6,48 +6,84 @@ import { sendFriendRequest } from "../../redux/friend/friendActions.js"
 import { useSelector } from "react-redux"
 import { useToast } from "../toast/ToastProvider.js"
 import '../createPullup/ModalForm.css'
+import { doesUsernameExist } from "../../redux/user/userActions.js"
 
 interface AddFriendFormProps {
     handleClose: () => void;
 }
 
 const AddFriendForm = ({ handleClose }: AddFriendFormProps) => {
-    const userId = useSelector((state: any) => state.user.currentUser._id)
+    const currentUser = useSelector((state: any) => state.user.currentUser)
+    const userId = currentUser?._id
+    const currentUsername = currentUser?.username
+
     const [username, setUsername] = useState('')
     const [submitting, setSubmitting] = useState(false)
     const { showToast } = useToast()
 
-    // Disables "Enter" key from submitting the form when pressing it in the text field
-    const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-        event.preventDefault()
-    }
+    const handleSendRequest = async () => {
+        const trimmedUsername = username.trim()
+        if (!trimmedUsername) return
 
-    const handleSendRequest = () => {
-        if (!username.trim()) return
+        if (currentUsername && trimmedUsername.toLowerCase() === currentUsername.toLowerCase()) {
+            showToast({
+                message: "You can't send a friend request to yourself.",
+                variant: 'error',
+                autoDismiss: true,
+            })
+            return
+        }
 
         setSubmitting(true)
-        sendFriendRequest(userId, username)
-            .then(() => {
-                setUsername('')
+
+        try {
+            const data = await doesUsernameExist(trimmedUsername)
+
+            if (!data) {
                 showToast({
-                    message: 'Friend request sent!',
-                    variant: 'success',
-                    autoDismiss: true,
-                })
-                handleClose()
-            })
-            .catch((error) => {
-                const message = typeof error === 'string' ? error : error?.message
-                console.error('Failed to send friend request:', message)
-                showToast({
-                    message: message || 'Failed to send friend request.',
+                    message: 'Could not verify username. Please try again.',
                     variant: 'error',
                     autoDismiss: true,
                 })
-            })
-            .finally(() => {
                 setSubmitting(false)
+                return
+            }
+
+            if (!data.exists) {
+                showToast({
+                    message: `User "${trimmedUsername}" does not exist.`,
+                    variant: 'error',
+                    autoDismiss: true,
+                })
+                setSubmitting(false)
+                return
+            }
+
+            await sendFriendRequest(userId, trimmedUsername)
+
+            setUsername('')
+            showToast({
+                message: 'Friend request sent!',
+                variant: 'success',
+                autoDismiss: true,
             })
+            handleClose()
+        } catch (error: any) {
+            const message = typeof error === 'string' ? error : error?.message
+            console.error('Failed to send friend request:', message)
+            showToast({
+                message: message || 'Failed to send friend request.',
+                variant: 'error',
+                autoDismiss: true,
+            })
+        } finally {
+            setSubmitting(false)
+        }
+    }
+
+    const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+        event.preventDefault()
+        handleSendRequest()
     }
 
     return (
@@ -81,9 +117,8 @@ const AddFriendForm = ({ handleClose }: AddFriendFormProps) => {
                     Close
                 </Button>
                 <Button
-                    type="button"
+                    type="submit"
                     variant="contained"
-                    onClick={handleSendRequest}
                     disabled={submitting || !username.trim()}
                 >
                     {submitting ? 'Sending…' : 'Send Request'}
