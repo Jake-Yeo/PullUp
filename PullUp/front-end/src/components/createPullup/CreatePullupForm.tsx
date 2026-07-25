@@ -9,6 +9,7 @@ import { useEffect, useMemo } from 'react'
 import { useState } from 'react'
 import { useSelector } from 'react-redux'
 import { useToast } from '../toast/ToastProvider'
+import { useModal, MODALS } from '../modal/ModalContext'
 
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -44,6 +45,8 @@ interface CreatePullupFormProps {
 
 function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
   const { showToast } = useToast()
+  const { openModal, notifyPullupAction } = useModal()
+
   const [formData, setFormData] = useState<PullupFormData>({
     title: '',
     date: '',
@@ -115,7 +118,7 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
     setIsSubmitting(true)
 
     try {
-      await createPullup({
+      const createdPullup = await createPullup({
         title: formData.title,
         dateTime: validation.dateTime,
         location: formData.location,
@@ -124,13 +127,19 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
         inviteeIds: formData.inviteeIds,
         creatorId: userId,
       })
-
+      
       onSuccess?.()
+
       showToast({
         message: 'Pullup created successfully.',
         variant: 'success',
         autoDismiss: true,
       })
+
+      openModal(MODALS.PULLUP_DETAILS, {
+        pullupId: createdPullup.id,
+      })
+
     } catch (error : any) {
       if (error instanceof CreatePullupError && error.field) {
         setFieldErrors({ [error.field]: error.message })

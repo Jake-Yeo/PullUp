@@ -34,10 +34,10 @@ const PullupDetailsForm = ({
   isHost,
   isGoing,
 } : PullupDetailsFormProps) => {
+  const [showDeleteModal, setShowDeleteModal] = useState(false)
+  const currentUser = useSelector((state: any) => state.user.currentUser)
 
   if (!pullup) return <div className="pullup-details-container">Loading...</div>;
-
-  const [showDeleteModal, setShowDeleteModal] = useState(false)
 
   const dateObject = new Date(pullup.pullupDate || Date.now());
   const formattedDate = dateObject.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
@@ -51,7 +51,6 @@ const PullupDetailsForm = ({
     ? pullup.invitees
     : pullup.invitees?.filter((i : any) => i.rsvp);  
 
-  const currentUser = useSelector((state: any) => state.user.currentUser)
   const canInvitePlusOne = pullup?.invitees?.some(
     (invitee: any) => {
       const isCurrentUser = String(invitee.inviteeId?._id ?? invitee.inviteeId) === String(currentUser._id)
@@ -59,11 +58,12 @@ const PullupDetailsForm = ({
 
       return isCurrentUser && isDirectInvite
   })
+
   const handleDeleteConfirm = () => {
     onDelete()
     setShowDeleteModal(false)
   }
-  
+
   return (
     <div className="pullup-details-container">
       <div className="pullup-header">
