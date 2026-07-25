@@ -47,7 +47,7 @@ const PullupDetailsForm = ({
       const isCurrentUser = String(invitee.inviteeId?._id ?? invitee.inviteeId) === String(currentUser._id)
       const isDirectInvite = !invitee.extendedBy
 
-      return isCurrentUser && isDirectInvite
+      return isCurrentUser && isDirectInvite && !isHost
   })
 
   return (
@@ -129,21 +129,18 @@ const PullupDetailsForm = ({
       </div>
     )}
 
-    {!isHost && (
-      <div className="button-row">
-        <RsvpButton
-          isGoing={isGoing}
-          onChange={onRsvp}
-        />
-
-        {canInvitePlusOne && (
-          <div className='inviteActions'>
-          <InviteModal />
-          <InviteButton pullup={pullup} onInvite={onInvite} isGoing={isGoing}/>
-          </div>
-        )}
-      </div>
-    )}
+    <div className="button-row">
+      <RsvpButton
+        isGoing={isGoing}
+        onChange={onRsvp}
+      />
+      {canInvitePlusOne && (
+        <div className='inviteActions'>
+        <InviteModal />
+        <InviteButton pullup={pullup} onInvite={onInvite} isGoing={isGoing}/>
+        </div>
+      )}
+    </div>
   </div>
   );
 };
