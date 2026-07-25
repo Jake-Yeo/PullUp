@@ -5,8 +5,10 @@ import { secureFetch } from './secureFetch'
  * Sends structured PullupLocation on create/update when coordinates are present.
  */
 import { hasCoordinates, type PullupLocation } from '../lib/locationTypes'
+import type { InviteePayload } from '../lib/inviteeTypes'
 
 export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000'
+
 
 const handleError = async (response: Response, backupResponse: string) => {
   try {
@@ -99,7 +101,7 @@ export const getRsvps = async (pullupId: string) => {
   return response.json()
 }
 
-export const getInvitees = async (pullupId: string) => {
+export const getInvitees = async (pullupId: string): Promise<InviteePayload[]> => {
   const response = await secureFetch(`${API_URL}/pullups/${pullupId}/invitations`, {
     method: 'GET',
     headers: {
@@ -110,13 +112,13 @@ export const getInvitees = async (pullupId: string) => {
   return response.json()
 }
 
-export const createInvitation = async (pullupId: string, inviteeIds: string[]) => {
+export const createInvitation = async (pullupId: string, invitees: InviteePayload[]) => {
   const response = await secureFetch(`${API_URL}/pullups/${pullupId}/invitations`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ invitee_ids: inviteeIds }),
+    body: JSON.stringify({ invitees }),
   })
   if (!response.ok) await handleError(response, 'Failed to create invitation')
   return response.json()
@@ -155,7 +157,9 @@ export const updateInvitations = async (
   const removedInvitees = originalInviteeIds.filter((id) => !updatedInviteeIds.includes(id))
 
   if (addedInvitees.length > 0) {
-    await createInvitation(pullupId, addedInvitees)
+    await createInvitation(pullupId, addedInvitees.map(id => ({
+      inviteeId: id,
+    })))
   }
   if (removedInvitees.length > 0) {
     await removeInvitations(pullupId, removedInvitees)

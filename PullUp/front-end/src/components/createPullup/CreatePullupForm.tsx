@@ -140,7 +140,7 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
       showToast({
         message: error.message ?? 'Something went wrong while creating the pullup.',
         variant: 'error',
-        autoDismiss: false,
+        autoDismiss: true,
       })
     } finally {
       setIsSubmitting(false)

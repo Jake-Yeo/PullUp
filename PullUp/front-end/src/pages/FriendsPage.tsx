@@ -35,7 +35,9 @@ function FriendsPage() {
       <div className='newSection myCircles'>
         <div className='header'>
           <h1>My Circles</h1>
-          <CreateCircleButton label="Create Circle" />
+          <CreateCircleButton label="Create Circle" 
+          isDisabled={friends.length < 2}
+          />
         </div>
 
         <div className="circlesContainer">

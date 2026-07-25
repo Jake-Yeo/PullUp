@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, Link } from 'react-router-dom'
 import { ModalProvider } from './components/modal/ModalContext'
 
 import AppLayout from './components/layout/AppLayout'
@@ -29,6 +29,7 @@ import './App.css'
 import OnboardingPage from './pages/OnboardingPage'
 import DeletePhotoDialogModal from './components/album/DeletePhotoDialogModal'
 import PhotoModal from './components/album/PhotoModal'
+import NotFoundPage from './pages/NotFoundPage'
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth0();
@@ -70,6 +71,7 @@ function App() {
             <Route path="map" element={<MapsPage />} />
             <Route path="profile" element={<ProfilePage />} />
           </Route>
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
 
           <ManageFriendModal />

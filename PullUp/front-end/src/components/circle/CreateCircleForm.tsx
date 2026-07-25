@@ -46,7 +46,7 @@ const CreateCircleForm = ({ handleClose }: CreateCircleFormProps) => {
   }
 
   const friends = useMemo(
-    () => (isMockApiEnabled() ? MOCK_FRIENDS : normalizeFriends(rawFriends)),
+    () => (normalizeFriends(rawFriends)),
     [rawFriends],
   )
 
