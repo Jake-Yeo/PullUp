@@ -10,15 +10,21 @@ import Photo from '../utils/album/Photo';
 
 import './AlbumPage.css';
 import UploadPhotoButton from '../components/album/UploadPhotoButton';
+import NotFound from '../components/album/NotFound';
 
 export default function AlbumPage() {
     const { id } = useParams();
     const { _id: userId} = useSelector(
         (state: any) => state.user.currentUser,
     );
-    const {upcoming, hosted} = useUserPullups(userId);
-    const {isHost, title}  = [...upcoming, ...hosted].find((pullup : Pullup) => pullup.id === id);
     
+    const {upcoming, hosted} = useUserPullups(userId);
+    const pullup : Pullup | undefined  = [...upcoming, ...hosted].find((pullup : Pullup) => pullup.id === id);
+    if (!pullup) {
+        return <NotFound/>
+    }
+
+    const {isHost, title} = pullup
     const [photos, setPhotos] = useState<GetPhotoResponse[]>([]);
     const {showToast} = useToast();
     useEffect(() => {
