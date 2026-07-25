@@ -11,9 +11,10 @@
 }
 
 .pullupLocationMapAddress {
-  margin: 8px 0 4px;
+  margin: 8px 0 0;
   font-size: 14px;
   color: inherit;
+  line-height: 1.2;
 }
 
 .pullupLocationMapLink {
