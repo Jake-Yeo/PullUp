@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import User from "../models/User.js";
 import FriendRequest from '../models/FriendRequest.js';
 import { Pullup } from '../models/Pullup.js';
+import { filterVisibleInvitees } from '../utils/filterRsvps.js';
 
 export const createUser = async (req, res) => {
     try {
@@ -230,7 +231,9 @@ export const getUserRsvps = async (req, res) => {
                 .sort({ pullupDate: 1 })
                 .populate("creator", "name")
                 .populate("invitees.inviteeId", "name");
-            return res.status(200).json(pullups);
+
+            const filteredPullups = filterVisibleInvitees(user_id, pullups)
+            return res.status(200).json(filteredPullups);
         }
 
         if (type === "hosted") {
@@ -250,7 +253,9 @@ export const getUserRsvps = async (req, res) => {
             })
                 .populate("creator", "name")
                 .populate("invitees.inviteeId", "name");
-            return res.status(200).json(pullups);
+
+            const filteredPullups = filterVisibleInvitees(user_id, pullups)
+            return res.status(200).json(filteredPullups);
         }
 
         const pullups = await Pullup.find({
@@ -261,7 +266,9 @@ export const getUserRsvps = async (req, res) => {
         })
             .populate("creator", "name")
             .populate("invitees.inviteeId", "name");
-        return res.status(200).json(pullups);
+        
+        const filteredPullups = filterVisibleInvitees(user_id, pullups)
+        return res.status(200).json(filteredPullups);
     } catch (error) {
         res.status(500).json({ error: error.message });
     }

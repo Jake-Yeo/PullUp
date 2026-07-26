@@ -46,11 +46,6 @@ const PullupDetailsForm = ({
   const locationString = formatLocationLabel(pullup.location);
   const showMap = hasCoordinates(pullup.location);
 
-  // Filter attendees: host sees all, others see only RSVP'd
-  const displayAttendees = isHost
-    ? pullup.invitees
-    : pullup.invitees?.filter((i : any) => i.rsvp);  
-
   const canInvitePlusOne = !isHost && pullup?.invitees?.some(
     (invitee: any) => {
       const isCurrentUser = String(invitee.inviteeId?._id ?? invitee.inviteeId) === String(currentUser._id)
@@ -92,7 +87,7 @@ const PullupDetailsForm = ({
       <div className="pullup-section attendees-section">
         <h2>Attendees</h2>
         <div className="attendees-grid">
-          {displayAttendees && displayAttendees.map((inviteeObj : any, index: number) => {
+          {pullup.invitees?.map((inviteeObj : any, index: number) => {
             const user = inviteeObj.inviteeId;
             if (!user) return null;
             return (
