@@ -14,6 +14,7 @@ interface AttendeeIconProps {
 }
 
 function AttendeeIcons({ attendees = [] }: AttendeeIconProps) {
+  // Filter out users who haven't RSVP'd for host's pullup
   const rsvpdAttendees = attendees.filter(attendee => attendee.hasRsvpd)
 
   if (rsvpdAttendees.length === 0) {
