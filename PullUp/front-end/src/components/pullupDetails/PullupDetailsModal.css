@@ -14,12 +14,6 @@
   border-bottom: var(--item-border);
 }
 
-.pullupDrawerContent {
-  height: 100%;
-  overflow-y: auto;
-  padding-bottom: 75%;
-}
-
 @media (max-width: 600px) {
   .pullupDrawer .MuiDrawer-paper {
     width: min(450px, 65vw);

@@ -4,6 +4,12 @@
   min-height: 100%;
 }
 
+.pullupDrawerContent {
+  height: 100%;
+  overflow-y: auto;
+  padding-bottom: 45%;
+}
+
 .pullup-section {
   margin-bottom: 24px;
 }
@@ -150,8 +156,23 @@
   padding-bottom: 8px;
 }
 
+@media (max-width: 600px) {
+  .pullupDrawerContent {
+    padding-bottom: 55%;
+  }
+}
+
 @media (max-width: 500px) {
+  .pullupDrawerContent {
+    padding-bottom: 60%;
+  }
   .attendees-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 400px) {
+  .pullupDrawerContent {
+    padding-bottom: 70%;
   }
 }

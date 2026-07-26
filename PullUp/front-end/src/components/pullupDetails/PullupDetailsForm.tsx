@@ -65,7 +65,7 @@ const PullupDetailsForm = ({
   }
 
   return (
-    <div className="pullup-details-container">
+    <div className="pullup-details-container pullupDrawerContent">
       <div className="pullup-header">
         <div className='pullup-title-row'>
           <h1 className='pullup-title'>{pullup.title || "Untitled Pullup"}</h1>

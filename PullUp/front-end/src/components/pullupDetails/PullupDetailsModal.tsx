@@ -67,20 +67,18 @@ function PullupDetailsModal() {
       open={isOpen}
       onClose={closeModal}
     >
-      <div className='pullupDrawerContent'>
-        <PullupDetailsForm
-          pullup={currentPullup}
-          onEdit={handleEdit}
-          onDelete={handleDelete}
-          onInvite={handleInvite}
-          onRsvp={async (nextRsvpd) => {
-            if (!currentPullup || !currentUser._id) return
-            await updateUserRsvp(currentUser._id, currentPullup._id, nextRsvpd ? 'accept' : 'reject')
-          }}
-          isHost={isHost}
-          isGoing={rsvpdToCurrentPullup}
-        />
-      </div>
+      <PullupDetailsForm
+        pullup={currentPullup}
+        onEdit={handleEdit}
+        onDelete={handleDelete}
+        onInvite={handleInvite}
+        onRsvp={async (nextRsvpd) => {
+          if (!currentPullup || !currentUser._id) return
+          await updateUserRsvp(currentUser._id, currentPullup._id, nextRsvpd ? 'accept' : 'reject')
+        }}
+        isHost={isHost}
+        isGoing={rsvpdToCurrentPullup}
+      />
     </Drawer>
   )
 }

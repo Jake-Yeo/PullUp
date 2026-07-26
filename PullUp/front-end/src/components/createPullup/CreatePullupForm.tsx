@@ -45,7 +45,7 @@ interface CreatePullupFormProps {
 
 function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
   const { showToast } = useToast()
-  const { openModal, notifyPullupAction } = useModal()
+  const { openModal } = useModal()
 
   const [formData, setFormData] = useState<PullupFormData>({
     title: '',
