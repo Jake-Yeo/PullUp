@@ -17,8 +17,8 @@ export const createUser = async (req, res) => {
             return res.status(400).json({ error: "Authentication token missing" });
         }
 
-        const nameRegex = /^(?!\s+$)[a-zA-Z\s.']{1,50}$$/;
-        const usernameRegex = /^[a-zA-Z0-9_.-]{1,50}$$/;
+        const nameRegex = /^(?!\s+$)[a-zA-Z\s.']{1,50}$/;
+        const usernameRegex = /^[a-zA-Z0-9_.-]{1,50}$/;
 
         if (!name || !nameRegex.test(name)) {
             return res.status(400).json({
@@ -77,7 +77,7 @@ export const updateUser = async (req, res) => {
         if (name !== undefined) {
             update.name = name;
 
-            const nameRegex = /^(?!\s+$)[a-zA-Z\s.']{1,50}$$/;
+            const nameRegex = /^(?!\s+$)[a-zA-Z\s.']{1,50}$/;
 
             if (!name || !nameRegex.test(name)) {
                 return res.status(400).json({
@@ -89,7 +89,7 @@ export const updateUser = async (req, res) => {
         if (username !== undefined) {
             update.username = username;
 
-            const usernameRegex = /^[a-zA-Z0-9_.-]{1,50}$$/;
+            const usernameRegex = /^[a-zA-Z0-9_.-]{1,50}$/;
 
             if (!username || !usernameRegex.test(username)) {
                 return res.status(400).json({
