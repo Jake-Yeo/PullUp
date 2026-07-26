@@ -55,7 +55,7 @@ const ManageFriendForm = ({ handleClose, friendId, friendName, friendUsername }:
   const handleRemoveClick = () => {
     openModal('removeFriend', {
       friendId,
-      friendName,
+      friendUsername,
     })
   }
 
