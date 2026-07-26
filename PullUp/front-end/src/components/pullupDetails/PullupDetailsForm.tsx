@@ -42,12 +42,12 @@ const PullupDetailsForm = ({
     : pullup.invitees?.filter((i : any) => i.rsvp);
 
   const currentUser = useSelector((state: any) => state.user.currentUser)
-  const canInvitePlusOne = pullup?.invitees?.some(
+  const canInvitePlusOne = !isHost && pullup?.invitees?.some(
     (invitee: any) => {
       const isCurrentUser = String(invitee.inviteeId?._id ?? invitee.inviteeId) === String(currentUser._id)
       const isDirectInvite = !invitee.extendedBy
 
-      return isCurrentUser && isDirectInvite && !isHost
+      return isCurrentUser && isDirectInvite 
   })
 
   return (
