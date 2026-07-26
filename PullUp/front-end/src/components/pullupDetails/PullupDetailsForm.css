@@ -20,22 +20,28 @@
   line-height: 1;
 }
 
-.edit-button-icon {
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding-left: 16px;
+.pullup-title-row {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  border-radius: 50%;
-  transition: background-color 0.2s, color 0.2s;
+  justify-content: space-between;
+  align-items: flex-start;
 }
 
-.edit-button-icon:hover {
-  background-color: #f1f2f4;
-  color: #1a1a1a;
+.hostActions {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.hostActions button {
+  display: flex;
+  padding: 0;
+  background: none;
+  border: none;
+}
+
+.hostActions img {
+  width: 20px;
+  aspect-ratio: 1 / 1;
 }
 
 .attendees-grid {
@@ -123,4 +129,11 @@
   border: 2px solid #CCCCCC;
   color: var(--text-secondary);
   cursor: default;
+}
+
+.confirmationMsg {
+  color: var(--text-primary);
+  font-size: var(--h2-font-size);
+  line-height: normal;
+  padding-bottom: 8px;
 }
