@@ -30,10 +30,6 @@ function PullupDetailsModal() {
   const creatorId = String(currentPullup?.creator?._id ?? currentPullup?.creator ?? '')
   const isHost = creatorId !== '' && creatorId === String(currentUser?._id ?? '')
 
-  const handleInviteFriend = () => {
-    // TODO: Connect this to the invite friend modal
-  }
-
   const handleEdit = () => {
     openModal(MODALS.EDIT_PULLUP, {
       pullupId: currentPullup._id,
@@ -71,7 +67,6 @@ function PullupDetailsModal() {
       open={isOpen}
       onClose={closeModal}
     >
-
       <PullupDetailsForm
         pullup={currentPullup}
         onEdit={handleEdit}
@@ -84,7 +79,6 @@ function PullupDetailsModal() {
         isHost={isHost}
         isGoing={rsvpdToCurrentPullup}
       />
-
     </Drawer>
   )
 }
