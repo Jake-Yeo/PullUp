@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useModal } from '../modal/ModalContext.js'
+import { useSelector } from 'react-redux'
 
 import Popover from '@mui/material/Popover'
 import Box from '@mui/material/Box'
@@ -15,13 +16,16 @@ import './Circle.css'
 interface CircleProps {
     name: string;
     id: string;
-    members: any[];
     img?: string; // TODO: Update when caller passes in img prop
 }
 
-const Circle = ({ id, name, img, members }: CircleProps) => {
+const Circle = ({ id, name, img }: CircleProps) => {
     const { openModal } = useModal()
     const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null)
+    const circle = useSelector((state: any) =>
+        state.user.currentUser.socialCircles.find((c: any) => c._id === id)
+    )
+    const members = circle?.members ?? []
     const membersOpen = Boolean(anchorEl)
 
     const handleMouseEnter = (event: React.MouseEvent<HTMLElement>) => {
@@ -80,7 +84,7 @@ const Circle = ({ id, name, img, members }: CircleProps) => {
             >
                 <Box sx={{ width: 220, maxHeight: 240, overflowY: 'auto' }}>
                     <List dense>
-                        {members.map((member) => (
+                        {members.map((member: any) => (
                             <ListItem key={String(member._id)}>
                                 <ListItemText primary={member.name} />
                             </ListItem>
