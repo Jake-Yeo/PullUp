@@ -60,7 +60,7 @@ function PullupCard({
       role={onClick ? 'button' : undefined}
       tabIndex={onClick ? 0 : undefined}
     >
-      <img className="pullupImg" src={coverPhoto} alt="" />
+      <img className="pullupImg" src={coverPhoto} crossOrigin='anonymous'/>
 
       <div className="pullupDetails">
         <h2 className='pullupTitle'>{title}</h2>

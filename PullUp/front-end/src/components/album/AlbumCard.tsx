@@ -40,7 +40,7 @@ const AlbumCard = ({isHost, title, date, pullupId} : AlbumCardProps) => {
   }
   return (
     <div className='albumCard' onClick={onClickHandler}>
-        <img className='albumImg' src={coverPhoto} />
+        <img className='albumImg' src={coverPhoto} crossOrigin='anonymous'/>
         <div className='albumDetails'>
           <h2>{title}</h2>
           <p>{date}{isHost ? `\t•\t 👑` : ''}  </p>
