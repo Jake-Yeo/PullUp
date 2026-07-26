@@ -41,15 +41,6 @@ function PullupDetailsModal() {
   }
 
   const handleRsvpClick = async (nextRsvpd: boolean) => {
-    if (!currentPullup) {
-      showToast({
-        message: "This pullup is no longer available.",
-        variant: 'error',
-        autoDismiss: true,
-      });
-      return
-    }
-
     try {
       await handleRsvpChange(currentUser._id, currentPullup._id, nextRsvpd)
     } catch (err) {
