@@ -111,3 +111,10 @@ export const updateReaction = async (photoId: string, payload: UpdateReactionPay
   if (!response.ok) await handleError(response, 'Failed to update reaction')
   return response.json()
 }
+
+export const fetchPullupCoverPhoto = async (pullupId: string, setCoverPhoto: React.Dispatch<React.SetStateAction<string>>) => {
+  const photos : GetPhotoResponse[] = await getPullupPhotos(pullupId);
+  if (photos.length > 0) {
+    setCoverPhoto(photos[0].presignedUrl);
+  }
+}
