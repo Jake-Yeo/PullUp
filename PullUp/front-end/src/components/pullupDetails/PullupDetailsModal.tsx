@@ -81,7 +81,6 @@ function PullupDetailsModal() {
       open={isOpen}
       onClose={closeModal}
     >
-
       <PullupDetailsForm
         pullup={currentPullup}
         onEdit={handleEdit}
@@ -91,7 +90,6 @@ function PullupDetailsModal() {
         isHost={isHost}
         isGoing={rsvpdToCurrentPullup}
       />
-
     </Drawer>
   )
 }

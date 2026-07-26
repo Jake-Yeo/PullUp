@@ -7,6 +7,7 @@ import { fetchPullupCoverPhoto } from '../../api/photo'
 
 import placeholder from '../../assets/placeholder.png'  // TODO: replace with actual images
 import AttendeeIcons from './AttendeeIcons'
+import HostIcon from '../../assets/icons/host.svg'
 
 import './PullupCard.css'
 import '../Button.css'
@@ -82,7 +83,14 @@ function PullupCard({
       <img className="pullupImg" src={coverPhoto} crossOrigin='anonymous'/>
 
       <div className="pullupDetails">
-        <h2 className='pullupTitle'>{title}</h2>
+        <div className='cardHeader'>
+          <h2 className='pullupTitle'>{title}</h2>
+
+          {isHost && (
+            <img className='hostIcon' src={HostIcon}/>
+          )}
+        </div>
+        
         <p className='pullupLocation'>{locationLabel}</p>
         <p>{date}  •  {time}</p>
 
