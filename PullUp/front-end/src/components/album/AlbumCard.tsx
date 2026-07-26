@@ -3,6 +3,7 @@ import placeholder2 from '../../assets/placeholder2.png'
 import { useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { fetchPullupCoverPhoto } from '../../api/photo';
+import HostIcon from '../../assets/icons/host.svg'
 
 import './AlbumCard.css'
 
@@ -42,8 +43,14 @@ const AlbumCard = ({isHost, title, date, pullupId} : AlbumCardProps) => {
     <div className='albumCard' onClick={onClickHandler}>
         <img className='albumImg' src={coverPhoto} crossOrigin='anonymous'/>
         <div className='albumDetails'>
-          <h2>{title}</h2>
-          <p>{date}{isHost ? `\t•\t 👑` : ''}  </p>
+          <div className='albumCardHeader'>
+            <h2>{title}</h2>
+            {isHost && (
+              <img className='albumHostIcon' src={HostIcon}/>
+            )}
+          </div>
+          
+          <p>{date}</p>
           {/* <p className='timeRemaining'>{getTimeRemainingString(daysTillExpiry)}</p> */}
         </div>
     </div>

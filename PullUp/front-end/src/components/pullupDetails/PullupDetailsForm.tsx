@@ -51,12 +51,12 @@ const PullupDetailsForm = ({
     ? pullup.invitees
     : pullup.invitees?.filter((i : any) => i.rsvp);  
 
-  const canInvitePlusOne = pullup?.invitees?.some(
+  const canInvitePlusOne = !isHost && pullup?.invitees?.some(
     (invitee: any) => {
       const isCurrentUser = String(invitee.inviteeId?._id ?? invitee.inviteeId) === String(currentUser._id)
       const isDirectInvite = !invitee.extendedBy
 
-      return isCurrentUser && isDirectInvite
+      return isCurrentUser && isDirectInvite 
   })
 
   const handleDeleteConfirm = () => {
@@ -151,21 +151,18 @@ const PullupDetailsForm = ({
       </div>
     )}
 
-    {!isHost && (
-      <div className="button-row">
-        <RsvpButton
-          isGoing={isGoing}
-          onChange={onRsvp}
-        />
-
-        {canInvitePlusOne && (
-          <div className='inviteActions'>
-          <InviteModal />
-          <InviteButton pullup={pullup} onInvite={onInvite} isGoing={isGoing}/>
-          </div>
-        )}
-      </div>
-    )}
+    <div className="button-row">
+      <RsvpButton
+        isGoing={isGoing}
+        onChange={onRsvp}
+      />
+      {canInvitePlusOne && (
+        <div className='inviteActions'>
+        <InviteModal />
+        <InviteButton pullup={pullup} onInvite={onInvite} isGoing={isGoing}/>
+        </div>
+      )}
+    </div>
 
     <AppModal
       isOpen={showDeleteModal}
