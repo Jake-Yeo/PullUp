@@ -35,7 +35,9 @@ function FriendsPage() {
       <div className='newSection myCircles'>
         <div className='header'>
           <h1>My Circles</h1>
-          <CreateCircleButton label="Create Circle" />
+          <CreateCircleButton label="Create Circle" 
+          isDisabled={friends.length < 2}
+          />
         </div>
 
         <div className="circlesContainer">
@@ -43,7 +45,7 @@ function FriendsPage() {
             <p className='emptyMsg'>No circles created</p>
             :
             circles.map((circle: any) => (
-              <Circle key={circle._id} name={circle.name} id={circle._id} members={circle.members} /> // TODO: Update interface in Circle.tsx when adding img prop
+              <Circle key={circle._id} name={circle.name} id={circle._id} /> // TODO: Update interface in Circle.tsx when adding img prop
             ))}
         </div>
       </div>

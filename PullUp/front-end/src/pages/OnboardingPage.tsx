@@ -108,6 +108,8 @@ const OnboardingPage = () => {
                             value={formData.name}
                             onChange={handleChange}
                             required
+                            pattern="(?!\s+$)[a-zA-Z\s.']+"
+                            title="Name can only contain alphanumeric characters, and periods"
                         />
                     </div>
 
@@ -121,6 +123,8 @@ const OnboardingPage = () => {
                             value={formData.username}
                             onChange={handleChange}
                             required
+                            pattern="[a-zA-Z0-9\._\-]+"
+                            title="Username can only contain alphanumeric characters, hyphens, underscore, and periods"
                         />
                     </div>
 

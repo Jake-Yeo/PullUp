@@ -62,6 +62,14 @@
   font-size: 16px;
 }
 
+.actionBtn:disabled {
+  opacity: 0.4;
+
+  &:hover {
+    transform: none;
+  }
+}
+
 .actionBtn:hover,
 .reactionBtn:hover {
   transform: scale(1.2);

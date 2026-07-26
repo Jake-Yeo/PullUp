@@ -86,6 +86,11 @@ function PullupEditor({
           multiline
           minRows={3}
           maxRows={3}
+          slotProps={{
+            htmlInput: {
+              maxLength: 500
+            }
+          }}
           fullWidth
         />
       </div>
@@ -111,10 +116,8 @@ function PullupEditor({
         <div className='pullupField pullupDate'>
           <h2>Date *</h2>
           <DatePicker
-            // value={date ? dayjs(date) : null}
             value={selectedDate}
             onChange={(newValue) =>
-              // setDate(newValue ? formatForDateInput(newValue.toDate()) : '')
               setFormData((prev) => ({
                 ...prev,
                 date: newValue ? formatForDateInput(newValue.toDate()) : '',
@@ -141,7 +144,6 @@ function PullupEditor({
           <TimePicker
             value={selectedTime?.isValid() ? selectedTime : null}
             onChange={(newValue) =>
-              // setTime(newValue ? formatForTimeInput(newValue.toDate()) : '')
               setFormData((prev) => ({
                 ...prev,
                 time: newValue ? formatForTimeInput(newValue.toDate()) : '',
@@ -183,7 +185,6 @@ function PullupEditor({
               }))
             }
             error={fieldErrors.invitees}
-            // onAddClick={() => setStep('invitees')}
             onAddClick={onEditInvitees}
           />
         </Box>
@@ -195,7 +196,7 @@ function PullupEditor({
               <Checkbox
                 id="pullup-plus-one"
                 checked={formData.plusOneAllowed}
-                onChange={(event) => //setPlusOneAllowed(event.target.checked)
+                onChange={(event) =>
                   setFormData((prev) => ({
                     ...prev,
                     plusOneAllowed: event.target.checked,

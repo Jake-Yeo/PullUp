@@ -17,6 +17,21 @@ export const createUser = async (req, res) => {
             return res.status(400).json({ error: "Authentication token missing" });
         }
 
+        const nameRegex = /^(?!\s+$)[a-zA-Z\s.']+$/;
+        const usernameRegex = /^[a-zA-Z0-9_.-]+$/;
+
+        if (!name || !nameRegex.test(name)) {
+            return res.status(400).json({
+                error: "Name can only contain letters, spaces, apostrophes, and periods"
+            });
+        }
+
+        if (!username || !usernameRegex.test(username)) {
+            return res.status(400).json({
+                error: "Username can only contain alphanumeric characters, hyphens, underscores, and periods"
+            });
+        }
+
         const existingUser = await User.findOne({
             $or: [
                 { authId },
@@ -61,9 +76,26 @@ export const updateUser = async (req, res) => {
 
         if (name !== undefined) {
             update.name = name;
+
+            const nameRegex = /^(?!\s+$)[a-zA-Z\s.']+$/;
+
+            if (!name || !nameRegex.test(name)) {
+                return res.status(400).json({
+                    error: "Name can only contain letters, spaces, apostrophes, and periods"
+                });
+            }
         }
+
         if (username !== undefined) {
             update.username = username;
+
+            const usernameRegex = /^[a-zA-Z0-9_.-]+$/;
+
+            if (!username || !usernameRegex.test(username)) {
+                return res.status(400).json({
+                    error: "Username can only contain alphanumeric characters, hyphens, underscores, and periods"
+                });
+            }
         }
         if (email !== undefined) {
             update.email = email;
@@ -304,6 +336,10 @@ export const createSocialCircle = async (req, res) => {
         if (!name) {
             return res.status(400).json({ error: "Social circle name is required" });
         }
+        
+        if (name.length > 50) {
+            return res.status(400).json({ error: "Social circle name must not be greater than 50 characters" });
+        }
 
         const user = await User.findById(user_id);
         if (!user) {
@@ -445,12 +481,10 @@ export const sendFriendRequest = async (req, res) => {
             return res.status(400).json({ error: "Missing friend username" });
         }
 
-        const friend = await User.findOne({
-            username: { $regex: new RegExp(`^${friend_username}$`, 'i') }
-        });
+        const friend = await User.findOne({ username: friend_username }).collation({ locale: 'en', strength: 2 });
 
         if (!friend) {
-            return res.status(404).json({ error: "Friend does not exist" });
+            return res.status(404).json({ error: `${friend_username} does not exist` });
         }
 
         const friend_id = friend._id;
@@ -459,8 +493,14 @@ export const sendFriendRequest = async (req, res) => {
             return res.status(400).json({ error: "Cannot send friend request to yourself" });
         }
 
-        if (!mongoose.Types.ObjectId.isValid(friend_id)) {
-            return res.status(400).json({ error: "Invalid friend_id format" });
+        const userFriends = await User.findOne({ _id: user_id }).populate('friends');
+
+        const isAlreadyFriend = userFriends.friends.some(
+            f => f._id.toString() === friend_id.toString()
+        )
+
+        if (isAlreadyFriend) {
+            return res.status(400).json({ error: `Already friends with ${friend_username}` })
         }
 
         const existingRequest = await FriendRequest.exists({
@@ -475,7 +515,7 @@ export const sendFriendRequest = async (req, res) => {
         })
 
         if (existingRequest) {
-            return res.status(409).json({ error: "Friend request already exists" });
+            return res.status(409).json({ error: `Friend request to ${friend_username} already exists` });
         }
 
         const newFriendRequest = new FriendRequest({
@@ -491,43 +531,38 @@ export const sendFriendRequest = async (req, res) => {
     }
 };
 
+
+
 export const removeFriend = async (req, res) => {
+    const MIN_CIRCLE_SIZE = 2;
     try {
         const user_id = req.validatedUserId;
         const { friend_id } = req.params;
 
-        if (!mongoose.Types.ObjectId.isValid(friend_id)) {
-            return res.status(400).json({ error: "Invalid friend_id format" });
-        }
+        const user = await User.findOne({ _id: user_id, friends: friend_id });
 
-        const updatedUser = await User.findOneAndUpdate(
-            { _id: user_id, friends: friend_id },
-            {
-                $pull: {
-                    friends: friend_id,
-                    "socialCircles.$[].members": friend_id
-                }
-            },
-            { new: true }
-        ).populate({ path: "friends", select: "name" });
+        // Remove friend_id from friends list and from this user's own social circles,
+        // dropping any circle that would fall below MIN_CIRCLE_SIZE
+        user.friends = user.friends.filter(f => !f.equals(friend_id));
+        user.socialCircles = user.socialCircles.filter(circle => {
+            circle.members = circle.members.filter(m => !m.equals(friend_id));
+            return circle.members.length >= MIN_CIRCLE_SIZE;
+        });
 
-        if (!updatedUser) {
-            return res.status(404).json({ error: "Friend not found in your friends list" });
-        }
+        const updatedUser = await user.save();
+        await updatedUser.populate([
+            { path: "friends", select: "name" },
+            { path: "socialCircles.members", select: "name"}
+        ]);
 
         try {
-            const updatedFriendUser = await User.findOneAndUpdate(
+            const friendUser = await User.findOneAndUpdate(
                 { _id: friend_id, friends: user_id },
-                {
-                    $pull: {
-                        friends: user_id,
-                        "socialCircles.$[].members": user_id
-                    }
-                },
+                { $pull: { friends: user_id } },
                 { new: true }
             );
 
-            if (!updatedFriendUser) {
+            if (!friendUser) {
                 await User.updateOne(
                     { _id: user_id },
                     { $addToSet: { friends: friend_id } }
@@ -541,8 +576,7 @@ export const removeFriend = async (req, res) => {
             );
             return res.status(500).json({ error: "Failed to cleanly remove friendship." });
         }
-
-        res.status(200).json(updatedUser.friends);
+        res.status(200).json({ friends: updatedUser.friends, socialCircles: updatedUser.socialCircles });
     } catch (error) {
         res.status(500).json({ error: error.message });
     }

@@ -1,4 +1,4 @@
-import { useParams } from 'react-router-dom';
+import { useParams, Navigate } from 'react-router-dom';
 import { type Pullup } from '../components/pullup/types';
 import PhotoCard from '../components/album/PhotoCard';
 import { useSelector } from 'react-redux'
@@ -16,9 +16,14 @@ export default function AlbumPage() {
     const { _id: userId} = useSelector(
         (state: any) => state.user.currentUser,
     );
-    const {upcoming, hosted} = useUserPullups(userId);
-    const {title}  = [...upcoming, ...hosted].find((pullup : Pullup) => pullup.id === id);
     
+    const {upcoming, hosted} = useUserPullups(userId);
+    const pullup : Pullup | undefined  = [...upcoming, ...hosted].find((pullup : Pullup) => pullup.id === id);
+    if (!pullup) {
+        return <Navigate to="/404-not-found" relative="route"/>;
+    }
+
+    const {isHost, title} = pullup
     const [photos, setPhotos] = useState<GetPhotoResponse[]>([]);
     const {showToast} = useToast();
     useEffect(() => {
@@ -43,7 +48,7 @@ export default function AlbumPage() {
         showDeleteToastIfNecessary();
     }, []);
     
-    const photoCards = photos.map(({presignedUrl, id, reactions}) => <PhotoCard key={id} photo={new Photo(id, presignedUrl, reactions)}/>)
+    const photoCards = photos.map(({presignedUrl, id, creator, reactions}) => <PhotoCard key={id} photo={new Photo(id, creator, presignedUrl, reactions)} isHost={isHost}/>)
 
     return (
         <div className='albumPage'>

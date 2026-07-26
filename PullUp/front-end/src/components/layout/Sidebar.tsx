@@ -61,13 +61,6 @@ function Sidebar() {
           activeIcon={profileIconFilled}
         />
       </nav>
-
-      <div className="sidebarFooter">
-        <Link to="profile" className="sidebarUser">
-          <img className="sidebarUserAvatar" src={avatarIcon} alt="" />
-          <span className="sidebarUserName">{currentUserName}</span>
-        </Link>
-      </div>
     </aside>
   )
 }

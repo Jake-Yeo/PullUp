@@ -30,7 +30,12 @@ const photoSchema = new Schema(
             required: true,
             trim: true
         },
-        reactions: [reactionSchema]
+        reactions: [reactionSchema],
+        pullup: {
+            type: Schema.Types.ObjectId,
+            required: true,
+            ref: "Pullup"
+        },
     },
     {
         _id: true,

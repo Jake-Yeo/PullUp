@@ -39,6 +39,10 @@ export const createPullup = async (req, res) => {
             return res.status(400).json({ error: "Date and time cannot be in the past.", field: "dateTime" });
         }
 
+        if (description?.length > 500) {
+            return res.status(400).json({ error: "Description must not be greater than 500 characters", field: "description" });
+        }
+
         const trimmedDescription = description?.trim() ?? '';
         const moderationViolations = moderatePullupFields({
             title: title.trim(),
@@ -130,7 +134,10 @@ export const updatePullup = async (req, res) => {
         // Update only expected fields
         if (title !== undefined) pullup.title = title;
         if (allowPlusOnes !== undefined) pullup.allowPlusOnes = allowPlusOnes;
-        if (description !== undefined) pullup.description = description;
+        if (description?.length > 500) {
+            return res.status(400).json({ error: "Description must not be greater than 500 characters", field: "description" });
+        }
+        pullup.description = description
         if (location !== undefined) pullup.location = location;
         if (pullupDate !== undefined) pullup.pullupDate = pullupDate;
         
@@ -168,10 +175,13 @@ export const getInvitees = async (req, res) => {
     try {
         const pullup = req.pullup;
         
-        // Extract all invitee ObjectIds
-        const inviteeIds = pullup.invitees.map(invitee => invitee.inviteeId);
+        // Extract all invitee ObjectIds and who invited them if they are a plus-one
+        const invitees = pullup.invitees.map(invitee => ({
+            inviteeId: invitee.inviteeId,
+            extendedBy: invitee.extendedBy,
+        }));
         
-        return res.status(200).json(inviteeIds);
+        return res.status(200).json(invitees);
     } catch (error) {
         return res.status(500).json({ error: error.message });
     }
@@ -185,10 +195,10 @@ export const getInvitees = async (req, res) => {
 export const createInvitation = async (req, res) => {
     try {
         const pullup = req.pullup;
-        const { invitee_ids: inviteeIds } = req.body;
+        const { invitees } = req.body;
         
         // Validate required field
-        if (!inviteeIds || !Array.isArray(inviteeIds) || inviteeIds.length === 0 || inviteeIds.some(inviteeId => !mongoose.isObjectIdOrHexString(inviteeId))) {
+        if (!Array.isArray(invitees) || invitees.length === 0 || invitees.some(invitee => !mongoose.isObjectIdOrHexString(invitee.inviteeId))) {
             return res.status(400).json({ error: "invitee_id's array is required and must not be empty" });
         }
         
@@ -196,8 +206,8 @@ export const createInvitation = async (req, res) => {
         const existingInviteeIds = pullup.invitees.map(invitee => invitee.inviteeId.toString());
         
         // Check if any of the new invitees are already invited
-        const alreadyInvited = inviteeIds.filter(id => existingInviteeIds.includes(id.toString()));
-        
+        const alreadyInvited = invitees.filter(invitee => existingInviteeIds.includes(invitee.inviteeId.toString()));
+
         if (alreadyInvited.length > 0) {
             return res.status(400).json({ 
                 error: "One or more invitees are already invited to this pullup",
@@ -206,9 +216,10 @@ export const createInvitation = async (req, res) => {
         }
         
         // Create new invitation objects
-        const newInvitations = inviteeIds.map(inviteeId => ({
-            inviteeId: inviteeId,
-            rsvp: false
+        const newInvitations = invitees.map(invitee => ({
+            inviteeId: invitee.inviteeId,
+            rsvp: false,
+            extendedBy: invitee.extendedBy,
         }));
         
         // Push all invitations to invitees array
@@ -222,7 +233,12 @@ export const createInvitation = async (req, res) => {
             .slice(-newInvitations.length)
             .map(invitation => ({ id: invitation._id }));
         
-        return res.status(201).json(createdInvitationIds);
+        return res.status(201).json(
+            pullup.invitees.map(invitee => ({
+                inviteeId: invitee.inviteeId,
+                extendedBy: invitee.extendedBy,
+            }))
+        );
     } catch (error) {
         return res.status(500).json({ error: error.message });
     }
@@ -337,6 +353,7 @@ export const uploadPullupPhoto = async (req, res) => {
         const photo = await Photo.create({
             creator,
             fileKey,
+            pullup : pullup._id
         });
 
         pullup.photos.push(photo._id);

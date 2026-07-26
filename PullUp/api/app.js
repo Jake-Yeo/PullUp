@@ -5,6 +5,7 @@ import useRoutes from './startup/routes.js';
 export function createApp() {
     const app = express();
 
+    app.disable('x-powered-by'); 
     app.use(cors());
     app.use(express.json());
 

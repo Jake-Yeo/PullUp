@@ -14,6 +14,10 @@ const inviteeSchema = new Schema(
             default: false,
             required: true
         },
+        extendedBy: {
+            type: Schema.Types.ObjectId,
+            ref: "User"
+        },
     },
     {
         _id: true,

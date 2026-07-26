@@ -46,7 +46,7 @@ const CreateCircleForm = ({ handleClose }: CreateCircleFormProps) => {
   }
 
   const friends = useMemo(
-    () => (isMockApiEnabled() ? MOCK_FRIENDS : normalizeFriends(rawFriends)),
+    () => (normalizeFriends(rawFriends)),
     [rawFriends],
   )
 
@@ -85,6 +85,13 @@ const CreateCircleForm = ({ handleClose }: CreateCircleFormProps) => {
             fullWidth
             value={circleName}
             onChange={(e) => setCircleName(e.target.value)}
+            slotProps={{
+              htmlInput: {
+                minLength: 1,
+                maxLength: 50,
+                required: true
+              }
+            }}
           />
         </div>
 

@@ -30,7 +30,6 @@ This document is the source of truth for **what M3 includes** relative to the M1
 | **MongoDB** | Primary data store | Integrated via Docker Compose |
 | **AWS S3** | Photo storage (presigned) | Shared album view per pullup, photo upload, download, and deletion. Also photo reactions |
 
-
 ---
 
 ## Non-trivial / core features (M3)
