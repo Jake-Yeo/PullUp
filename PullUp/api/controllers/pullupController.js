@@ -4,6 +4,7 @@ import { storageService } from '../services/s3StorageService.js';
 import { Pullup, Invitee } from '../models/Pullup.js';
 import {Photo} from '../models/Photo.js';
 import { moderatePullupFields } from '../utils/moderateContent.js';
+import { DOWNLOAD_SECONDS_TO_LIVE, UPLOAD_SECONDS_TO_LIVE } from '../constants/photo.js';
 
 /**
  * Create a new pullup
@@ -358,7 +359,7 @@ export const updateInvitationRsvp = async (req, res) => {
 export const getPullupPhotos = async (req, res) => {
     try {
         const pullup = req.pullup;
-        const ttl = 300; // ttl for presignedURL in seconds
+        const ttl = DOWNLOAD_SECONDS_TO_LIVE
         
         const validPhotos = await Photo.find({ _id: { $in: pullup.photos } });
         const photos = await Promise.all(
@@ -396,7 +397,7 @@ export const uploadPullupPhoto = async (req, res) => {
 
         await pullup.save();
 
-        const ttl = 120; // ttl for presignedURL in seconds
+        const ttl = UPLOAD_SECONDS_TO_LIVE;
         const presignedUrl = await storageService.getUploadUrl(fileKey, ttl, mimeType);
 
         return res.status(201).json({ id: photo._id, presignedUrl });

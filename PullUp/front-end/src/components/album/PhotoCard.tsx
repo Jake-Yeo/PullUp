@@ -1,4 +1,4 @@
-import { useState , useEffect} from 'react'
+import { useState } from 'react'
 import type { Reaction } from './reaction.ts'
 import ActionPopover from './ActionPopover'
 import Reactions from './Reactions'
@@ -9,7 +9,6 @@ import { useSelector } from 'react-redux'
 
 import './PhotoCard.css'
 import Photo from '../../utils/album/Photo.ts'
-import { getPhoto } from '../../api/photo.ts'
 
 interface PhotoCardProps {
   photo: Photo;
@@ -18,21 +17,9 @@ interface PhotoCardProps {
 
 function PhotoCard({photo, isHost} : PhotoCardProps) {
   const [showActions, setShowActions] = useState(false)
-  const [imageSrc, setImageSrc] = useState<string>(photo.src);
   const { showToast } = useToast();
   const { openModal } = useModal();
   const { _id: userId} = useSelector((state: any) => state.user.currentUser);
-
-  useEffect(() => {
-    const refreshPresignedUrl = async () => {
-      const {presignedUrl} = await getPhoto(photo.id);
-      photo.src = presignedUrl;
-      setImageSrc(presignedUrl);
-    }
-
-    const refreshInterval = 250 * 1000 // 250 seconds * 1000 (ms / second)
-    setInterval(refreshPresignedUrl, refreshInterval);
-  }, [])
 
   const initalizeReactions = () : Reaction[]=> {
     const fireReactors = new Set<string>();
@@ -104,7 +91,7 @@ function PhotoCard({photo, isHost} : PhotoCardProps) {
   }
 
   const handlePhotoCardClicked = () => {
-    openModal('viewPhoto', {photo})
+    openModal('viewPhoto', photo.src)
   }
 
   const disableDelete : boolean = userId !== photo.creator && !isHost;
@@ -112,7 +99,7 @@ function PhotoCard({photo, isHost} : PhotoCardProps) {
   return (
     <div className='photoCard'>
       <div className='photoContainer' onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>
-        <img className="photoUpload" src={imageSrc} crossOrigin='anonymous' onClick={handlePhotoCardClicked}/>
+        <img className="photoUpload" src={photo.src} crossOrigin='anonymous' onClick={handlePhotoCardClicked}/>
           <Reactions reactions={reactions}/>
           {showActions && 
           <ActionPopover 

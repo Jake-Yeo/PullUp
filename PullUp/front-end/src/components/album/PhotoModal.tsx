@@ -13,7 +13,7 @@ export default function PhotoModal() {
       title=""
     >
       {isOpen && modalData &&
-        <img className='expandedPhoto' src={modalData.photo.src}/>
+        <img className='expandedPhoto' src={modalData}/>
       }
     </AppModal>
   )

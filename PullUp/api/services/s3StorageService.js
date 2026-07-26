@@ -14,6 +14,7 @@ class S3StorageService {
     this.maxFileSize = 5242880; // 5 MB
     this.minFileSize = 1; // 1 Byte
     this.allowedMimeTypes = ["image/jpeg", "image/png"];
+    this.signedGetUrls = new Map();
   }
 
   /**
@@ -23,8 +24,19 @@ class S3StorageService {
    *
    */
   async getDownloadUrl(fileKey, expiresInSeconds) {
-    const command = new GetObjectCommand({ Bucket: this.bucketName, Key: fileKey });
-    return getSignedUrl(this.s3Client, command, { expiresIn: expiresInSeconds });
+    const now = Date.now();
+    if (!this.signedGetUrls.has(fileKey) || this.signedGetUrls.get(fileKey).expiresAt <= now) {
+      const command = new GetObjectCommand({ 
+        Bucket: this.bucketName, 
+        Key: fileKey, 
+        ResponseCacheControl: `max-age=${expiresInSeconds}`
+      });
+
+      const expiresAt = now + (expiresInSeconds * 1000); // expiry time in milliseconds
+      const signedUrl = await getSignedUrl(this.s3Client, command, { expiresIn: expiresInSeconds });
+      this.signedGetUrls.set(fileKey, {url: signedUrl, expiresAt});
+    }
+    return this.signedGetUrls.get(fileKey).url;
   }
 
   /**

@@ -43,9 +43,16 @@ export default function AlbumPage() {
                 sessionStorage.removeItem('photo_delete_success');
             }
         }
+
+        const refreshInterval = 24*60*60*1000; // 24 hours * (60 minutes / hour) * (60 minutes / second) * (1000 second / ms)
+        const intervalId = setInterval(fetchPullupPhotos, refreshInterval);
         
         fetchPullupPhotos();
         showDeleteToastIfNecessary();
+
+        return () => {
+            clearInterval(intervalId);
+        }
     }, []);
     
     const photoCards = photos.map(({presignedUrl, id, creator, reactions}) => <PhotoCard key={id} photo={new Photo(id, creator, presignedUrl, reactions)} isHost={isHost}/>)

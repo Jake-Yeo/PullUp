@@ -2,13 +2,14 @@
 import mongoose from "mongoose";
 import { storageService } from "../services/s3StorageService.js";
 import {Photo} from "../models/Photo.js";
+import { DOWNLOAD_SECONDS_TO_LIVE } from "../constants/photo.js";
 
 /**
  * Get a presigned URL for a photo by ID
  */
 export const getPhoto = async (req, res) => {
   try {
-    const ttl = 300;
+    const ttl = DOWNLOAD_SECONDS_TO_LIVE;
     const photo = req.photo;
 
     if (!photo) {
