@@ -36,7 +36,7 @@ export const createPullup = async (req, res) => {
         const floorNow = new Date();
         floorNow.setSeconds(0, 0);
         if (parsedPullupDate.getTime() < floorNow.getTime()) {
-            return res.status(400).json({ error: "Date and time cannot be in the past.", field: "dateTime" });
+            return res.status(400).json({ error: "Date and time cannot be in the past", field: "dateTime" });
         }
 
         if (description?.length > 500) {
@@ -53,6 +53,15 @@ export const createPullup = async (req, res) => {
             return res.status(400).json({ error: violation.message, field: violation.field });
         }
 
+        const inviteeSet = new Set(invitees.map(id => id.toString()))
+        if (inviteeSet.size !== invitees.length) {
+            return res.status(400).json({ error: "invitees must not contain duplicates"})
+        }
+        const inviteeIds = [...invitees];
+        if (!inviteeIds.some(id => id.toString() === creator.toString())) {
+            inviteeIds.push(creator)
+        }
+
         const pullupData = {
             title: title.trim(),
             allowPlusOnes,
@@ -60,7 +69,11 @@ export const createPullup = async (req, res) => {
             description: trimmedDescription,
             creator,
             album: { photos: [] },
-            invitees: invitees.map((inviteeId) => new Invitee({ inviteeId })),
+            invitees: inviteeIds.map((inviteeId) => ({
+                    inviteeId,
+                    rsvp: inviteeId.toString() === creator.toString()
+                })
+            ),
         };
 
         if (location !== undefined) pullupData.location = location;
@@ -140,6 +153,17 @@ export const updatePullup = async (req, res) => {
         pullup.description = description
         if (location !== undefined) pullup.location = location;
         if (pullupDate !== undefined) pullup.pullupDate = pullupDate;
+
+        if (pullupDate) {
+            const inputDate = new Date(pullupDate);
+            const now = new Date();
+
+            if (inputDate < now) {
+                return res.status(400).json({ 
+                    error: "pullupDate cannot be in the past." 
+                });
+            }
+        }
         
         const updatedPullup = await pullup.save();
         await updatedPullup.populate("creator", "name");
@@ -261,11 +285,23 @@ export const removeInvitations = async (req, res) => {
         // Convert userIds to strings for comparison
         const userIdsToRemove = userIds.map(id => id.toString());
         
-        // Filter out invitees matching the provided user IDs
+        // Filter out invitees matching the provided user IDs and their plus-one
         const initialCount = pullup.invitees.length;
         pullup.invitees = pullup.invitees.filter(
-            invitee => !userIdsToRemove.includes(invitee.inviteeId.toString())
+            invitee => {
+                const inviteeId = invitee.inviteeId.toString();
+                const extendedBy = invitee.extendedBy?.toString();
+
+                const isRemovedInvitee = userIdsToRemove.includes(inviteeId);
+                const isPlusOneOfRemovedUser = extendedBy && userIdsToRemove.includes(extendedBy)
+
+                return !(
+                    userIdsToRemove.includes(inviteeId) ||
+                    (extendedBy && userIdsToRemove.includes(extendedBy))
+                );
+            }  
         );
+
         const removedCount = initialCount - pullup.invitees.length;
         
         // Save the pullup

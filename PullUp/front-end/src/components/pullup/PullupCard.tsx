@@ -1,9 +1,13 @@
-import { memo } from 'react'
-import { updateUserRsvp } from '../../redux/rsvp/rsvpActions'
+import { memo, useEffect, useState } from 'react'
+import { useToast } from '../toast/ToastProvider'
+import { handleRsvpChange } from './rsvpHandler'
+
 import RsvpButton from './RsvpButton'
+import { fetchPullupCoverPhoto } from '../../api/photo'
 
 import placeholder from '../../assets/placeholder.png'  // TODO: replace with actual images
 import AttendeeIcons from './AttendeeIcons'
+import HostIcon from '../../assets/icons/host.svg'
 
 import './PullupCard.css'
 import '../Button.css'
@@ -36,8 +40,31 @@ function PullupCard({
   onClick,
 } : PullupCardProps) {
 
+  const { showToast } = useToast()
+
+  const [coverPhoto, setCoverPhoto] = useState(placeholder);
+
+  useEffect(() => {
+    fetchPullupCoverPhoto(id, setCoverPhoto);
+  }, []);
+
   const handleCardClick = () => {
     onClick?.(id)
+  }
+
+  const handleRsvp = async (nextRsvpd: boolean) => {
+    try {
+      await handleRsvpChange(userId, id, nextRsvpd)
+      onRsvpChange?.(id, nextRsvpd)
+    } catch (err) {
+      showToast({
+        message: "Failed to update RSVP status. Please try again later!",
+        variant: 'error',
+        autoDismiss: true,
+      });
+
+      throw err
+    }
   }
 
   return (
@@ -53,10 +80,17 @@ function PullupCard({
       role={onClick ? 'button' : undefined}
       tabIndex={onClick ? 0 : undefined}
     >
-      <img className="pullupImg" src={placeholder} alt="" />
+      <img className="pullupImg" src={coverPhoto} crossOrigin='anonymous'/>
 
       <div className="pullupDetails">
-        <h2 className='pullupTitle'>{title}</h2>
+        <div className='cardHeader'>
+          <h2 className='pullupTitle'>{title}</h2>
+
+          {isHost && (
+            <img className='hostIcon' src={HostIcon}/>
+          )}
+        </div>
+        
         <p className='pullupLocation'>{locationLabel}</p>
         <p>{date}  •  {time}</p>
 
@@ -69,10 +103,7 @@ function PullupCard({
         <div className="attendeeStatus">
           <RsvpButton
             isGoing={hasRsvpd}
-            onChange={async (nextRsvpd) => {
-              await updateUserRsvp(userId, id, nextRsvpd ? 'accept' : 'reject')
-              onRsvpChange?.(id, nextRsvpd)
-            }}
+            onChange={handleRsvp}
           />
         </div>
       )}

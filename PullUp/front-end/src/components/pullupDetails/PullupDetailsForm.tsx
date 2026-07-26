@@ -34,10 +34,10 @@ const PullupDetailsForm = ({
   isHost,
   isGoing,
 } : PullupDetailsFormProps) => {
+  const [showDeleteModal, setShowDeleteModal] = useState(false)
+  const currentUser = useSelector((state: any) => state.user.currentUser)
 
   if (!pullup) return <div className="pullup-details-container">Loading...</div>;
-
-  const [showDeleteModal, setShowDeleteModal] = useState(false)
 
   const dateObject = new Date(pullup.pullupDate || Date.now());
   const formattedDate = dateObject.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
@@ -46,21 +46,21 @@ const PullupDetailsForm = ({
   const locationString = formatLocationLabel(pullup.location);
   const showMap = hasCoordinates(pullup.location);
 
-  const currentUser = useSelector((state: any) => state.user.currentUser)
-  const canInvitePlusOne = pullup?.invitees?.some(
+  const canInvitePlusOne = !isHost && pullup?.invitees?.some(
     (invitee: any) => {
       const isCurrentUser = String(invitee.inviteeId?._id ?? invitee.inviteeId) === String(currentUser._id)
       const isDirectInvite = !invitee.extendedBy
 
-      return isCurrentUser && isDirectInvite
+      return isCurrentUser && isDirectInvite 
   })
+
   const handleDeleteConfirm = () => {
     onDelete()
     setShowDeleteModal(false)
   }
-  
+
   return (
-    <div className="pullup-details-container">
+    <div className="pullup-details-container pullupDrawerContent">
       <div className="pullup-header">
         <div className='pullup-title-row'>
           <h1 className='pullup-title'>{pullup.title || "Untitled Pullup"}</h1>
@@ -146,21 +146,18 @@ const PullupDetailsForm = ({
       </div>
     )}
 
-    {!isHost && (
-      <div className="button-row">
-        <RsvpButton
-          isGoing={isGoing}
-          onChange={onRsvp}
-        />
-
-        {canInvitePlusOne && (
-          <div className='inviteActions'>
-          <InviteModal />
-          <InviteButton pullup={pullup} onInvite={onInvite} isGoing={isGoing}/>
-          </div>
-        )}
-      </div>
-    )}
+    <div className="button-row">
+      <RsvpButton
+        isGoing={isGoing}
+        onChange={onRsvp}
+      />
+      {canInvitePlusOne && (
+        <div className='inviteActions'>
+        <InviteModal />
+        <InviteButton pullup={pullup} onInvite={onInvite} isGoing={isGoing}/>
+        </div>
+      )}
+    </div>
 
     <AppModal
       isOpen={showDeleteModal}
