@@ -1,6 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import * as friendApi from "../../api/friends";
-import { setFriends } from "../user/userSlice";
+import { setFriends, setSocialCircles } from "../user/userSlice";
 
 export const getFriendsThunk = createAsyncThunk(
     "friend/getFriends",
@@ -30,9 +30,10 @@ export const removeFriendThunk = createAsyncThunk(
     "friend/removeFriend",
     async ({ userId, friendId }, thunkAPI) => {
         try {
-            const friends = await friendApi.removeFriend(userId, friendId);
+            const { friends, socialCircles } = await friendApi.removeFriend(userId, friendId);
             thunkAPI.dispatch(setFriends(friends));
-            return friends;
+            thunkAPI.dispatch(setSocialCircles(socialCircles));
+            return { friends, socialCircles };
         } catch (error) {
             return thunkAPI.rejectWithValue(error.message);
         }

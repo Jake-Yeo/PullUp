@@ -1,8 +1,10 @@
-import { memo } from 'react'
+import { memo, useEffect, useState } from 'react'
 import { useToast } from '../toast/ToastProvider'
 import { handleRsvpChange } from './rsvpHandler'
 
 import RsvpButton from './RsvpButton'
+import { fetchPullupCoverPhoto } from '../../api/photo'
+
 import placeholder from '../../assets/placeholder.png'  // TODO: replace with actual images
 import AttendeeIcons from './AttendeeIcons'
 
@@ -39,6 +41,12 @@ function PullupCard({
 
   const { showToast } = useToast()
 
+  const [coverPhoto, setCoverPhoto] = useState(placeholder);
+
+  useEffect(() => {
+    fetchPullupCoverPhoto(id, setCoverPhoto);
+  }, []);
+
   const handleCardClick = () => {
     onClick?.(id)
   }
@@ -71,7 +79,7 @@ function PullupCard({
       role={onClick ? 'button' : undefined}
       tabIndex={onClick ? 0 : undefined}
     >
-      <img className="pullupImg" src={placeholder} alt="" />
+      <img className="pullupImg" src={coverPhoto} crossOrigin='anonymous'/>
 
       <div className="pullupDetails">
         <h2 className='pullupTitle'>{title}</h2>

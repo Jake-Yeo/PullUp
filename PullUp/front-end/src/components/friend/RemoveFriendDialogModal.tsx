@@ -15,7 +15,7 @@ function RemoveFriendDialogModal() {
       {isOpen && modalData && (
         <RemoveFriendDialog
           friendId={modalData.friendId}
-          friendName={modalData.friendName}
+          friendUsername={modalData.friendUsername}
           onClose={closeModal}
         />
       )}
