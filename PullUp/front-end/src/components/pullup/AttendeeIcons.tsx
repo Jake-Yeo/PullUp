@@ -3,10 +3,6 @@ import './AttendeeIcons.css'
 
 const MAX_VISIBLE_ATTENDEES = 3
 
-/** TODO: Update this interface since this matches the mock data. This is not what attendees returned from the backend.
- * The other option is to update the backend api so that it DOES have this structure OR keep the backend api as is but 
- * use map function transform each element in backend response for invitees to match Attendee interface. Use your discretion.
-*/
 interface Attendee {
   id: string;
   hasRsvpd: boolean;
