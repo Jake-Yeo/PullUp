@@ -1,9 +1,9 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import type { PullupFormData } from '../../types/PullupFormData';
 import { formatForDateInput, formatForTimeInput, validatePullupForm, type FieldErrors } from '../../lib/validatePullupForm';
 import { moderatePullupContent } from '../../lib/moderatePullupContent'
 import { hasCoordinates } from '../../lib/locationTypes'
-import { updatePullup, updateInvitations } from '../../api/pullups.ts';
+import { updatePullup, updateInvitations, getInvitees } from '../../api/pullups.ts';
 import { useToast } from '../toast/ToastProvider'
 
 import Box from '@mui/material/Box'
@@ -29,7 +29,7 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
   const date = new Date(pullup.pullupDate)
   const originalInviteeIds = pullup.invitees?.map((invitee: any) => String(invitee.inviteeId._id)) ?? []
 
-  const [formData, setFormData] = useState<PullupFormData>({
+  const initialFormData: PullupFormData = {
     title: pullup.title,
     description: pullup.description ?? "",
     location: hasCoordinates(pullup.location) ? pullup.location : null,
@@ -37,12 +37,22 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
     time: formatForTimeInput(date),
     plusOneAllowed: pullup.allowPlusOnes,
     inviteeIds: pullup.invitees?.map((invitee: any) => String(invitee.inviteeId._id)) ?? []
-  })
+  }
+
+  const [formData, setFormData] = useState<PullupFormData>(initialFormData)
 
   const { showToast } = useToast()
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [step, setStep] = useState<'form' | 'invitees'>('form')
+  const [hasPlusOnes, setHasPlusOnes] = useState(false);
+
+  const hasChanged = JSON.stringify(formData) !== JSON.stringify(initialFormData)
+  const requiredFieldsFilled =
+    Boolean(formData.title) &&
+    Boolean(formData.date) &&
+    Boolean(formData.time) &&
+    formData.inviteeIds.length > 0
 
   const handleCancel = () => {
     onCancel?.()
@@ -112,6 +122,16 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
     }
   }
 
+  useEffect(() => {
+    const loadPlusOnes = async () => {
+      const invitees = await getInvitees(pullup._id)
+      const hasAnyPlusOnes = invitees.some(invitee => invitee.extendedBy)
+      setHasPlusOnes(hasAnyPlusOnes)
+    }
+
+    loadPlusOnes()
+  }, [pullup._id])
+
   if (step === 'form') {
     return (
       <Box
@@ -126,6 +146,7 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
           setFormData={setFormData}
           friends={friends}
           fieldErrors={fieldErrors}
+          hasPlusOnes={hasPlusOnes}
           onEditInvitees={() => setStep('invitees')}
           isSubmitting={isSubmitting}
         />
@@ -144,7 +165,7 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
           <Button
             type="submit"
             variant="contained"
-            disabled={isSubmitting}
+            disabled={isSubmitting || !hasChanged || !requiredFieldsFilled}
             fullWidth
           >
             {isSubmitting ? 'Saving…' : 'Save'}
@@ -154,7 +175,6 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
     )
   } else if (step === 'invitees') {
     return (
-      // TODO: edit invitees
       <div>
         <InviteePicker
           friends={friends}

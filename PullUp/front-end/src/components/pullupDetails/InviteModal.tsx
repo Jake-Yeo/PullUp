@@ -73,9 +73,9 @@ function InviteModal() {
       const invitees = await getInvitees(pullupId)
       setPullupInvitees(invitees)
 
-      const currentPlusOne = invitees.find(invitee => (invitee.extendedBy === userId))
-      if (currentPlusOne) {
-        setInviteeIds([currentPlusOne.inviteeId])
+      const existingPlusOne = invitees.find(invitee => (invitee.extendedBy === userId))
+      if (existingPlusOne) {
+        setInviteeIds([existingPlusOne.inviteeId])
       } else {
         setInviteeIds([])
       }

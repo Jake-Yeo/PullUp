@@ -74,6 +74,12 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
     [rawCircles],
   )
 
+  const requiredFieldsFilled =
+    Boolean(formData.title) &&
+    Boolean(formData.date) &&
+    Boolean(formData.time) &&
+    formData.inviteeIds.length > 0
+
   useEffect(() => {
     if (isMockApiEnabled() || !userId) return
     getFriends(userId)
@@ -188,7 +194,7 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
           <Button
             type="submit"
             variant="contained"
-            disabled={isSubmitting}  // TODO: disable button until all required fields are filled
+            disabled={isSubmitting || !requiredFieldsFilled}
             fullWidth
           >
             {isSubmitting ? 'Creating…' : 'Create'}

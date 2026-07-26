@@ -112,6 +112,10 @@
   color: var(--text-secondary);
 }
 
+.disabled-field .MuiCheckbox-root  svg {
+  opacity: 0.45;
+}
+
 
 @media (max-width: 640px) {
   .createWhenWhereRow {
