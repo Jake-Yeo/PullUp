@@ -39,6 +39,10 @@ export const createPullup = async (req, res) => {
             return res.status(400).json({ error: "Date and time cannot be in the past", field: "dateTime" });
         }
 
+        if (description?.length > 500) {
+            return res.status(400).json({ error: "Description must not be greater than 500 characters", field: "description" });
+        }
+
         const trimmedDescription = description?.trim() ?? '';
         const moderationViolations = moderatePullupFields({
             title: title.trim(),
@@ -143,9 +147,23 @@ export const updatePullup = async (req, res) => {
         // Update only expected fields
         if (title !== undefined) pullup.title = title;
         if (allowPlusOnes !== undefined) pullup.allowPlusOnes = allowPlusOnes;
-        if (description !== undefined) pullup.description = description;
+        if (description?.length > 500) {
+            return res.status(400).json({ error: "Description must not be greater than 500 characters", field: "description" });
+        }
+        pullup.description = description
         if (location !== undefined) pullup.location = location;
         if (pullupDate !== undefined) pullup.pullupDate = pullupDate;
+
+        if (pullupDate) {
+            const inputDate = new Date(pullupDate);
+            const now = new Date();
+
+            if (inputDate < now) {
+                return res.status(400).json({ 
+                    error: "pullupDate cannot be in the past." 
+                });
+            }
+        }
         
         const updatedPullup = await pullup.save();
         await updatedPullup.populate("creator", "name");

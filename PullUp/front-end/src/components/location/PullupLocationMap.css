@@ -1,19 +1,20 @@
 .pullupLocationMap {
   margin-top: 12px;
+  width: 100%;
 }
 
 .pullupLocationMapEmbed {
-  width: 100%;
-  height: 180px;
+  height: 145px;
   border-radius: 8px;
   overflow: hidden;
   background: #e8e8e8;
 }
 
 .pullupLocationMapAddress {
-  margin: 8px 0 4px;
+  margin: 8px 0 0;
   font-size: 14px;
   color: inherit;
+  line-height: 1.2;
 }
 
 .pullupLocationMapLink {

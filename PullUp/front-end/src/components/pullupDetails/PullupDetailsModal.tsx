@@ -3,11 +3,14 @@ import PullupDetailsForm from './PullupDetailsForm'
 import { updateUserRsvp } from '../../redux/rsvp/rsvpActions'
 import { Drawer } from '@mui/material'
 import { useModal, MODALS } from '../modal/ModalContext'
+import { deletePullup } from '../../api/pullups'
+import { useToast } from '../toast/ToastProvider'
 
 import './PullupDetailsModal.css'
 
 function PullupDetailsModal() {
-  const {activeModal, modalData, openModal, closeModal} = useModal()
+  const { showToast } = useToast()
+  const {activeModal, modalData, openModal, closeModal, notifyPullupAction} = useModal()
 
   const isOpen = (activeModal === MODALS.PULLUP_DETAILS)
   const activePullupId = modalData?.pullupId
@@ -27,10 +30,6 @@ function PullupDetailsModal() {
   const creatorId = String(currentPullup?.creator?._id ?? currentPullup?.creator ?? '')
   const isHost = creatorId !== '' && creatorId === String(currentUser?._id ?? '')
 
-  const handleInviteFriend = () => {
-    // TODO: Connect this to the invite friend modal
-  }
-
   const handleEdit = () => {
     openModal(MODALS.EDIT_PULLUP, {
       pullupId: currentPullup._id,
@@ -41,6 +40,26 @@ function PullupDetailsModal() {
 
   }
 
+  const handleDelete = async () => {
+    try {
+      await deletePullup(currentPullup._id)
+      notifyPullupAction()
+      closeModal()
+
+      showToast({
+        message: 'Pullup deleted successfully.',
+        variant: 'success',
+        autoDismiss: true,
+      })
+    } catch (err) {
+      showToast({
+        message: 'Something went wrong while deleting the pullup. Try again later.',
+        variant: 'error',
+        autoDismiss: false,
+      })
+    }
+  }
+
   return (
     <Drawer
       className='pullupDrawer'
@@ -48,10 +67,10 @@ function PullupDetailsModal() {
       open={isOpen}
       onClose={closeModal}
     >
-
       <PullupDetailsForm
         pullup={currentPullup}
         onEdit={handleEdit}
+        onDelete={handleDelete}
         onInvite={handleInvite}
         onRsvp={async (nextRsvpd) => {
           if (!currentPullup || !currentUser._id) return
@@ -60,7 +79,6 @@ function PullupDetailsModal() {
         isHost={isHost}
         isGoing={rsvpdToCurrentPullup}
       />
-
     </Drawer>
   )
 }

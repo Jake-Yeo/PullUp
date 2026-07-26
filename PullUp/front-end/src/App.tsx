@@ -29,6 +29,7 @@ import './App.css'
 import OnboardingPage from './pages/OnboardingPage'
 import DeletePhotoDialogModal from './components/album/DeletePhotoDialogModal'
 import PhotoModal from './components/album/PhotoModal'
+import NotFoundPage from './pages/NotFoundPage'
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth0();
@@ -40,52 +41,57 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 
 function App() {
   return (
-    <AppDataLoader>
-      <ModalProvider>
-        <Routes>
-          {/* Public Routes */}
-          <Route path='/auth' element={<AuthPage />} />
-          <Route path='/onboarding' element={<OnboardingPage />} />
+    <ModalProvider>
+      <Routes>
+        {/* Public Routes */}
+        <Route path='/auth' element={<AuthPage />} />
+        <Route path='/onboarding' element={<OnboardingPage />} />
 
-          {/* Protected Routes */}
-          <Route
-            path='/'
-            element={
-              <ProtectedRoute>
+        {/* Protected Routes */}
+        <Route
+          path='/'
+          element={
+            <ProtectedRoute>
+              <AppDataLoader>
                 <DashboardPage />
-              </ProtectedRoute>
-            }
-          />
+              </AppDataLoader>
+            </ProtectedRoute>
+          }
+        />
 
-          <Route
-            element={
-              <ProtectedRoute>
+        <Route
+          element={
+            <ProtectedRoute>
+              <AppDataLoader>
                 <AppLayout />
-              </ProtectedRoute>
-            }
-          >
-            <Route path="album/:id" element={<AlbumPage />} />
-            <Route path="friends" element={<FriendsPage />} />
-            <Route path="pullups" element={<PullupsPage />} />
-            <Route path="map" element={<MapsPage />} />
-            <Route path="profile" element={<ProfilePage />} />
-          </Route>
-        </Routes>
+              </AppDataLoader>
+            </ProtectedRoute>
+          }
+        >
+            <Route path="album" element={<AlbumPage />} />
+          <Route path="album/:id" element={<AlbumPage />} />
+          <Route path="friends" element={<FriendsPage />} />
+          <Route path="pullups" element={<PullupsPage />} />
+          <Route path="map" element={<MapsPage />} />
+          <Route path="profile" element={<ProfilePage />} />
+        </Route>
+        <Route path="*" element={<NotFoundPage />} />
+          <Route path="/404-not-found" element={<NotFoundPage />} />
+      </Routes>
 
-          <ManageFriendModal />
-          <AddFriendModal />
-          <RemoveFriendDialogModal />
-          <CreatePullupModal />
-          <EditPullupModal />
-          <CreateCircleModal />
-          <EditCircleModal />
-          <DeleteCircleDialogModal />
-          <PullupDetailsModal />
-          <InviteModal />
-          <DeletePhotoDialogModal/>
-          <PhotoModal/>
-      </ModalProvider>
-    </AppDataLoader>
+      <ManageFriendModal />
+      <AddFriendModal />
+      <RemoveFriendDialogModal />
+      <CreatePullupModal />
+      <EditPullupModal />
+      <CreateCircleModal />
+      <EditCircleModal />
+      <DeleteCircleDialogModal />
+      <PullupDetailsModal />
+      <InviteModal />
+      <DeletePhotoDialogModal />
+      <PhotoModal />
+    </ModalProvider>
   )
 }
 
