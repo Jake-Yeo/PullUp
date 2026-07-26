@@ -285,11 +285,23 @@ export const removeInvitations = async (req, res) => {
         // Convert userIds to strings for comparison
         const userIdsToRemove = userIds.map(id => id.toString());
         
-        // Filter out invitees matching the provided user IDs
+        // Filter out invitees matching the provided user IDs and their plus-one
         const initialCount = pullup.invitees.length;
         pullup.invitees = pullup.invitees.filter(
-            invitee => !userIdsToRemove.includes(invitee.inviteeId.toString())
+            invitee => {
+                const inviteeId = invitee.inviteeId.toString();
+                const extendedBy = invitee.extendedBy?.toString();
+
+                const isRemovedInvitee = userIdsToRemove.includes(inviteeId);
+                const isPlusOneOfRemovedUser = extendedBy && userIdsToRemove.includes(extendedBy)
+
+                return !(
+                    userIdsToRemove.includes(inviteeId) ||
+                    (extendedBy && userIdsToRemove.includes(extendedBy))
+                );
+            }  
         );
+
         const removedCount = initialCount - pullup.invitees.length;
         
         // Save the pullup

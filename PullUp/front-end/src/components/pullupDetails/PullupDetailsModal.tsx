@@ -1,10 +1,10 @@
 import { useSelector } from 'react-redux'
 import PullupDetailsForm from './PullupDetailsForm'
-import { updateUserRsvp } from '../../redux/rsvp/rsvpActions'
 import { Drawer } from '@mui/material'
 import { useModal, MODALS } from '../modal/ModalContext'
 import { deletePullup } from '../../api/pullups'
 import { useToast } from '../toast/ToastProvider'
+import { handleRsvpChange } from '../pullup/rsvpHandler'
 
 import './PullupDetailsModal.css'
 
@@ -40,6 +40,20 @@ function PullupDetailsModal() {
 
   }
 
+  const handleRsvpClick = async (nextRsvpd: boolean) => {
+    try {
+      await handleRsvpChange(currentUser._id, currentPullup._id, nextRsvpd)
+    } catch (err) {
+      showToast({
+        message: "Failed to update RSVP status. Please try again later!",
+        variant: 'error',
+        autoDismiss: true,
+      });
+
+      throw err
+    }
+  }
+
   const handleDelete = async () => {
     try {
       await deletePullup(currentPullup._id)
@@ -72,10 +86,7 @@ function PullupDetailsModal() {
         onEdit={handleEdit}
         onDelete={handleDelete}
         onInvite={handleInvite}
-        onRsvp={async (nextRsvpd) => {
-          if (!currentPullup || !currentUser._id) return
-          await updateUserRsvp(currentUser._id, currentPullup._id, nextRsvpd ? 'accept' : 'reject')
-        }}
+        onRsvp={handleRsvpClick}
         isHost={isHost}
         isGoing={rsvpdToCurrentPullup}
       />

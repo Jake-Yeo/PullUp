@@ -1,5 +1,7 @@
 import { memo, useEffect, useState } from 'react'
-import { updateUserRsvp } from '../../redux/rsvp/rsvpActions'
+import { useToast } from '../toast/ToastProvider'
+import { handleRsvpChange } from './rsvpHandler'
+
 import RsvpButton from './RsvpButton'
 import { fetchPullupCoverPhoto } from '../../api/photo'
 
@@ -38,6 +40,8 @@ function PullupCard({
   onClick,
 } : PullupCardProps) {
 
+  const { showToast } = useToast()
+
   const [coverPhoto, setCoverPhoto] = useState(placeholder);
 
   useEffect(() => {
@@ -46,6 +50,21 @@ function PullupCard({
 
   const handleCardClick = () => {
     onClick?.(id)
+  }
+
+  const handleRsvp = async (nextRsvpd: boolean) => {
+    try {
+      await handleRsvpChange(userId, id, nextRsvpd)
+      onRsvpChange?.(id, nextRsvpd)
+    } catch (err) {
+      showToast({
+        message: "Failed to update RSVP status. Please try again later!",
+        variant: 'error',
+        autoDismiss: true,
+      });
+
+      throw err
+    }
   }
 
   return (
@@ -80,15 +99,14 @@ function PullupCard({
         </div>
       </div>
 
-      <div className="attendeeStatus">
-        <RsvpButton
-          isGoing={hasRsvpd}
-          onChange={async (nextRsvpd) => {
-            await updateUserRsvp(userId, id, nextRsvpd ? 'accept' : 'reject')
-            onRsvpChange?.(id, nextRsvpd)
-          }}
-        />
-      </div>
+      {!isHost && (
+        <div className="attendeeStatus">
+          <RsvpButton
+            isGoing={hasRsvpd}
+            onChange={handleRsvp}
+          />
+        </div>
+      )}
     </div>
   )
 }
