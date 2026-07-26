@@ -113,8 +113,8 @@ function ProfilePage() {
           fullWidth
           slotProps={{
             htmlInput: {
-              pattern: "(?!\\s+$)[a-zA-Z\\s.']+",
-              title: "Name can only contain alphanumeric characters, and periods",
+              pattern: "(?!\\s+$)[a-zA-Z\\s.']{1,50}$",
+              title: "Name can only contain alphanumeric characters, and periods; 50 characters max",
               required: true
             }
           }}
@@ -131,8 +131,8 @@ function ProfilePage() {
           fullWidth
           slotProps={{
             htmlInput: {
-              pattern: `[a-zA-Z0-9\\._\\-]+`,
-              title: "Username can only contain alphanumeric characters, hyphens, underscore, and periods",
+              pattern: `[a-zA-Z0-9\\._\\-]{1,50}$`,
+              title: "Username can only contain alphanumeric characters, hyphens, underscore, and periods; 50 characters max",
               required: true
             }
           }}
