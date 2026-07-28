@@ -168,13 +168,16 @@ function PullupEditor({
             }}
           />
         </div>
-      </Box>
 
-      {dateTimeError && (
-        <Typography variant="body2" color="error" className="createDateTimeMessage">
-          {dateTimeError}
-        </Typography>
-      )}
+        <div className='createDateTimeMessageContainer'>
+          <Typography variant="body2" color="error"
+            className="createDateTimeMessage"
+            sx={{ visibility: dateTimeError ? 'visible' : 'hidden' }}
+          >
+            {dateTimeError} 
+          </Typography>
+        </div>
+      </Box>
 
       <Box className="createAttendeesRow">
         <Box className="inviteesSelection pullupField">
