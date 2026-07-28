@@ -47,7 +47,12 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
   const [step, setStep] = useState<'form' | 'invitees'>('form')
   const [hasPlusOnes, setHasPlusOnes] = useState(false);
 
-  const hasChanged = JSON.stringify(formData) !== JSON.stringify(initialFormData)
+  const normalizeFormData = (data: PullupFormData) => ({
+    ...data,
+    inviteeIds: [...data.inviteeIds].sort()
+  })
+
+  const hasChanged = JSON.stringify(normalizeFormData(formData)) !== JSON.stringify(normalizeFormData(initialFormData))
   const requiredFieldsFilled =
     Boolean(formData.title) &&
     Boolean(formData.date) &&
