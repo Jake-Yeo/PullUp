@@ -6,6 +6,7 @@ export async function handleRsvpChange(
   pullupId: string,
   nextRsvpd: boolean
 ) {
+  // Removes plus-one if user invited one and un-rsvps
   if (!nextRsvpd) {
     const invitees = await getInvitees(pullupId)
     const plusOne = invitees.find(invitee => invitee.extendedBy === userId)
