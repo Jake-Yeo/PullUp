@@ -47,7 +47,7 @@ function PullupEditor({
   )
   
   const dateTimeError = fieldErrors.dateTime || fieldErrors.date || fieldErrors.time
-  const selectedDate = formData.date ? dayjs(formData.date) : null
+  const selectedDate = (formData.date && dayjs(formData.date).isValid()) ? dayjs(formData.date) : null
   const selectedTime = (formData.date && formData.time) ? dayjs(`${formData.date}T${formData.time}`) : null
   const isSelectedDateToday = selectedDate?.isSame(dayjs(), 'day') ?? false
 
@@ -122,7 +122,9 @@ function PullupEditor({
             onChange={(newValue) =>
               setFormData((prev) => ({
                 ...prev,
-                date: newValue ? formatForDateInput(newValue.toDate()) : '',
+                date: newValue?.isValid() ? formatForDateInput(newValue.toDate()) : '',
+                // Clear time if date is cleared
+                time: newValue?.isValid() ? prev.time : '',
               }))
             }
             disabled={isSubmitting}
@@ -148,7 +150,7 @@ function PullupEditor({
             onChange={(newValue) =>
               setFormData((prev) => ({
                 ...prev,
-                time: newValue ? formatForTimeInput(newValue.toDate()) : '',
+                time: newValue?.isValid() ? formatForTimeInput(newValue.toDate()) : '',
               }))
             }
             ampm={false}

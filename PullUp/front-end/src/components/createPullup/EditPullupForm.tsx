@@ -52,7 +52,7 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
     Boolean(formData.title) &&
     Boolean(formData.date) &&
     Boolean(formData.time) &&
-    formData.inviteeIds.length > 0
+    formData.inviteeIds.length > 1
 
   const handleCancel = () => {
     onCancel?.()
