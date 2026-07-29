@@ -52,12 +52,27 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
     inviteeIds: [...data.inviteeIds].sort()
   })
 
+  const removeHangingPlusOnes = (selectedIds: string[]) => {
+    const selected = new Set(selectedIds)
+
+    for (const invitee of pullup.invitees) {
+      if (!invitee.extendedBy) continue
+
+      const plusOneId = String(invitee.inviteeId._id)
+      if (!selected.has(invitee.extendedBy)) {
+        selected.delete(plusOneId)
+      }
+    }
+    return [...selected]
+  }
+
+  const remainingInviteeIds = removeHangingPlusOnes(formData.inviteeIds)
   const hasChanged = JSON.stringify(normalizeFormData(formData)) !== JSON.stringify(normalizeFormData(initialFormData))
   const requiredFieldsFilled =
     Boolean(formData.title) &&
     Boolean(formData.date) &&
     Boolean(formData.time) &&
-    formData.inviteeIds.length > 1
+    remainingInviteeIds.length > 1
 
   const handleCancel = () => {
     onCancel?.()
@@ -189,7 +204,7 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
           onConfirm={(ids) => {
             setFormData((prev) => ({
               ...prev,
-              inviteeIds: ids,
+              inviteeIds: removeHangingPlusOnes(ids),
             }))
 
             setStep('form')
