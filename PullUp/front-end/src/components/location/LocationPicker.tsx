@@ -9,6 +9,8 @@ import { useGoogleMaps } from '../../hooks/useGoogleMaps'
 import { formatLocationLabel, type PullupLocation } from '../../lib/locationTypes'
 import PlaceAutocompleteWidget from './PlaceAutocompleteWidget'
 
+import './LocationPicker.css'
+
 interface LocationPickerProps {
   value?: PullupLocation | null
   onChange?: (location: PullupLocation | null) => void
@@ -55,20 +57,14 @@ function LocationPicker({
         </Typography>
       )}
 
-      {value && (
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 1,
-            mb: 1,
-            p: 1,
-            borderRadius: 1,
-            bgcolor: 'action.hover',
-          }}
-        >
-          <Typography variant="body2">{formatLocationLabel(value)}</Typography>
+      {value ? (
+        <Box className='locationPickerSelected'>
+          <Typography
+            variant="body2"
+            className='locationPickerSelectedLabel'
+          >
+            {formatLocationLabel(value)}
+          </Typography>
           <Button
             size="small"
             onClick={handleClear}
@@ -78,13 +74,13 @@ function LocationPicker({
             Clear
           </Button>
         </Box>
+      ) : (
+        <PlaceAutocompleteWidget
+          placeholder={placeholder}
+          disabled={disabled}
+          onPlaceSelect={(location) => onChange?.(location)}
+        />
       )}
-
-      <PlaceAutocompleteWidget
-        placeholder={placeholder}
-        disabled={disabled}
-        onPlaceSelect={(location) => onChange?.(location)}
-      />
     </Box>
   )
 }
