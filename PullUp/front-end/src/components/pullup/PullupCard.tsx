@@ -99,14 +99,12 @@ function PullupCard({
         </div>
       </div>
 
-      {!isHost && (
-        <div className="attendeeStatus">
-          <RsvpButton
-            isGoing={hasRsvpd}
-            onChange={handleRsvp}
-          />
-        </div>
-      )}
+      <div className="attendeeStatus">
+        <RsvpButton
+          isGoing={hasRsvpd}
+          onChange={handleRsvp}
+        />
+      </div>
     </div>
   )
 }

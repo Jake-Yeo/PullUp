@@ -312,7 +312,8 @@ export const updateUserRsvp = async (req, res) => {
             return res.status(404).json({ error: "Pullup or invitee not found" });
         }
 
-        return res.status(200).json(pullup);
+        const filteredPullups = filterVisibleInvitees(user_id, [pullup])
+        return res.status(200).json(filteredPullups[0]);
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
