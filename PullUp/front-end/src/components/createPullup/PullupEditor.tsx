@@ -26,6 +26,7 @@ interface PullupEditorProps {
   hasPlusOnes?: boolean;
   onEditInvitees: () => void;
   isSubmitting: boolean;
+  cleanInvitees?: (ids: string[]) => string[];
 }
 
 function PullupEditor({
@@ -35,7 +36,8 @@ function PullupEditor({
   fieldErrors,
   hasPlusOnes,
   onEditInvitees,
-  isSubmitting
+  isSubmitting,
+  cleanInvitees,
 } : PullupEditorProps) {
 
   const CustomCalendarIcon = () => (
@@ -188,7 +190,7 @@ function PullupEditor({
             onChange={(ids) => 
               setFormData((prev) => ({
                 ...prev,
-                inviteeIds: ids,
+                inviteeIds: cleanInvitees ? cleanInvitees(ids) : ids,
               }))
             }
             error={fieldErrors.invitees}

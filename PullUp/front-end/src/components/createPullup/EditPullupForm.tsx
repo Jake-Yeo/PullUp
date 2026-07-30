@@ -115,7 +115,7 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
       await updateInvitations(
         pullup._id,
         originalInviteeIds,
-        formData.inviteeIds
+        remainingInviteeIds
       )
 
       onSuccess?.()
@@ -169,6 +169,7 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
           hasPlusOnes={hasPlusOnes}
           onEditInvitees={() => setStep('invitees')}
           isSubmitting={isSubmitting}
+          cleanInvitees={removeHangingPlusOnes}
         />
 
         <Box className="formActions">
