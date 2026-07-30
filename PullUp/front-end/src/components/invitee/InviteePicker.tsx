@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Button, Tooltip } from '@mui/material';
 import FriendCard from '../friend/FriendCard';
-
+import AppModal from '../modal/AppModal';
 import './InviteePicker.css'
 
 function InviteePicker({
@@ -26,6 +26,7 @@ function InviteePicker({
 }) {
 
   const [selectedSet, setSelectedSet] = useState(new Set<string>(selectedIds))
+  const [showConfirmationDialog, setShowConfirmationDialog] = useState(false)
 
   const isDisabled = (friendId: string) => {
     return Boolean(isPlusOne && disabledIds?.includes(friendId))
@@ -66,6 +67,26 @@ function InviteePicker({
     return `${inviter.name}'s plus-one`
   }
 
+  const getRemovedInvitersWithPlusOnes = () => {
+    const newSelectedIds = [...selectedSet]
+    const removedIds = selectedIds.filter(id => !newSelectedIds.includes(id))
+   
+    return friends
+      .filter(friend => {
+        if (!friend.isPlusOne) return false
+
+        const isInviterRemoved = removedIds.includes(friend.extendedBy)
+        const isPlusOneStillInvited = newSelectedIds.includes(friend.id)
+
+        return isInviterRemoved && isPlusOneStillInvited
+      })
+      .map(friend => {
+        const inviter = friends.find(person => person.id === friend.extendedBy)
+        return inviter?.name
+      })
+      .filter(Boolean)
+  }
+
   const isCircleFullySelected = (circle: any) =>
     circle.memberIds.every((id: string) => selectedSet.has(id))
 
@@ -81,6 +102,22 @@ function InviteePicker({
 
       return next;
     })
+  }
+
+  const handleConfirm = () => {
+    const removedInviters = getRemovedInvitersWithPlusOnes()
+
+    if (removedInviters.length > 0) {
+      setShowConfirmationDialog(true)
+      return
+    }
+
+    confirmSelection()
+  }
+
+  const confirmSelection = () => {
+    onConfirm([...selectedSet])
+    setShowConfirmationDialog(false)
   }
 
   return (
@@ -128,8 +165,26 @@ function InviteePicker({
 
       <div className='inviteePickerActions'>
         <Button variant='outlined' onClick={onCancel}>Back</Button>
-        <Button variant='contained' disabled={!hasSelectionChanged} onClick={() => onConfirm([...selectedSet])}>Confirm</Button>
+        <Button variant='contained' disabled={!hasSelectionChanged} onClick={handleConfirm}>Confirm</Button>
       </div>
+
+      <AppModal
+        isOpen={showConfirmationDialog}
+        onClose={() => setShowConfirmationDialog(false)}
+        title="Remove Invitees"
+      >
+        <div className='confirmationBody'>
+          <p className='confirmationMsg'>
+            Removing {getRemovedInvitersWithPlusOnes().join(" and ")} will remove their plus-one as well.
+            They will no longer see this pullup on their dashboard, unless they are invited again.
+          </p>
+
+          <div className='formActions'>
+            <Button className='deleteButton' variant='contained' onClick={confirmSelection}>Remove</Button>
+            <Button variant='outlined' onClick={() => setShowConfirmationDialog(false)}>Back</Button>
+          </div>
+        </div>
+      </AppModal>
 
     </div>
   )
