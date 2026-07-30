@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useMemo } from 'react'
 import type { PullupFormData } from '../../types/PullupFormData';
 import { formatForDateInput, formatForTimeInput, validatePullupForm, type FieldErrors } from '../../lib/validatePullupForm';
 import { moderatePullupContent } from '../../lib/moderatePullupContent'
@@ -11,6 +11,41 @@ import Button from '@mui/material/Button'
 
 import InviteePicker from '../invitee/InviteePicker'
 import PullupEditor from './PullupEditor'
+
+type PickerPerson = {
+  id: string
+  name: string
+  isPlusOne: boolean
+  extendedBy?: string
+}
+
+function buildPickerPeople(
+  invitees: any[],
+  friends: any[],
+  creatorId: string
+): PickerPerson[] {
+  const pickerPeople: PickerPerson[] = invitees
+    .filter((invitee: any) => String(invitee.inviteeId._id) !== creatorId)
+    .map((invitee: any) => ({
+      id: String(invitee.inviteeId._id),
+      name: invitee.inviteeId.name,
+      isPlusOne: Boolean(invitee.extendedBy),
+      extendedBy: invitee.extendedBy,
+    }))
+
+  const pickerIds = new Set(pickerPeople.map(person => person.id))
+  
+  for (const friend of friends) {
+    if (pickerIds.has(friend.id)) continue
+
+    pickerPeople.push({
+      id: friend.id,
+      name: friend.name,
+      isPlusOne: false,
+    })
+  }
+  return pickerPeople
+}
 
 interface EditPullupFormProps {
   pullup: any;
@@ -73,6 +108,11 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
     Boolean(formData.date) &&
     Boolean(formData.time) &&
     remainingInviteeIds.length > 1
+
+  const pickerPeople = useMemo(
+    () => buildPickerPeople(pullup.invitees, friends, String(pullup.creator._id)),
+    [pullup.invitees, friends, pullup.creator._id]
+  )
 
   const handleCancel = () => {
     onCancel?.()
@@ -198,7 +238,7 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
     return (
       <div>
         <InviteePicker
-          friends={friends}
+          friends={pickerPeople}
           socialCircles={socialCircles}
           selectedIds={formData.inviteeIds}
           onCancel={() => setStep('form')}
