@@ -204,7 +204,7 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
         <PullupEditor
           formData={formData}
           setFormData={setFormData}
-          friends={friends}
+          friends={pickerPeople}
           fieldErrors={fieldErrors}
           hasPlusOnes={hasPlusOnes}
           onEditInvitees={() => setStep('invitees')}
