@@ -116,7 +116,17 @@ function InviteePicker({
   }
 
   const confirmSelection = () => {
-    onConfirm([...selectedSet])
+    const finalSelectedIds = [...selectedSet].filter(id => {
+      const friend = friends.find(person => person.id === id)
+
+      // Keep everyone who isn't a plus-one
+      if (!friend?.isPlusOne) return true
+
+      // Keep plus-one if their inviter is stil selected
+      return selectedSet.has(friend.extendedBy)
+    })
+
+    onConfirm(finalSelectedIds)
     setShowConfirmationDialog(false)
   }
 

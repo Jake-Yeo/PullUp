@@ -81,7 +81,8 @@ db.pullups.insertMany([{
         { inviteeId: user2Id, rsvp: true, extendedBy: user3Id},
         { inviteeId: user6Id, rsvp: true, extendedBy: user5Id},
         { inviteeId: user1Id, rsvp: false },
-        { inviteeId: user3Id, rsvp: true }
+        { inviteeId: user3Id, rsvp: true },
+        { inviteeId: user5Id, rsvp: true },
     ],
     photos: []
 },

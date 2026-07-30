@@ -27,6 +27,8 @@ interface PullupEditorProps {
   onEditInvitees: () => void;
   isSubmitting: boolean;
   cleanInvitees?: (ids: string[]) => string[];
+  isEditing?: boolean;
+  onInviteeChange?: (ids: string[]) => void;
 }
 
 function PullupEditor({
@@ -38,6 +40,8 @@ function PullupEditor({
   onEditInvitees,
   isSubmitting,
   cleanInvitees,
+  isEditing = false,
+  onInviteeChange,
 } : PullupEditorProps) {
 
   const CustomCalendarIcon = () => (
@@ -52,6 +56,17 @@ function PullupEditor({
   const selectedDate = (formData.date && dayjs(formData.date).isValid()) ? dayjs(formData.date) : null
   const selectedTime = (formData.date && formData.time) ? dayjs(`${formData.date}T${formData.time}`) : null
   const isSelectedDateToday = selectedDate?.isSame(dayjs(), 'day') ?? false
+
+  const handleChange = (ids: string[]) => {
+    const cleanedIds = cleanInvitees ? cleanInvitees(ids) : ids
+
+    setFormData((prev) => ({
+      ...prev,
+      inviteeIds: cleanedIds,
+    }))
+
+    onInviteeChange?.(cleanedIds)
+  }
 
   return (
     <>
@@ -184,15 +199,13 @@ function PullupEditor({
       <Box className="createAttendeesRow">
         <Box className="inviteesSelection pullupField">
           <h2>Invitees *</h2>
+          {isEditing && (
+            <p className='editingNote'>Removing an invitee will remove their plus-one as well</p>
+          )}
           <InviteePreview
             friends={friends}
             selectedIds={formData.inviteeIds}
-            onChange={(ids) => 
-              setFormData((prev) => ({
-                ...prev,
-                inviteeIds: cleanInvitees ? cleanInvitees(ids) : ids,
-              }))
-            }
+            onChange={handleChange}
             error={fieldErrors.invitees}
             onAddClick={onEditInvitees}
           />

@@ -75,6 +75,7 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
   }
 
   const [formData, setFormData] = useState<PullupFormData>(initialFormData)
+  const [pickerPeople, setPickerPeople] = useState(() => buildPickerPeople(pullup.invitees, friends, String(pullup.creator._id)))
 
   const { showToast } = useToast()
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
@@ -109,10 +110,40 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
     Boolean(formData.time) &&
     remainingInviteeIds.length > 1
 
-  const pickerPeople = useMemo(
-    () => buildPickerPeople(pullup.invitees, friends, String(pullup.creator._id)),
-    [pullup.invitees, friends, pullup.creator._id]
-  )
+  const handleInviteeChange = (ids: string[]) => {
+    setPickerPeople(prev =>
+      prev.filter(person => {
+        if (!person.isPlusOne) return true
+
+        const inviterStillInvited = ids.includes(person.extendedBy ?? "")
+        const plusOneStillInvited = ids.includes(person.id)
+
+        return inviterStillInvited && plusOneStillInvited
+      })
+    )
+  }
+
+  const handleInviteeConfirm = (ids: string[]) => {
+    const cleanedIds = removeHangingPlusOnes(ids)
+
+    setFormData((prev) => ({
+      ...prev,
+      inviteeIds: cleanedIds,
+    }))
+
+    setPickerPeople(prev =>
+      prev.filter(person => {
+        if (!person.isPlusOne) return true
+
+        const inviterStillInvited = cleanedIds.includes(person.extendedBy ?? "")
+        const plusOneStillInvited = cleanedIds.includes(person.id)
+
+        return inviterStillInvited && plusOneStillInvited
+      })
+    )
+
+    setStep('form')
+  }
 
   const handleCancel = () => {
     onCancel?.()
@@ -210,6 +241,8 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
           onEditInvitees={() => setStep('invitees')}
           isSubmitting={isSubmitting}
           cleanInvitees={removeHangingPlusOnes}
+          isEditing={true}
+          onInviteeChange={handleInviteeChange}
         />
 
         <Box className="formActions">
@@ -242,14 +275,7 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
           socialCircles={socialCircles}
           selectedIds={formData.inviteeIds}
           onCancel={() => setStep('form')}
-          onConfirm={(ids) => {
-            setFormData((prev) => ({
-              ...prev,
-              inviteeIds: removeHangingPlusOnes(ids),
-            }))
-
-            setStep('form')
-          }}
+          onConfirm={handleInviteeConfirm}
         />
       </div>
     )
