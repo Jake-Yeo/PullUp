@@ -59,6 +59,13 @@ function InviteePicker({
     })
   }
 
+  const getPlusOneTooltip = (friend: any) => {
+    if (!friend.isPlusOne) return ""
+
+    const inviter = friends.find((person) => person.id === friend.extendedBy)
+    return `${inviter.name}'s plus-one`
+  }
+
   const isCircleFullySelected = (circle: any) =>
     circle.memberIds.every((id: string) => selectedSet.has(id))
 
@@ -103,12 +110,13 @@ function InviteePicker({
           return (
           <Tooltip
             key={friend.id}
-            title={disabled ? "This friend is already invited" : ""}
+            title={disabled ? "This friend is already invited" : getPlusOneTooltip(friend)}
           >
             <div className={`friendCardScaled ${disabled ? 'disabledFriend' : ''}`}>
               <FriendCard
                 name={friend.name}
                 // img={friend.img}  // TODO: replace with actual image
+                className={friend.isPlusOne ? 'friendPlusOne' : ''}
                 isSelected={isSelected}
                 onClick={() => toggleFriend(friend.id)}
               />

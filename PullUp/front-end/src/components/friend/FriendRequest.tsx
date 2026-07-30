@@ -74,7 +74,7 @@ const FriendRequest = ({ name, requestId, img, type }: FriendRequest) => {
         <div className="friendInvite">
             {img
                 ? <img className="friendCardAvatar" src={img} alt="" />
-                : <div className="friendCardAvatarDefault">{name.charAt(0)}</div>
+                : <div className="friendCardAvatarDefault friendRequest">{name.charAt(0)}</div>
             }
             <p className="friendInviteName">{name}</p>
 
