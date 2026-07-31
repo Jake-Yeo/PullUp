@@ -41,17 +41,7 @@ function PullupDetailsModal() {
   }
 
   const handleRsvpClick = async (nextRsvpd: boolean) => {
-    try {
-      await handleRsvpChange(currentUser._id, currentPullup._id, nextRsvpd)
-    } catch (err) {
-      showToast({
-        message: "Failed to update RSVP status. Please try again later!",
-        variant: 'error',
-        autoDismiss: true,
-      });
-
-      throw err
-    }
+    await handleRsvpChange(currentUser._id, currentPullup._id, nextRsvpd)
   }
 
   const handleDelete = async () => {

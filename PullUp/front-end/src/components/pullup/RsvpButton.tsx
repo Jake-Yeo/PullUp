@@ -43,6 +43,11 @@ function RsvpButton({
       })
     } catch (err) {
       setIsGoing(!nextRsvpd)
+      showToast({
+        message: nextRsvpd ? "Failed to RSVP. Please try again later!" : "Failed to un-RSVP. Please try again later!",
+        variant: 'error',
+        autoDismiss: true,
+      }); 
     } finally {
       setIsUpdating(false)
     }
