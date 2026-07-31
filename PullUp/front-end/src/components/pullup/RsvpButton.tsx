@@ -42,7 +42,6 @@ function RsvpButton({
         duration: 10000,
       })
     } catch (err) {
-      console.error('Error updating RSVP:', err)
       setIsGoing(!nextRsvpd)
     } finally {
       setIsUpdating(false)
