@@ -36,7 +36,7 @@ function SidebarNavItem({
             alt=""
           />
           <span className="sidebarNavItemLabel">{label}</span>
-          {badge != null && (
+          {badge !== null && (
             <span
               className={`sidebarNavItemBadge${isActive ? ' sidebarNavItemBadgeActive' : ''}`}
             >{badge}</span>)}
