@@ -82,9 +82,8 @@ function InviteePicker({
       })
       .map(friend => {
         const inviter = friends.find(person => person.id === friend.extendedBy)
-        return inviter?.name
+        return inviter.name
       })
-      .filter(Boolean)
   }
 
   const isCircleFullySelected = (circle: any) =>
