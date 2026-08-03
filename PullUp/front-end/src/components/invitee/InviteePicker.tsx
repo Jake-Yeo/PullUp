@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Button, Tooltip } from '@mui/material';
 import FriendCard from '../friend/FriendCard';
-import AppModal from '../modal/AppModal';
+import RemoveConfirmation from './RemoveConfirmation';
 import './InviteePicker.css'
 
 function InviteePicker({
@@ -27,6 +27,7 @@ function InviteePicker({
 
   const [selectedSet, setSelectedSet] = useState(new Set<string>(selectedIds))
   const [showConfirmationDialog, setShowConfirmationDialog] = useState(false)
+  const [removedInviters, setRemovedInviters] = useState<string[]>([])
 
   const isDisabled = (friendId: string) => {
     return Boolean(isPlusOne && disabledIds?.includes(friendId))
@@ -104,9 +105,10 @@ function InviteePicker({
   }
 
   const handleConfirm = () => {
-    const removedInviters = getRemovedInvitersWithPlusOnes()
+    const inviters = getRemovedInvitersWithPlusOnes()
 
-    if (removedInviters.length > 0) {
+    if (inviters.length > 0) {
+      setRemovedInviters(inviters)
       setShowConfirmationDialog(true)
       return
     }
@@ -177,24 +179,13 @@ function InviteePicker({
         <Button variant='contained' disabled={!hasSelectionChanged} onClick={handleConfirm}>Confirm</Button>
       </div>
 
-      <AppModal
+
+      <RemoveConfirmation
         isOpen={showConfirmationDialog}
+        inviterNames={removedInviters}
         onClose={() => setShowConfirmationDialog(false)}
-        title="Remove Invitees"
-      >
-        <div className='confirmationBody'>
-          <p className='confirmationMsg'>
-            Removing {getRemovedInvitersWithPlusOnes().join(" and ")} will remove their plus-one as well.
-            They will no longer see this pullup on their dashboard, unless they are invited again.
-          </p>
-
-          <div className='formActions'>
-            <Button className='deleteButton' variant='contained' onClick={confirmSelection}>Remove</Button>
-            <Button variant='outlined' onClick={() => setShowConfirmationDialog(false)}>Back</Button>
-          </div>
-        </div>
-      </AppModal>
-
+        onConfirm={confirmSelection}
+      />
     </div>
   )
 }
