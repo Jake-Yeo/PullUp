@@ -2,7 +2,30 @@ import { Filter } from 'bad-words'
 
 const filter = new Filter()
 
+const isBootstrapped = false 
+
+function bootstrapFilter() {
+  if (isBootstrapped) {
+    return
+  }
+  
+  filter.addWords(
+    'arson',
+    'theft',
+    'asshole',
+    'fuck',
+    'bitch',
+    'shit',
+    'cunt',
+    'dick',
+  )
+}
+
 export function moderatePullupContent({ title, description }) {
+  if (!isBootstrapped) {
+    bootstrapFilter()
+  }
+
   const fieldErrors = {}
 
   if (title && filter.isProfane(title)) {
