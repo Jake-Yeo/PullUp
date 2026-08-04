@@ -44,7 +44,7 @@ db.users.insertMany([
         authId: "auth0|6a50a6f0ca7024dab33e7fda",
         email: "alice@example.com",
         age: 25,
-        friends: [user3Id, user4Id, user5Id],
+        friends: [user2Id, user3Id, user4Id, user5Id],
         socialCircles: [
             { _id: circle1Id, name: "Alice's Run Club", members: [user3Id] },
             { _id: circle2Id, name: "Study Buddies", members: [user3Id, user5Id] },
