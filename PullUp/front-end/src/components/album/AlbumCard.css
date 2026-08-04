@@ -12,6 +12,10 @@
 .albumImg {
   width: 102%;
   aspect-ratio: 1 / 0.55;
+
+  object-fit: cover;
+  object-position: center;
+
   border-bottom-left-radius: 16px;
   border-bottom-right-radius: 16px;
   border-left: var(--item-border);
