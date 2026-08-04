@@ -42,8 +42,12 @@ function RsvpButton({
         duration: 10000,
       })
     } catch (err) {
-      console.error('Error updating RSVP:', err)
       setIsGoing(!nextRsvpd)
+      showToast({
+        message: nextRsvpd ? "Failed to RSVP. Please try again later!" : "Failed to un-RSVP. Please try again later!",
+        variant: 'error',
+        autoDismiss: true,
+      }); 
     } finally {
       setIsUpdating(false)
     }

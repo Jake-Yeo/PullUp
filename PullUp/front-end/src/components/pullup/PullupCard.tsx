@@ -53,18 +53,8 @@ function PullupCard({
   }
 
   const handleRsvp = async (nextRsvpd: boolean) => {
-    try {
-      await handleRsvpChange(userId, id, nextRsvpd)
-      onRsvpChange?.(id, nextRsvpd)
-    } catch (err) {
-      showToast({
-        message: "Failed to update RSVP status. Please try again later!",
-        variant: 'error',
-        autoDismiss: true,
-      });
-
-      throw err
-    }
+    await handleRsvpChange(userId, id, nextRsvpd)
+    onRsvpChange?.(id, nextRsvpd)
   }
 
   return (
