@@ -113,7 +113,7 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
       // }
 
       showToast({
-        message: error.message ?? 'Something went wrong while editing the pullup.',
+        message: 'Something went wrong while editing the pullup.',
         variant: 'error',
         autoDismiss: true,
       })
