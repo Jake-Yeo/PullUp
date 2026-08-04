@@ -153,6 +153,7 @@ function MapsPage() {
   const pullupsByIdRef = useRef(new Map<string, any>())
   const selectedPullupIdRef = useRef<string | null>(null)
   const popupOverlayRef = useRef<google.maps.OverlayView | null>(null)
+  const hasAutoFittedRef = useRef(false)
 
   const { isLoaded, loadError } = useGoogleMaps()
   const { openModal } = useModal()
@@ -280,6 +281,7 @@ function MapsPage() {
         map.panTo(userCoords)
         map.setZoom(DEFAULT_ZOOM)
         placeUserMarker(map, userCoords)
+        hasAutoFittedRef.current = true
         setLocationStatus('granted')
       },
       () => {
@@ -334,6 +336,7 @@ function MapsPage() {
     const position = { lat: location.lat, lng: location.lng }
     map.setCenter(position)
     map.setZoom(DEFAULT_ZOOM)
+    hasAutoFittedRef.current = true
 
     if (userMarkerRef.current) userMarkerRef.current.setMap(null)
     if (searchMarkerRef.current) searchMarkerRef.current.setMap(null)
@@ -353,11 +356,6 @@ function MapsPage() {
     pullupMarkersRef.current.forEach((marker) => marker.setMap(null))
     pullupMarkersRef.current.clear()
     closePullupPopup()
-
-    if (pullupsWithLocation.length === 0) {
-      fitMapToPullups(map, [])
-      return
-    }
 
     pullupsWithLocation.forEach((pullup: any) => {
       const position = {
@@ -382,7 +380,11 @@ function MapsPage() {
       pullupMarkersRef.current.set(String(pullup._id), marker)
     })
 
-    fitMapToPullups(map, pullupsWithLocation as Array<{ location: { lat: number; lng: number } }>)
+    // One-time fit on first non-empty pin set; date filter / later updates only sync markers.
+    if (!hasAutoFittedRef.current && pullupsWithLocation.length > 0) {
+      fitMapToPullups(map, pullupsWithLocation as Array<{ location: { lat: number; lng: number } }>)
+      hasAutoFittedRef.current = true
+    }
   }, [pullupsWithLocation, isLoaded, openPullupPopup, closePullupPopup, userId])
 
   return (
