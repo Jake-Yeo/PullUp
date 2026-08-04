@@ -24,7 +24,7 @@ export function ToastProvider({ children } : any) {
   const showToast = useCallback((
     { message, 
       variant = 'success', 
-      autoDismiss = variant === 'success' 
+      autoDismiss = true 
     } : 
     {
       message: string;
@@ -55,13 +55,16 @@ export function ToastProvider({ children } : any) {
             if (reason === 'clickaway') return
             dismissToast(toast.id)
           }}
-          sx={{ bottom: `${24 + index * 72}px !important` }}
+          sx={{
+            bottom: `${24 + index * 72}px !important`,
+            pointerEvents: 'none',
+          }}
         >
           <Alert
             severity={toast.variant === 'error' ? 'error' : 'success'}
             variant="filled"
             onClose={() => dismissToast(toast.id)}
-            sx={{ width: '100%' }}
+            sx={{ width: '100%', pointerEvents: 'auto' }}
           >
             {toast.message}
           </Alert>

@@ -69,7 +69,7 @@ function PullupDetailsModal() {
       showToast({
         message: 'Something went wrong while deleting the pullup. Try again later.',
         variant: 'error',
-        autoDismiss: false,
+        autoDismiss: true,
       })
     }
   }
