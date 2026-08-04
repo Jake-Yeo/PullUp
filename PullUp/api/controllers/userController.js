@@ -492,7 +492,7 @@ export const sendFriendRequest = async (req, res) => {
         const friend = await User.findOne({ username: friend_username }).collation({ locale: 'en', strength: 2 });
 
         if (!friend) {
-            return res.status(404).json({ error: `${friend_username} does not exist` });
+            return res.status(404).json({ error: "User does not exist" });
         }
 
         const friend_id = friend._id;
@@ -508,7 +508,7 @@ export const sendFriendRequest = async (req, res) => {
         )
 
         if (isAlreadyFriend) {
-            return res.status(400).json({ error: `Already friends with ${friend_username}` })
+            return res.status(400).json({ error: "Already friends with this user" })
         }
 
         const existingRequest = await FriendRequest.exists({
@@ -523,7 +523,7 @@ export const sendFriendRequest = async (req, res) => {
         })
 
         if (existingRequest) {
-            return res.status(409).json({ error: `Friend request to ${friend_username} already exists` });
+            return res.status(409).json({ error: "Friend request already exists" });
         }
 
         const newFriendRequest = new FriendRequest({
