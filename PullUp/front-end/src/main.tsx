@@ -11,21 +11,15 @@ import App from './App.jsx'
 import { ToastProvider } from './components/toast/ToastProvider.jsx'
 import { store } from './redux/Store.js'
 import { theme } from './theme.js'
-import { Auth0Provider } from '@auth0/auth0-react'
+import { AuthProvider } from './auth/AuthContext.tsx'
+
+Object.keys(localStorage)
+  .filter((key) => key.startsWith('@@auth0spajs@@'))
+  .forEach((key) => localStorage.removeItem(key))
 
 createRoot(document.getElementById('root') as HTMLElement).render( // Will trust that 'root' is always defined
   <StrictMode>
-    <Auth0Provider
-      domain={import.meta.env.VITE_AUTH0_DOMAIN}
-      clientId={import.meta.env.VITE_AUTH0_CLIENT_ID}
-      authorizationParams={{
-        redirect_uri: window.location.origin,
-        scope: "openid profile email"
-      }}
-      cacheLocation="localstorage"
-      useRefreshTokens={true}
-      useRefreshTokensFallback={true}
-    >
+    <AuthProvider>
       <Provider store={store}>
         <ThemeProvider theme={theme}>
           <LocalizationProvider dateAdapter={AdapterDayjs}>
@@ -38,6 +32,6 @@ createRoot(document.getElementById('root') as HTMLElement).render( // Will trust
           </LocalizationProvider>
         </ThemeProvider>
       </Provider>
-    </Auth0Provider>
+    </AuthProvider>
   </StrictMode>,
 )

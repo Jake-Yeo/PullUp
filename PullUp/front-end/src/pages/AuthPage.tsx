@@ -1,10 +1,10 @@
-import { useAuth0 } from '@auth0/auth0-react';
+import { useAuth } from '../auth/AuthContext';
 import { Box, Button, Typography, Container, Paper } from '@mui/material';
 import './AuthPage.css';
 import { Navigate } from 'react-router-dom';
 
 export default function AuthPage() {
-    const { loginWithRedirect, isAuthenticated, isLoading, } = useAuth0();
+    const { loginWithRedirect, isAuthenticated, isLoading, } = useAuth();
 
     if (isLoading) {
         return <div>Loading authentication...</div>;

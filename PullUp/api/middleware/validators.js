@@ -280,6 +280,13 @@ export const validateToken = (req, res, next) => {
         return next();
     }
 
+    if (req.oidc?.isAuthenticated()) {
+        const sub = req.oidc.user?.sub;
+        req.auth = { payload: { sub } };
+        req.authId = sub;
+        return next();
+    }
+
     return auth({
         audience: process.env.AUTH0_CLIENT_ID,
         issuerBaseURL: process.env.AUTH0_ISSUER_BASE_URL,
