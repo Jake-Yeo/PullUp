@@ -12,6 +12,7 @@ import Typography from '@mui/material/Typography'
 
 import InviteePicker from '../invitee/InviteePicker'
 import InviteePreview from '../invitee/InviteePreview'
+import { useToast } from '../toast/ToastProvider'
 
 import '../createPullup/ModalForm.css'
 
@@ -34,6 +35,8 @@ interface FieldError {
 const CreateCircleForm = ({ handleClose }: CreateCircleFormProps) => {
   const userId = useSelector((state: any) => state.user.currentUser._id)
   const rawFriends = useSelector((state: any) => state.user.currentUser.friends)
+  const socialCircles = useSelector((state: any) => state.user.currentUser.socialCircles ?? [])
+  const { showToast } = useToast()
   const [circleName, setCircleName] = useState('')
   const [selectedInvitees, setSelectedInvitees] = useState<string[]>([])
   const [fieldErrors, setFieldErrors] = useState<FieldError>({})
@@ -57,6 +60,20 @@ const CreateCircleForm = ({ handleClose }: CreateCircleFormProps) => {
 
   const handleSendRequest = async () => {
     if (isCreateDisabled) return
+
+    const normalizedName = circleName.trim().toLocaleLowerCase()
+    const duplicateCircle = socialCircles.some(
+      (circle: any) => circle.name.trim().toLocaleLowerCase() === normalizedName,
+    )
+    if (duplicateCircle) {
+      showToast({
+        message: 'Circles cannot have the same name.',
+        variant: 'error',
+        autoDismiss: true,
+      })
+      return
+    }
+
     setSubmitting(true)
     setFieldErrors({})
     try {
