@@ -108,9 +108,9 @@ export const validateUploadPhotoBody = async (req, res, next) => {
         return res.status(415).json({ error: `Allowed values must be one of: ${storageService.allowedMimeTypes.toString()}`});
     } else if (!mongoose.Types.ObjectId.isValid(creator)) {
         return res.status(400).json({ error: "Invalid format for ID of creator" });
-    } else if (fileSize > storageService.maxFileSize) {
-        return res.status(400).json({ error: `File size exceeds maximum allowed size of: ${storageService.maxFileSize} bytes` });
-    }
+    } else if ((fileSize < storageService.minFileSize ) || (fileSize > storageService.maxFileSize) || !Number.isInteger(fileSize)) {
+        return res.status(400).json({ error: `File size must be an integer within ${storageService.minFileSize} to ${storageService.maxFileSize} bytes` });
+    } 
     
     next();
 }
