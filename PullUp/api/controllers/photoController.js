@@ -36,6 +36,8 @@ export const deletePhoto = async (req, res) => {
     const photo = req.photo;
 
     await storageService.deleteFile(photo.fileKey);
+    photo.pullup.photos.pull(photo._id);
+    await photo.pullup.save();
     await photo.deleteOne();
 
     return res.status(200).json({ message: "Photo deleted successfully" });

@@ -145,7 +145,7 @@ export const validatePhotoId = (req, res, next) => {
  * If the photo referenced by photo_id exists, pass along to next middleware function. Otherwise, return 404 not found
  */
 export const validatePhotoExists = async (req, res, next) => {
-    const photo = await Photo.findById(req.params.photo_id).populate('pullup', 'creator');
+    const photo = await Photo.findById(req.params.photo_id).populate('pullup', 'creator photos');
     if (!photo) {
         return res.status(404).json({ error: "Photo not found" });
     } else {
