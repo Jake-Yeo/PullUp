@@ -20,6 +20,9 @@
   width: 230px;
   aspect-ratio: 1 / 0.75;
   border-radius: 12px;
+
+  object-fit: cover;
+  object-position: center;
 }
 
 

@@ -5,7 +5,8 @@ import { handleRsvpChange } from './rsvpHandler'
 import RsvpButton from './RsvpButton'
 import { fetchPullupCoverPhoto } from '../../api/photo'
 
-import placeholder from '../../assets/placeholder.png'  // TODO: replace with actual images
+import photoAction from '../../assets/photoAction.png'
+
 import AttendeeIcons from './AttendeeIcons'
 import HostIcon from '../../assets/icons/host.svg'
 
@@ -42,7 +43,7 @@ function PullupCard({
 
   const { showToast } = useToast()
 
-  const [coverPhoto, setCoverPhoto] = useState(placeholder);
+  const [coverPhoto, setCoverPhoto] = useState(photoAction);
 
   useEffect(() => {
     fetchPullupCoverPhoto(id, setCoverPhoto);
