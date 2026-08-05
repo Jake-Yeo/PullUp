@@ -36,6 +36,15 @@ export default function DeletePhotoDialog({photo, onClose} : DeletePhotoDialogPr
 
       <Box className="formActions">
         <Button
+          onClick={handleDelete}
+          color="error"
+          className="deleteButton"
+          variant="contained"
+          fullWidth
+        >
+          Delete 
+        </Button>
+        <Button
           type="button"
           variant="outlined"
           color="inherit"
@@ -43,14 +52,6 @@ export default function DeletePhotoDialog({photo, onClose} : DeletePhotoDialogPr
           fullWidth
         >
           Cancel
-        </Button>
-        <Button
-          onClick={handleDelete}
-          color="error"
-          variant="contained"
-          fullWidth
-        >
-          Remove
         </Button>
       </Box>
     </Box>
