@@ -4,6 +4,7 @@ import { Photo } from '../models/Photo.js';
 import { storageService } from '../services/s3StorageService.js';
 import User from '../models/User.js';
 import { auth } from 'express-oauth2-jwt-bearer';
+import { ALBUM_MAX_CAPACITY } from '../constants/photo.js';
 
 /**
  * Middleware to validate user_id parameter
@@ -88,6 +89,17 @@ export const validatePullupExists = async (req, res, next) => {
         req.pullup = pullup
     }
     next()
+}
+
+/**
+ * Middleware to validate that there is still space in a pullup for photo
+ * Requires: validatePullupExists called before
+ */
+export const validateCapacityForPhotoUpload = async (req, res, next) => {
+    if (req.pullup.photos.length === ALBUM_MAX_CAPACITY) {
+        return res.status(400).json({error: "Album max capacity has been reached"});
+    }
+    next();
 }
 
 /**

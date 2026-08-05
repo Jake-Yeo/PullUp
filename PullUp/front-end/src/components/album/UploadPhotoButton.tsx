@@ -8,9 +8,10 @@ import '../../pages/AlbumPage.css';
 interface UploadPhotoButtonProps {
     pullupId: string;
     creator: string;
+    disabled: boolean;
 }
 
-export default function UploadPhotoButton({pullupId, creator} : UploadPhotoButtonProps) {
+export default function UploadPhotoButton({pullupId, creator, disabled} : UploadPhotoButtonProps) {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const {showToast} = useToast();
 
@@ -65,6 +66,11 @@ export default function UploadPhotoButton({pullupId, creator} : UploadPhotoButto
     const onClickHandler = () => {
         fileInputRef.current?.click();
     }
+
+    const getTooltipString = () => {
+        const disableTooltip = "Max capacity has been reached for this shared album. To upload a new photo, delete a photo to make room!";
+        return disabled ? disableTooltip : "";
+    }
     
     return (
         <>
@@ -75,7 +81,15 @@ export default function UploadPhotoButton({pullupId, creator} : UploadPhotoButto
                 onChange={handleFileChange}
                 ref={fileInputRef}
             />
-            <button className='smallBtn uploadButton' type="button" onClick={onClickHandler}>Upload Photo</button>
+            <button 
+                className='smallBtn uploadButton' 
+                type="button" 
+                onClick={onClickHandler} 
+                disabled={disabled}
+                title={getTooltipString()}
+            >
+                Upload Photo
+            </button>
         </>
     )
 }
