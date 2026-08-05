@@ -102,11 +102,12 @@ const CreateCircleForm = ({ handleClose }: CreateCircleFormProps) => {
             friends={friends}
             selectedIds={selectedInvitees}
             onChange={setSelectedInvitees}
-            // TODO: add back ?
-            // error={fieldErrors.invitees}
+            error={
+              selectedInvitees.length < 2
+                ? 'Select 2 or more friends to create a circle'
+                : undefined
+            }
             onAddClick={() => setStep('invitee')}
-          // TODO: add back empty msg ?
-          // emptyMessage="No friends found. Add friends before creating a circle."
           />
         </Box>
 

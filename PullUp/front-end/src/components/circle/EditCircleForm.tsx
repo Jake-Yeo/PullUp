@@ -94,6 +94,11 @@ const EditCircleForm = ({ handleClose, circleName, circleId, circleMembers }: Ed
               friends={friends}
               selectedIds={selectedFriends}
               onChange={setSelectedFriends}
+              error={
+                selectedFriends.length < 2
+                  ? 'Select 2 or more friends to update a circle'
+                  : undefined
+              }
               onAddClick={() => setStep('invitee')}
             />
           </Box>
