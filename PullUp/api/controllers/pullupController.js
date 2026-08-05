@@ -144,6 +144,12 @@ export const updatePullup = async (req, res) => {
     try {
         const pullup = req.pullup;  
         const { title, allowPlusOnes, description, location, pullupDate} = req.body;
+
+        const moderationViolations = moderatePullupFields({ title, description });
+        if (moderationViolations.length > 0) {
+            const violation = moderationViolations[0];
+            return res.status(400).json({ error: violation.message, field: violation.field });
+        }
         
         // Update only expected fields
         if (title !== undefined) pullup.title = title;
