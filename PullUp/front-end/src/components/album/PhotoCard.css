@@ -13,6 +13,7 @@
 .expandedPhoto {
   width: 100%;
   max-height: 80vh;
+  border: var(--item-border);
 }
 
 .photoUpload {
@@ -20,7 +21,7 @@
   width: 230px;
   aspect-ratio: 1 / 0.75;
   border-radius: 12px;
-
+  border: var(--item-border);
   object-fit: cover;
   object-position: center;
 }
