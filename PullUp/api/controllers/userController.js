@@ -302,7 +302,7 @@ export const updateUserRsvp = async (req, res) => {
                 }
             },
             {
-                new: true
+                returnDocument: 'after'
             }
         )
             .populate("creator", "name")
@@ -567,7 +567,7 @@ export const removeFriend = async (req, res) => {
             const friendUser = await User.findOneAndUpdate(
                 { _id: friend_id, friends: user_id },
                 { $pull: { friends: user_id } },
-                { new: true }
+                { returnDocument: 'after' }
             );
 
             if (!friendUser) {
