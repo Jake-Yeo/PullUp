@@ -36,10 +36,21 @@ interface FieldError {
 const EditCircleForm = ({ handleClose, circleName, circleId, circleMembers }: EditCircleFormProps) => {
   const userId = useSelector((state: any) => state.user.currentUser._id)
   const rawFriends = useSelector((state: any) => state.user.currentUser.friends)
-  const [selectedFriends, setSelectedFriends] = useState<string[]>(circleMembers.map((member) => String(member._id)))
+  const originalFriendIds = useMemo(
+    () => circleMembers.map((member) => String(member._id)),
+    [circleMembers],
+  )
+  const [selectedFriends, setSelectedFriends] = useState<string[]>(originalFriendIds)
   const [fieldErrors, setFieldErrors] = useState<FieldError>({})
   const [submitting, setSubmitting] = useState(false)
-  const isUpdateDisabled = submitting || selectedFriends.length < 2
+  const hasMembershipChanges = useMemo(() => {
+    const originalIds = new Set(originalFriendIds)
+    const selectedIds = new Set(selectedFriends)
+
+    return originalIds.size !== selectedIds.size
+      || [...originalIds].some((id) => !selectedIds.has(id))
+  }, [originalFriendIds, selectedFriends])
+  const isUpdateDisabled = submitting || selectedFriends.length < 2 || !hasMembershipChanges
   const [step, setStep] = useState<'form' | 'invitee'>('form')
   const { showToast } = useToast()
 
