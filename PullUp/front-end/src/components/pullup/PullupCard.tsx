@@ -13,6 +13,24 @@ import HostIcon from '../../assets/icons/host.svg'
 import './PullupCard.css'
 import '../Button.css'
 
+function formatDisplayTime(time: string) {
+  if (!time) return ''
+
+  const [hours, minutes] = time.split(":").map(Number)
+
+  if (Number.isNaN(hours) || Number.isNaN(minutes)) {
+    return time
+  }
+
+  const date = new Date()
+  date.setHours(hours, minutes)
+
+  return date.toLocaleTimeString('en-US', {
+    hour: 'numeric',
+    minute: '2-digit'
+  })
+}
+
 interface PullupCardProps {
   id: string;
   title: string;
@@ -44,6 +62,8 @@ function PullupCard({
   const { showToast } = useToast()
 
   const [coverPhoto, setCoverPhoto] = useState(photoAction);
+
+  const formattedTime = formatDisplayTime(time)
 
   useEffect(() => {
     fetchPullupCoverPhoto(id, setCoverPhoto);
@@ -83,7 +103,7 @@ function PullupCard({
         </div>
         
         <p className='pullupLocation'>{locationLabel}</p>
-        <p>{date}  •  {time}</p>
+        <p>{date}  •  {formattedTime}</p>
 
         <div className="attendees">
           <AttendeeIcons attendees={attendees} />
