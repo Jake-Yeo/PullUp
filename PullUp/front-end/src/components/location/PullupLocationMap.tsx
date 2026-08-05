@@ -32,6 +32,7 @@ function PullupLocationMap({ location }: PullupLocationMapProps) {
       fullscreenControl: false,
       disableDefaultUI: true,
       zoomControl: true,
+      clickableIcons: false,
     })
 
     new window.google.maps.Marker({
