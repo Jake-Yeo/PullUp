@@ -150,44 +150,18 @@ export const updateInvitationRsvp = async (pullupId: string, invitationId: strin
 
 export const updateInvitations = async (
   pullupId: string,
-  originalInvitees: any[],
-  updatedInvitees: any[],
+  originalInviteeIds: string[],
+  updatedInviteeIds: string[],
 ) => {
-  const originalInviteeIds = originalInvitees.map(invitee => String(invitee.inviteeId._id))
-  const updatedInviteeIds = updatedInvitees.map(invitee => String(invitee.inviteeId._id))
+  const addedInvitees = updatedInviteeIds.filter((id) => !originalInviteeIds.includes(id))
   const removedInvitees = originalInviteeIds.filter((id) => !updatedInviteeIds.includes(id))
 
-  // Users who were plus-ones but are now direct invitees
-  const convertedPlusOnes = originalInvitees
-    .filter(invitee => {
-      if (!invitee.extendedBy) return false
-
-      const id = String(invitee.inviteeId._id)
-      return updatedInviteeIds.includes(id)
-    })
-    .map(invitee => String(invitee.inviteeId._id))
-
-  // Remove deleted invitees and convert plus-ones
-  const toRemove = [
-    ...new Set([
-      ...removedInvitees,
-      ...convertedPlusOnes,
-    ])
-  ]
-
-  if (toRemove.length > 0) {
-    await removeInvitations(pullupId, toRemove)
-  }
-
-  const toCreate = updatedInvitees.filter(invitee => {
-    const id = String(invitee.inviteeId._id)
-    return !originalInviteeIds.includes(id) || convertedPlusOnes.includes(id)
-  })
-
-  if (toCreate.length > 0) {
-    await createInvitation(pullupId, toCreate.map(invitee => ({
-      inviteeId: String(invitee.inviteeId._id),
-      ...(invitee.extendedBy ? { extendedBy: invitee.extendedBy } : {})
+  if (addedInvitees.length > 0) {
+    await createInvitation(pullupId, addedInvitees.map(id => ({
+      inviteeId: id,
     })))
+  }
+  if (removedInvitees.length > 0) {
+    await removeInvitations(pullupId, removedInvitees)
   }
 }
