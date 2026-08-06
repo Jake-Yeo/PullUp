@@ -85,7 +85,7 @@ function ProfilePage() {
 
       <div className='profileHeader'>
         <div className="friendCardAvatar friendCardAvatarDefault profilePicture">
-          {reduxUser.name}
+          {reduxUser?.name?.charAt(0) || ""}
         </div>
 
         <div className='userDetails'>
