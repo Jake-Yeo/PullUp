@@ -46,4 +46,16 @@ export default class Photo {
     public async updateReaction(payload : UpdateReactionPayload) {
         await updateReaction(this.id, payload);
     }
+
+    public getFormattedDateTaken() {
+        const dateTaken = new Date(this.dateTaken);
+        return dateTaken.toLocaleString('en-US', {
+            weekday: "short",
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+            hour: 'numeric',
+            minute: '2-digit'
+        });
+    }
 }

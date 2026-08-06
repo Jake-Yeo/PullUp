@@ -18,7 +18,7 @@ export default function PhotoModal() {
     <AppModal
       isOpen={isOpen}
       onClose={closeModal}
-      title={(isOpen && modalData) ? modalData.dateTaken: ''}
+      title={(isOpen && modalData) ? modalData.getFormattedDateTaken(): ''}
     >
       {isOpen && modalData &&
         <img className='expandedPhoto' src={modalData.src}/>
