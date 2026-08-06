@@ -47,7 +47,7 @@ export default function AlbumPage() {
     }
     
     const shouldDisableUpload = photos.length === MAX_CAPACITY;
-    const photoCards = photos.map(({presignedUrl, id, creator, reactions}) => <PhotoCard key={id} photo={new Photo(id, creator, presignedUrl, reactions)} isHost={isHost} onSuccess={incrementRefreshKey}/>)
+    const photoCards = photos.map(({presignedUrl, id, creator, reactions, dateTaken}) => <PhotoCard key={id} photo={new Photo(id, creator, presignedUrl, reactions, dateTaken)} isHost={isHost} onSuccess={incrementRefreshKey}/>)
 
     return (
         <div className='albumPage'>

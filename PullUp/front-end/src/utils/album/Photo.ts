@@ -5,12 +5,14 @@ export default class Photo {
     creator: string;
     src: string;
     reactions: Reaction[];
+    dateTaken: string;
 
-    constructor(id: string, creator: string, src: string, reactions: Reaction[]) {
+    constructor(id: string, creator: string, src: string, reactions: Reaction[], dateTaken: string) {
         this.id = id;
         this.creator = creator;
         this.src = src;
         this.reactions = reactions;
+        this.dateTaken = dateTaken;
     }
 
     /**
@@ -43,5 +45,17 @@ export default class Photo {
 
     public async updateReaction(payload : UpdateReactionPayload) {
         await updateReaction(this.id, payload);
+    }
+
+    public getFormattedDateTaken() {
+        const dateTaken = new Date(this.dateTaken);
+        return dateTaken.toLocaleString('en-US', {
+            weekday: "short",
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+            hour: 'numeric',
+            minute: '2-digit'
+        });
     }
 }
