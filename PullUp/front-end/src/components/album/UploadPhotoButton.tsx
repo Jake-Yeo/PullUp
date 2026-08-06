@@ -1,4 +1,4 @@
-import { useRef, useEffect } from 'react';
+import { useRef } from 'react';
 import {MAX_FILE_SIZE, ALLOWED_MIME_TYPES, uploadPhoto} from '../../utils/album/photoUtils';
 import { useToast } from '../toast/ToastProvider.js';
 
@@ -9,25 +9,12 @@ interface UploadPhotoButtonProps {
     pullupId: string;
     creator: string;
     disabled: boolean;
+    onSuccess: () => void;
 }
 
-export default function UploadPhotoButton({pullupId, creator, disabled} : UploadPhotoButtonProps) {
+export default function UploadPhotoButton({pullupId, creator, disabled, onSuccess} : UploadPhotoButtonProps) {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const {showToast} = useToast();
-
-    useEffect(() => {
-        const uploadSuccess = sessionStorage.getItem('photo_upload_success');
-        
-        if (uploadSuccess === 'true') {
-            showToast({
-                message: 'Photo was successfully uploaded to the shared album!',
-                variant: 'success',
-                autoDismiss: true,
-            });
-
-            sessionStorage.removeItem('photo_upload_success');
-        }
-    }, []);
 
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const files = e.target.files;
@@ -52,8 +39,12 @@ export default function UploadPhotoButton({pullupId, creator, disabled} : Upload
 
         try {
             await uploadPhoto(file, pullupId, creator);
-            sessionStorage.setItem('photo_upload_success', 'true');
-            window.location.reload();
+            onSuccess();
+            showToast({
+                message: 'Photo was successfully uploaded to the shared album!',
+                variant: 'success',
+                autoDismiss: true,
+            });
         } catch (e) {
             showToast({
                 message: 'Failed to upload photo to the shared album. Please try again later!',
