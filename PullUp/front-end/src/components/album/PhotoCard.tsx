@@ -13,9 +13,10 @@ import Photo from '../../utils/album/Photo.ts'
 interface PhotoCardProps {
   photo: Photo;
   isHost: boolean;
+  onSuccess: () => void;
 }
 
-function PhotoCard({photo, isHost} : PhotoCardProps) {
+function PhotoCard({photo, isHost, onSuccess} : PhotoCardProps) {
   const [showActions, setShowActions] = useState(false)
   const { showToast } = useToast();
   const { openModal } = useModal();
@@ -111,7 +112,7 @@ function PhotoCard({photo, isHost} : PhotoCardProps) {
   }
 
   const handleDeleteClicked = () => {
-    openModal('deletePhoto', {photo})
+    openModal('deletePhoto', {photo, onSuccess})
   }
 
   const handlePhotoCardClicked = () => {
