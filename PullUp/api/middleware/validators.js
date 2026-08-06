@@ -106,7 +106,7 @@ export const validateCapacityForPhotoUpload = async (req, res, next) => {
  * Middleware to validate existence and validity of POST request body for /pullups/:pullup_id/photos endpoint
  */
 export const validateUploadPhotoBody = async (req, res, next) => {
-    const { mimeType, creator, fileSize } = req.body;
+    const { mimeType, creator, fileSize, dateTaken } = req.body;
 
     if (!mimeType) {
         return res.status(404).json({ error: "Missing mimeType" });
@@ -114,6 +114,8 @@ export const validateUploadPhotoBody = async (req, res, next) => {
         return res.status(404).json({ error: "Missing creator" });
     } else if (!fileSize) {
         return res.status(404).json({ error: "Missing fileSize" });
+    } else if (!dateTaken) {
+        return res.status(404).json({error: "Missing dateTaken"});
     }
 
     if (!storageService.allowedMimeTypes.includes(mimeType)) {
@@ -122,6 +124,8 @@ export const validateUploadPhotoBody = async (req, res, next) => {
         return res.status(400).json({ error: "Invalid format for ID of creator" });
     } else if ((fileSize < storageService.minFileSize ) || (fileSize > storageService.maxFileSize) || !Number.isInteger(fileSize)) {
         return res.status(400).json({ error: `File size must be an integer within ${storageService.minFileSize} to ${storageService.maxFileSize} bytes` });
+    } else if (Number.isNaN(Date.parse(dateTaken))) {
+        return res.status(400).json({ error: `Invalid format for dateTaken` });
     } 
     
     next();

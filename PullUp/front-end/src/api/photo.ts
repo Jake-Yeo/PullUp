@@ -39,12 +39,13 @@ export const getPullupPhotos = async (pullupId: string) => {
   return response.json()
 }
 
-export const uploadPhotoToPullup = async (pullupId: string, file: File, userId: string) => {
+export const uploadPhotoToPullup = async (pullupId: string, file: File, userId: string, dateTaken: string) => {
   const createImage = async () => {
     const payload = {
       'mimeType': file.type,
       'fileSize': file.size,
-      'creator': userId
+      'creator': userId,
+      dateTaken
     } 
     const response = await secureFetch(`${API_URL}/pullups/${pullupId}/photos`, {
       method: 'POST',

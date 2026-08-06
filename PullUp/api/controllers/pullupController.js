@@ -367,7 +367,7 @@ export const getPullupPhotos = async (req, res) => {
         const pullup = req.pullup;
         const ttl = DOWNLOAD_SECONDS_TO_LIVE
         
-        const validPhotos = await Photo.find({ _id: { $in: pullup.photos } });
+        const validPhotos = await Photo.find({ _id: { $in: pullup.photos } }).sort({dateTaken : "asc"});
         const photos = await Promise.all(
             validPhotos.map(async (photo) => {            
                 return {
@@ -391,10 +391,11 @@ export const getPullupPhotos = async (req, res) => {
 export const uploadPullupPhoto = async (req, res) => {
     try {
         const pullup = req.pullup;
-        const { mimeType, creator } = req.body;
+        const { mimeType, creator, dateTaken } = req.body;
         const fileKey = `${randomUUID()}.${storageService.getFileExtension(mimeType)}`;
         const photo = await Photo.create({
             creator,
+            dateTaken,
             fileKey,
             pullup : pullup._id
         });
