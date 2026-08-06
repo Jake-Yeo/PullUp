@@ -19,6 +19,8 @@ function bootstrapFilter() {
     'cunt',
     'dick',
   )
+  
+  isBootstrapped = true
 }
 
 export function moderatePullupContent({ title, description }) {
