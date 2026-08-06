@@ -16,7 +16,6 @@ function SidebarNavItem({
   label,
   icon,
   activeIcon,
-  badge,
 } : SideBarNavItemProps) {
   const iconSrc = icon
 
@@ -36,10 +35,6 @@ function SidebarNavItem({
             alt=""
           />
           <span className="sidebarNavItemLabel">{label}</span>
-          {badge !== null && (
-            <span
-              className={`sidebarNavItemBadge${isActive ? ' sidebarNavItemBadgeActive' : ''}`}
-            >{badge}</span>)}
         </>
       )}
     </NavLink>
