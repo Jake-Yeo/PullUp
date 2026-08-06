@@ -19,7 +19,8 @@ export interface GetPhotoResponse {
   id: string;
   creator: string;
   presignedUrl: string;
-  reactions: Reaction[]
+  reactions: Reaction[];
+  dateTaken: string;
 }
 
 export interface UpdateReactionPayload {

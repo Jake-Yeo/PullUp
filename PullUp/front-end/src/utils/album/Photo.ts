@@ -5,12 +5,14 @@ export default class Photo {
     creator: string;
     src: string;
     reactions: Reaction[];
+    dateTaken: string;
 
-    constructor(id: string, creator: string, src: string, reactions: Reaction[]) {
+    constructor(id: string, creator: string, src: string, reactions: Reaction[], dateTaken: string) {
         this.id = id;
         this.creator = creator;
         this.src = src;
         this.reactions = reactions;
+        this.dateTaken = dateTaken;
     }
 
     /**

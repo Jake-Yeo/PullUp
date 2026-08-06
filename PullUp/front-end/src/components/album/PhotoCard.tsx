@@ -115,7 +115,7 @@ function PhotoCard({photo, isHost} : PhotoCardProps) {
   }
 
   const handlePhotoCardClicked = () => {
-    openModal('viewPhoto', photo.src)
+    openModal('viewPhoto', photo)
   }
 
   const disableDelete : boolean = userId !== photo.creator && !isHost;
