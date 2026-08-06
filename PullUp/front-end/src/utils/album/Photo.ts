@@ -1,7 +1,4 @@
-import { uploadPhotoToPullup, deletePhoto, updateReaction, type Reaction, type UpdateReactionPayload } from "../../api/photo";
-
-export const MAX_FILE_SIZE = 5242880;
-export const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png"];
+import { deletePhoto, updateReaction, type Reaction, type UpdateReactionPayload } from "../../api/photo";
 
 export default class Photo {
     id: string;
@@ -47,8 +44,4 @@ export default class Photo {
     public async updateReaction(payload : UpdateReactionPayload) {
         await updateReaction(this.id, payload);
     }
-}
-
-export const uploadPhoto = async (file: File, pullupId: string, creator: string) => {
-    await uploadPhotoToPullup(pullupId, file, creator);
 }

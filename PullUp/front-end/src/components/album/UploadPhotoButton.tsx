@@ -1,5 +1,5 @@
 import { useRef, useEffect } from 'react';
-import {MAX_FILE_SIZE, ALLOWED_MIME_TYPES, uploadPhoto} from '../../utils/album/Photo';
+import {MAX_FILE_SIZE, ALLOWED_MIME_TYPES, uploadPhoto} from '../../utils/album/photoUtils';
 import { useToast } from '../toast/ToastProvider.js';
 
 import '../Button.css';
