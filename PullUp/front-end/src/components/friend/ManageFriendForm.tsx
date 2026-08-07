@@ -92,6 +92,16 @@ const ManageFriendForm = ({ handleClose, friendId, friendName, friendUsername }:
         <Box className="formActions">
           <Button
             type="button"
+            variant="contained"
+            className="deleteButton"
+            onClick={handleRemoveClick}
+            disabled={submitting}
+            fullWidth
+          >
+            Remove
+          </Button>
+          <Button
+            type="button"
             variant="outlined"
             color="inherit"
             onClick={handleClose}
@@ -99,16 +109,6 @@ const ManageFriendForm = ({ handleClose, friendId, friendName, friendUsername }:
             fullWidth
           >
             Close
-          </Button>
-          <Button
-            type="button"
-            variant="contained"
-            className="deleteButton"
-            onClick={handleRemoveClick}
-            disabled={submitting}
-            fullWidth
-          >
-            Remove Friend
           </Button>
         </Box>
       </Box>
