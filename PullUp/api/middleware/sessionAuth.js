@@ -47,6 +47,14 @@ export const configureSessionAuth = (app) => {
         return res.json({ authenticated: true, user: req.oidc.user });
     });
 
+    app.get('/auth/status', (req, res) => {
+        if (!req.oidc?.isAuthenticated()) {
+            return res.json({ authenticated: false });
+        }
+
+        return res.json({ authenticated: true, user: req.oidc.user });
+    });
+
     app.get('/auth/signup', (req, res) => {
         return res.oidc.login({
             returnTo: frontendBaseUrl,
