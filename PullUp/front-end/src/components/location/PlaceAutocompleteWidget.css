@@ -1,6 +1,10 @@
 .placeAutocompleteWidget {
   width: 100%;
   min-width: 0;
+
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-secondary);
 }
 
 .placeAutocompleteWidget gmp-place-autocomplete {
@@ -8,14 +12,13 @@
   /* Force the light variant so the input renders white, not dark */
   color-scheme: light;
   background-color: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.23);
-  border-radius: 4px;
-  box-sizing: border-box;
-  min-height: 56px;
+  border: var(--btn-border);
+  border-radius: 8px;
+  height: 47px;
 }
 
 .placeAutocompleteWidget gmp-place-autocomplete:hover {
-  border-color: rgba(0, 0, 0, 0.87);
+  border-color: var(--text-secondary);
 }
 
 .placeAutocompleteWidget--disabled {

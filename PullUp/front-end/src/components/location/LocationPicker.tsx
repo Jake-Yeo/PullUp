@@ -41,7 +41,7 @@ function LocationPicker({
           </Typography>
         )}
         <Typography variant="body2" color="text.secondary">
-          {loadError ?? 'Location search unavailable — pull-up can still be created without a location'}
+          {loadError ?? 'Location search unavailable — pullup can still be created without a location'}
         </Typography>
       </Box>
     )
