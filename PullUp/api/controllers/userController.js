@@ -340,12 +340,13 @@ export const createSocialCircle = async (req, res) => {
         const user_id = req.validatedUserId;
 
         const { name, circleMembers } = req.body;
+        const trimmedName = typeof name === 'string' ? name.trim() : '';
 
-        if (!name) {
+        if (!trimmedName) {
             return res.status(400).json({ error: "Social circle name is required" });
         }
         
-        if (name.length > 50) {
+        if (trimmedName.length > 50) {
             return res.status(400).json({ error: "Social circle name must not be greater than 50 characters" });
         }
 
@@ -354,12 +355,20 @@ export const createSocialCircle = async (req, res) => {
             return res.status(404).json({ error: "User not found" });
         }
 
+        const normalizedName = trimmedName.toLocaleLowerCase();
+        const duplicateCircle = user.socialCircles.some(
+            circle => circle.name.trim().toLocaleLowerCase() === normalizedName
+        );
+        if (duplicateCircle) {
+            return res.status(409).json({ error: "A social circle with this name already exists" });
+        }
+
         if (!Array.isArray(circleMembers) || circleMembers.length < 2) {
             return res.status(400).json({ error: "circleMembers must be an array with at least 2 members" });
         }
 
         const newCircle = {
-            name: name.trim(),
+            name: trimmedName,
             members: circleMembers
         };
 
