@@ -37,10 +37,8 @@ const AddFriendForm = ({ handleClose }: AddFriendFormProps) => {
                 handleClose()
             })
             .catch((error) => {
-                const message = typeof error === 'string' ? error : error?.message
-                console.error('Failed to send friend request:', message)
                 showToast({
-                    message: 'Failed to send friend request.',
+                    message: error,
                     variant: 'error',
                     autoDismiss: true,
                 })
