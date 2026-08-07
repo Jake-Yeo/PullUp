@@ -88,6 +88,10 @@
   align-items: start;
 }
 
+.pullupLocation {
+  min-width: 0;
+}
+
 .pullupLocation .MuiInputBase-input {
   padding-left: 0px;
 }

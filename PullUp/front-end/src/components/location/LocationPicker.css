@@ -1,0 +1,26 @@
+.locationPickerSelected {
+  border: var(--btn-border);
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 8px;
+
+  /* To match the other fields */
+  height: 47px;
+  padding-left: 14px;
+  padding-right: 2px;
+}
+
+.locationPickerSelected .locationPickerSelectedLabel {
+  color: var(--text-secondary);
+  font-weight: 500;
+
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.locationPickerSelected button {
+  text-transform: none;
+}
