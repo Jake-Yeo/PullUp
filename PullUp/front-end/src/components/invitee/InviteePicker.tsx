@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Button, Tooltip } from '@mui/material';
 import FriendCard from '../friend/FriendCard';
 import RemoveConfirmation from './RemoveConfirmation';
+import { getRemovedInvitersWithPlusOnes } from './inviteeRemoval';
 import './InviteePicker.css'
 
 function InviteePicker({
@@ -68,25 +69,6 @@ function InviteePicker({
     return `${inviter.name}'s plus-one`
   }
 
-  const getRemovedInvitersWithPlusOnes = () => {
-    const newSelectedIds = [...selectedSet]
-    const removedIds = selectedIds.filter(id => !newSelectedIds.includes(id))
-   
-    return friends
-      .filter(friend => {
-        if (!friend.isPlusOne) return false
-
-        const isInviterRemoved = removedIds.includes(friend.extendedBy)
-        const isPlusOneStillInvited = newSelectedIds.includes(friend.id)
-
-        return isInviterRemoved && isPlusOneStillInvited
-      })
-      .map(friend => {
-        const inviter = friends.find(person => person.id === friend.extendedBy)
-        return inviter.name
-      })
-  }
-
   const isCircleFullySelected = (circle: any) =>
     circle.memberIds.every((id: string) => selectedSet.has(id))
 
@@ -105,7 +87,11 @@ function InviteePicker({
   }
 
   const handleConfirm = () => {
-    const inviters = getRemovedInvitersWithPlusOnes()
+    const inviters = getRemovedInvitersWithPlusOnes(
+      friends,
+      selectedIds,
+      [...selectedSet]
+    )
 
     if (inviters.length > 0) {
       setRemovedInviters(inviters)
