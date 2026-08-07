@@ -177,15 +177,17 @@ export const updateInvitations = async (
     await removeInvitations(pullupId, toRemove)
   }
 
-  const toCreate = updatedInvitees.filter(invitee => {
-    const id = String(invitee.inviteeId._id)
-    return !originalInviteeIds.includes(id) || convertedPlusOneIds.includes(id)
-  })
-
-  if (toCreate.length > 0) {
-    await createInvitation(pullupId, toCreate.map(invitee => ({
+  const invitationsToCreate = updatedInvitees
+    .filter(invitee => {
+      const id = String(invitee.inviteeId._id)
+      return !originalInviteeIds.includes(id) || convertedPlusOneIds.includes(id)
+    })
+    .map(invitee => ({
       inviteeId: String(invitee.inviteeId._id),
       ...(invitee.extendedBy ? { extendedBy: invitee.extendedBy } : {})
-    })))
+    }))
+
+  if (invitationsToCreate.length > 0) {
+    await createInvitation(pullupId, invitationsToCreate)
   }
 }
