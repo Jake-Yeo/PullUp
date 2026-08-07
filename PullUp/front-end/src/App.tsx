@@ -21,7 +21,7 @@ import InviteModal from './components/pullupDetails/InviteModal'
 import PullupDetailsModal from './components/pullupDetails/PullupDetailsModal'
 
 import AppDataLoader from './redux/AppDataLoader'
-import { useAuth0 } from '@auth0/auth0-react'
+import { useAuth } from './auth/AuthContext'
 import { Navigate } from 'react-router-dom'
 import AuthPage from './pages/AuthPage'
 
@@ -32,7 +32,7 @@ import PhotoModal from './components/album/PhotoModal'
 import NotFoundPage from './pages/NotFoundPage'
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated, isLoading } = useAuth0();
+  const { isAuthenticated, isLoading } = useAuth();
 
   if (isLoading) return <div>Loading...</div>;
 

@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { useAuth0 } from "@auth0/auth0-react";
+import { useAuth } from "../auth/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { createUser } from "../redux/user/userActions";
 import { useToast } from "../components/toast/ToastProvider";
 import "./OnboardingPage.css";
 
 const OnboardingPage = () => {
-    const { user: auth0User, logout } = useAuth0();
+    const { user: auth0User, logout } = useAuth();
     const { showToast } = useToast();
     const navigate = useNavigate();
 

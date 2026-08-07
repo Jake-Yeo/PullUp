@@ -2,7 +2,7 @@ import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import TextField from '@mui/material/TextField'
 import { styled } from '@mui/material/styles'
-import { useAuth0 } from '@auth0/auth0-react'
+import { useAuth } from '../auth/AuthContext'
 
 import { useState, useEffect } from 'react'
 import { useSelector } from 'react-redux'
@@ -28,7 +28,7 @@ const LogoutButton = styled(Button)(({ theme }) => ({
 import './ProfilePage.css'
 
 function ProfilePage() {
-  const { logout } = useAuth0()
+  const { logout } = useAuth()
   const { showToast } = useToast()
 
   const reduxUser = useSelector((state: any) => state.user?.currentUser);

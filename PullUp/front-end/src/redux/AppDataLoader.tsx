@@ -3,13 +3,12 @@ import { getUserViaAuthId } from "./user/userActions";
 import { getFriends, getFriendRequests } from "./friend/friendActions";
 import { getSocialCircles } from "./socialcircle/socialCircleActions";
 import { getUserRsvps } from "./rsvp/rsvpActions";
-import { useAuth0 } from "@auth0/auth0-react";
+import { useAuth } from "../auth/AuthContext";
 import { useToast } from "../components/toast/ToastProvider";
 import { useNavigate, useLocation } from "react-router-dom";
-import { setIdTokenGetter } from "../api/secureFetch";
 
 const AppDataLoader = ({ children }: any) => {
-    const { isAuthenticated, isLoading, user: auth0User, getIdTokenClaims, logout } = useAuth0();
+    const { isAuthenticated, isLoading, user: auth0User } = useAuth();
 
     const { showToast } = useToast();
     const navigate = useNavigate();
@@ -18,22 +17,8 @@ const AppDataLoader = ({ children }: any) => {
     const [isDataLoaded, setIsDataLoaded] = useState(false);
 
     useEffect(() => {
-        if (!isLoading) {
-            setIdTokenGetter(getIdTokenClaims);
-        }
-    }, [isLoading, getIdTokenClaims]);
-
-    useEffect(() => {
         const helper = async () => {
             try {
-                const claims = await getIdTokenClaims();
-                if (claims?.exp && claims.exp * 1000 < Date.now()) {
-                    
-                    showToast("Your session has expired. Logging out...");
-                    logout({ logoutParams: { returnTo: window.location.origin } });
-                    return;
-                }
-
                 const data = await getUserViaAuthId(auth0User?.sub);
 
                 if (data?.exists === false) {
