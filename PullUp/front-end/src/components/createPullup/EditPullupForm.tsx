@@ -220,8 +220,7 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
 
   if (step === 'form') {
     return (
-      <Box
-        component="form"
+      <form
         className="modalForm editPullupForm"
         onSubmit={handleSubmit}
         noValidate
@@ -260,7 +259,7 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
             {isSubmitting ? 'Saving…' : 'Save'}
           </Button>
         </Box>
-      </Box>
+      </form>
     )
   } else if (step === 'invitees') {
     return (

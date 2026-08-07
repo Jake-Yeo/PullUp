@@ -164,8 +164,7 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
 
   if (step === 'form') {
     return (
-      <Box
-        component="form"
+      <form
         className="modalForm createPullupForm"
         onSubmit={handleSubmit}
         noValidate
@@ -200,7 +199,7 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
             {isSubmitting ? 'Creating…' : 'Create'}
           </Button>
         </Box>
-      </Box>
+      </form>
     )
   } else if (step === 'invitees') {
     return (
