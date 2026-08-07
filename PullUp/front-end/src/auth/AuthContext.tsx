@@ -25,11 +25,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
-    fetch(`${API_URL}/auth/session`, { credentials: 'include' })
+    fetch(`${API_URL}/auth/status`, { credentials: 'include' })
       .then(async (response) => {
         if (!response.ok) return undefined
         const session = await response.json()
-        return session.user as AuthUser
+        return session.authenticated ? session.user as AuthUser : undefined
       })
       .then(setUser)
       .catch(() => setUser(undefined))
