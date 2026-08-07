@@ -17,11 +17,6 @@ const AddFriendForm = ({ handleClose }: AddFriendFormProps) => {
     const [submitting, setSubmitting] = useState(false)
     const { showToast } = useToast()
 
-    // Disables "Enter" key from submitting the form when pressing it in the text field
-    const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-        event.preventDefault()
-    }
-
     const handleSendRequest = () => {
         if (!username.trim()) return
 
@@ -37,10 +32,8 @@ const AddFriendForm = ({ handleClose }: AddFriendFormProps) => {
                 handleClose()
             })
             .catch((error) => {
-                const message = typeof error === 'string' ? error : error?.message
-                console.error('Failed to send friend request:', message)
                 showToast({
-                    message: 'Failed to send friend request.',
+                    message: error,
                     variant: 'error',
                     autoDismiss: true,
                 })
@@ -56,7 +49,6 @@ const AddFriendForm = ({ handleClose }: AddFriendFormProps) => {
             className="modalForm"
             noValidate
             autoComplete="off"
-            onSubmit={handleSubmit}
         >
             <div className="pullupField">
                 <h2>Send Friend Request to User</h2>

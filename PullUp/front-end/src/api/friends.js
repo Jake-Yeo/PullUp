@@ -29,7 +29,15 @@ export const sendFriendRequest = async (userId, friendUsername) => {
             "Content-Type": "application/json",
         },
     });
-    if (!response.ok) await handleError(response, "Failed to send friend request");
+    if (!response.ok) {
+        if (response.status === 404) {
+            throw new Error("User not found");
+        } else if (response.status === 400) {
+            throw new Error("Cannot send a friend request to yourself");
+        } else {
+            await handleError(response, "Failed to send friend request");
+        }
+    }
     return response.json();
 };
 
