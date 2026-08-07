@@ -7,6 +7,7 @@ import { useUserPullups } from '../hooks/useUserPullups';
 import { getPullupPhotos, type GetPhotoResponse } from '../api/photo';
 import Photo from '../utils/album/Photo';
 import { MAX_CAPACITY } from '../utils/album/photoUtils';
+import { useModal } from '../components/modal/ModalContext';
 
 import './AlbumPage.css';
 import UploadPhotoButton from '../components/album/UploadPhotoButton';
@@ -45,9 +46,15 @@ export default function AlbumPage() {
     const incrementRefreshKey = () => {
         setRefreshKey(refreshKey + 1);
     }
+
+    const {openModal} = useModal();
+    const handlePhotoCardClicked = (pos: number, photos: Photo[]) => {
+        openModal('viewPhoto', {pos, photos});
+    }
     
     const shouldDisableUpload = photos.length === MAX_CAPACITY;
-    const photoCards = photos.map(({presignedUrl, id, creator, reactions, dateTaken}) => <PhotoCard key={id} photo={new Photo(id, creator, presignedUrl, reactions, dateTaken)} isHost={isHost} onSuccess={incrementRefreshKey}/>)
+    const oPhotos  = photos.map(({presignedUrl, id, creator, reactions, dateTaken}) => new Photo(id, creator, presignedUrl, reactions, dateTaken));
+    const photoCards = oPhotos.map((photo, index) => <PhotoCard key={photo.id} photo={photo} isHost={isHost} onSuccess={incrementRefreshKey} onClick={() => handlePhotoCardClicked(index, oPhotos)}/>);
 
     return (
         <div className='albumPage'>

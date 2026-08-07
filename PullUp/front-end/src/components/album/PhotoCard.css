@@ -110,3 +110,33 @@
   line-height: 1;
   color: white;
 }
+
+.photoModalContent {
+  position: relative;
+}
+
+.leftNavBtn {
+  border: none;
+  height: 80px;
+  width: 60px;
+  align-self: center;
+  justify-content: center;
+  position: absolute;
+  top: 50%; /* Moves button down to the vertical center */
+  transform: translateY(-50%); /* Perfectly centers the button vertically */
+  opacity: 0.7;
+  left: -30px;
+}
+
+.rightNavBtn {
+  border: none;
+  height: 80px;
+  width: 60px;
+  align-self: center;
+  justify-content: center;
+  position: absolute;
+  top: 50%; /* Moves button down to the vertical center */
+  transform: translateY(-50%); /* Perfectly centers the button vertically */
+  opacity: 0.7;
+  right: -30px; /* 1/2 width */
+}

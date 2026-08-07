@@ -14,9 +14,10 @@ interface PhotoCardProps {
   photo: Photo;
   isHost: boolean;
   onSuccess: () => void;
+  onClick: () => void;
 }
 
-function PhotoCard({photo, isHost, onSuccess} : PhotoCardProps) {
+function PhotoCard({photo, isHost, onSuccess, onClick} : PhotoCardProps) {
   const [showActions, setShowActions] = useState(false)
   const { showToast } = useToast();
   const { openModal } = useModal();
@@ -115,16 +116,12 @@ function PhotoCard({photo, isHost, onSuccess} : PhotoCardProps) {
     openModal('deletePhoto', {photo, onSuccess})
   }
 
-  const handlePhotoCardClicked = () => {
-    openModal('viewPhoto', photo)
-  }
-
   const disableDelete : boolean = userId !== photo.creator && !isHost;
 
   return (
     <div className='photoCard'>
       <div className='photoContainer' onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>
-        <img className="photoUpload" src={photo.src} crossOrigin='anonymous' onClick={handlePhotoCardClicked}/>
+        <img className="photoUpload" src={photo.src} crossOrigin='anonymous' onClick={onClick}/>
           <Reactions reactions={reactions}/>
           {showActions && 
           <ActionPopover 
