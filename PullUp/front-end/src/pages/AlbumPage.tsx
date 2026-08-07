@@ -52,7 +52,8 @@ export default function AlbumPage() {
     return (
         <div className='albumPage'>
             <div className='albumHeaderRow'>
-                <h1> ({photos.length} / {MAX_CAPACITY}) Shared Album for "{title}"</h1>
+                <h1> ({photos.length} / {MAX_CAPACITY}) Shared Album for "{title}</h1>
+                <h1>"</h1>
                 <UploadPhotoButton pullupId={id as string} creator={userId} disabled={shouldDisableUpload} onSuccess={incrementRefreshKey}/>
             </div>
             {(photos.length > 0) ? photoCards : <h2 style={{justifySelf: "center"}}>Upload some photos to get started!</h2>}
