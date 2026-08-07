@@ -79,7 +79,6 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
 
   const [formData, setFormData] = useState<PullupFormData>(initialFormData)
   const [pickerPeople, setPickerPeople] = useState(() => buildPickerPeople(pullup.invitees, friends, String(pullup.creator._id)))
-  const [originalInvitees] = useState(pullup.invitees)
   const [currentInvitees, setCurrentInvitees] = useState(pullup.invitees)
 
   const { showToast } = useToast()
@@ -106,6 +105,7 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
     return [...selected]
   }
 
+  const originalInvitees = pullup.invitees
   const remainingInviteeIds = removeHangingPlusOnes(formData.inviteeIds)
   const hasChanged = JSON.stringify(normalizeFormData(formData)) !== JSON.stringify(normalizeFormData(initialFormData))
   const requiredFieldsFilled =
