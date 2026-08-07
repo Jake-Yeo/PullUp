@@ -54,15 +54,6 @@ function ProfilePage() {
   const handleSave = async (event: React.SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault()
 
-    if (!reduxUser?._id) {
-      showToast({
-        message: 'Unable to update profile: User ID is missing.',
-        variant: 'error',
-        autoDismiss: true,
-      })
-      return;
-    }
-
     setIsSubmitting(true)
 
     try {
@@ -94,7 +85,7 @@ function ProfilePage() {
 
       <div className='profileHeader'>
         <div className="friendCardAvatar friendCardAvatarDefault profilePicture">
-          {reduxUser.name}
+          {reduxUser?.name?.charAt(0) || ""}
         </div>
 
         <div className='userDetails'>

@@ -9,22 +9,29 @@ import '../createPullup/ModalForm.css'
 interface DeletePhotoDialogProps {
   photo: Photo;
   onClose: () => void;
+  onSuccess: () => void;
 }
 
-export default function DeletePhotoDialog({photo, onClose} : DeletePhotoDialogProps) {
+export default function DeletePhotoDialog({photo, onClose, onSuccess} : DeletePhotoDialogProps) {
   const { showToast } = useToast();
 
   const handleDelete = async () => {
     try {
       await photo.delete();
-      sessionStorage.setItem('photo_delete_success', 'true');
-      window.location.reload();
+      onSuccess();
+      showToast({
+        message: 'Photo was successfully deleted!',
+        variant: 'success',
+        autoDismiss: true,
+    });
     } catch (e) {
       showToast({
         message: "Deletion failed. Please try again later!",
         variant: 'error',
         autoDismiss: true,
       }); 
+    } finally {
+      onClose();
     }
   }
 

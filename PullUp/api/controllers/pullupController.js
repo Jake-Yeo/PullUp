@@ -174,6 +174,12 @@ export const updatePullup = async (req, res) => {
         if (location !== undefined && !isValidLocation(location, { allowNull: true })) {
             return res.status(400).json({ error: "location must be null or contain valid lat and lng coordinates", field: "location" });
         }
+
+        const moderationViolations = moderatePullupFields({ title, description });
+        if (moderationViolations.length > 0) {
+            const violation = moderationViolations[0];
+            return res.status(400).json({ error: violation.message, field: violation.field });
+        }
         
         // Update only expected fields
         if (title !== undefined) pullup.title = title;
@@ -391,14 +397,15 @@ export const getPullupPhotos = async (req, res) => {
         const pullup = req.pullup;
         const ttl = DOWNLOAD_SECONDS_TO_LIVE
         
-        const validPhotos = await Photo.find({ _id: { $in: pullup.photos } });
+        const validPhotos = await Photo.find({ _id: { $in: pullup.photos } }).sort({dateTaken : "asc"});
         const photos = await Promise.all(
             validPhotos.map(async (photo) => {            
                 return {
                     id: photo._id,
                     creator: photo.creator,
                     presignedUrl: await storageService.getDownloadUrl(photo.fileKey, ttl),
-                    reactions: photo.reactions
+                    reactions: photo.reactions,
+                    dateTaken: photo.dateTaken
                 };
             }));
 
@@ -415,10 +422,11 @@ export const getPullupPhotos = async (req, res) => {
 export const uploadPullupPhoto = async (req, res) => {
     try {
         const pullup = req.pullup;
-        const { mimeType, creator } = req.body;
+        const { mimeType, creator, dateTaken } = req.body;
         const fileKey = `${randomUUID()}.${storageService.getFileExtension(mimeType)}`;
         const photo = await Photo.create({
             creator,
+            dateTaken,
             fileKey,
             pullup : pullup._id
         });

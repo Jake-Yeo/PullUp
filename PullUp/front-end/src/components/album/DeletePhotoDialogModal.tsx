@@ -14,7 +14,7 @@ export default function DeletePhotoDialogModal() {
       title="Delete Photo"
     >
       {isOpen && modalData &&
-        <DeletePhotoDialog photo={modalData.photo} onClose={closeModal}/>
+        <DeletePhotoDialog photo={modalData.photo} onClose={closeModal} onSuccess={modalData.onSuccess}/>
       }
     </AppModal>
   )

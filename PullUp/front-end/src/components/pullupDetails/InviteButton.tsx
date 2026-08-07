@@ -18,7 +18,8 @@ export default function InviteButton({ pullup, isGoing} : InviteButtonProps) {
         hostId: pullup.creator._id
       })}
       disabled={!isGoing || !pullup.allowPlusOnes}
-      title={!isGoing ? "You must RSVP before you can invite a plus-one" : "Forward this invite to one of your friends"}
+      title={!isGoing ? "You must RSVP before you can invite a plus-one" : 
+        !pullup.allowPlusOnes ? "The host isn't allowing plus-ones for this pullup" : "Forward this invite to one of your friends"}
     >
       Invite Plus-One
     </button>

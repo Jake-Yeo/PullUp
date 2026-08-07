@@ -21,7 +21,8 @@ export const getPhoto = async (req, res) => {
     return res.status(200).json({
       creator: photo.creator,
       presignedUrl,
-      reactions: photo.reactions
+      reactions: photo.reactions,
+      dateTaken: photo.dateTaken
     });
   } catch (error) {
     return res.status(500).json({ error: error.message });
@@ -36,6 +37,8 @@ export const deletePhoto = async (req, res) => {
     const photo = req.photo;
 
     await storageService.deleteFile(photo.fileKey);
+    photo.pullup.photos.pull(photo._id);
+    await photo.pullup.save();
     await photo.deleteOne();
 
     return res.status(200).json({ message: "Photo deleted successfully" });

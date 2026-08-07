@@ -12,7 +12,15 @@ import {
         updatePullup,
         uploadPullupPhoto
 } from '../controllers/pullupController.js';
-import { validatePullupOwnership, validatePullupId, validatePullupExists, validateInvitationId, validateUploadPhotoBody, validateToken } from '../middleware/validators.js';
+import { 
+        validatePullupOwnership, 
+        validatePullupId, 
+        validatePullupExists, 
+        validateInvitationId, 
+        validateUploadPhotoBody,
+        validateCapacityForPhotoUpload, 
+        validateToken 
+} from '../middleware/validators.js';
 
 const router = express.Router();
 
@@ -28,6 +36,11 @@ router.use(
 router.use(
         ['/:pullup_id/invitations/:invitation_id'],
         [validateInvitationId]
+)
+
+router.post(
+        ['/:pullup_id/photos'],
+        [validateCapacityForPhotoUpload, validateUploadPhotoBody]
 )
 
 // POST /pullups - Create a new pullup
@@ -78,7 +91,7 @@ router.get("/:pullup_id/photos", getPullupPhotos);
  *      {id: string - ID for the newly created photo
  *      presignedUrl - Presigned URL for uploading the photo from the frontend to S3}
  **/ 
-router.post("/:pullup_id/photos", validateUploadPhotoBody, uploadPullupPhoto);
+router.post("/:pullup_id/photos", uploadPullupPhoto);
 
 
 export default router;

@@ -31,4 +31,24 @@ describe('moderatePullupContent', () => {
     expect(result.ok).toBe(false)
     expect(result.fieldErrors.description).toMatch(/isn't allowed/)
   })
+
+  it('flags violent language in title', () => {
+    const result = moderatePullupContent({
+      title: 'Bring a weapon to the party',
+      description: 'all good',
+    })
+
+    expect(result.ok).toBe(false)
+    expect(result.fieldErrors.title).toMatch(/isn't allowed/)
+  })
+
+  it('flags violent language in description', () => {
+    const result = moderatePullupContent({
+      title: 'Party',
+      description: 'bring a knife for the cake',
+    })
+
+    expect(result.ok).toBe(false)
+    expect(result.fieldErrors.description).toMatch(/isn't allowed/)
+  })
 })

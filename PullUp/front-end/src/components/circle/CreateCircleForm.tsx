@@ -1,14 +1,12 @@
 import { createSocialCircle } from '../../redux/socialcircle/socialCircleActions.js'
 import { getFriends } from '../../redux/friend/friendActions.js'
 import { isMockApiEnabled } from '../../api/createPullup'
-import { MOCK_FRIENDS } from '../../lib/mockUser.js'
 import { useEffect, useMemo, useState } from 'react'
 import { useSelector } from 'react-redux'
 
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import TextField from '@mui/material/TextField'
-import Typography from '@mui/material/Typography'
 
 import InviteePicker from '../invitee/InviteePicker'
 import InviteePreview from '../invitee/InviteePreview'
@@ -26,17 +24,11 @@ interface CreateCircleFormProps {
   handleClose: () => void;
 }
 
-interface FieldError {
-  invitees?: any;
-  submit?: any;
-}
-
 const CreateCircleForm = ({ handleClose }: CreateCircleFormProps) => {
   const userId = useSelector((state: any) => state.user.currentUser._id)
   const rawFriends = useSelector((state: any) => state.user.currentUser.friends)
   const [circleName, setCircleName] = useState('')
   const [selectedInvitees, setSelectedInvitees] = useState<string[]>([])
-  const [fieldErrors, setFieldErrors] = useState<FieldError>({})
   const [submitting, setSubmitting] = useState(false)
   const isCreateDisabled = submitting || !circleName.trim() || selectedInvitees.length < 2
   const [step, setStep] = useState<'form' | 'invitee'>('form')
@@ -58,14 +50,11 @@ const CreateCircleForm = ({ handleClose }: CreateCircleFormProps) => {
   const handleSendRequest = async () => {
     if (isCreateDisabled) return
     setSubmitting(true)
-    setFieldErrors({})
     try {
       await createSocialCircle(userId, circleName, selectedInvitees)
       handleClose()
-    } catch (error: any) {
-      setFieldErrors({ submit: error.message || 'Failed to create circle' })
-    } finally {
-      setSubmitting(false)
+    } catch (error) {
+      console.error('Error creating social circle:', error)
     }
   }
 
@@ -102,19 +91,14 @@ const CreateCircleForm = ({ handleClose }: CreateCircleFormProps) => {
             friends={friends}
             selectedIds={selectedInvitees}
             onChange={setSelectedInvitees}
-            // TODO: add back ?
-            // error={fieldErrors.invitees}
+            error={
+              selectedInvitees.length < 2
+                ? 'Select 2 or more friends to create a circle'
+                : undefined
+            }
             onAddClick={() => setStep('invitee')}
-          // TODO: add back empty msg ?
-          // emptyMessage="No friends found. Add friends before creating a circle."
           />
         </Box>
-
-        {fieldErrors.submit && (
-          <Typography variant="body2" color="error">
-            {fieldErrors.submit}
-          </Typography>
-        )}
 
         <Box className="formActions">
 

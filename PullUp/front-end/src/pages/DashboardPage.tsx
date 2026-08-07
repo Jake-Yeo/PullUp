@@ -16,11 +16,15 @@ import './DashboardPage.css'
 import '../components/Button.css'
 import SharedAlbum from '../components/album/SharedAlbumView'
 import { type Pullup } from "../components/pullup/types"
+import { useModal } from '../components/modal/ModalContext.js'
 
 function DashboardPage() {
   const { _id: userId, friends, socialCircles: circles } = useSelector(
     (state: any) => state.user.currentUser,
   )
+
+  const { openModal } = useModal()
+
 
   const { upcoming, hosted, loading, error } = useUserPullups(userId)
 
@@ -31,10 +35,10 @@ function DashboardPage() {
   }, [userId])
 
   const getUniquePullups = () => {
-    const pullupIds : Set<string> = new Set();
-    const uniquePullups : Pullup[] = [];
+    const pullupIds: Set<string> = new Set();
+    const uniquePullups: Pullup[] = [];
 
-    [...upcoming, ...hosted].forEach((pullup : Pullup) => {
+    [...upcoming, ...hosted].forEach((pullup: Pullup) => {
       if (pullupIds.has(pullup.id)) return;
       pullupIds.add(pullup.id);
       uniquePullups.push(pullup)
@@ -42,7 +46,7 @@ function DashboardPage() {
 
     return uniquePullups;
   }
-  
+
 
   return (
     <>
@@ -68,25 +72,25 @@ function DashboardPage() {
               />
             </div>
 
-            <SharedAlbum pullups={getUniquePullups()}/>
+            <SharedAlbum pullups={getUniquePullups()} />
 
             <div className='box vertScroll' style={{ gridArea: 'box-3' }}>
               <h1>Friends</h1>
               <div className="friendsDashboardHeader">
                 <h2>My Circles</h2>
-                <CreateCircleButton label="Create" />
+                <CreateCircleButton label="Create" isDisabled={friends.length < 2} />
               </div>
               <div className="circlesContainerDashboard">
-                {circles.length === 0 ? 
-                <p className="emptyMsg">No circles yet</p> 
-                :
-                circles.map((circle: any) => (
-                  <Circle
-                    key={circle._id}
-                    id={circle._id}
-                    name={circle.name}
-                    members={circle.members} />
-                ))}
+                {circles.length === 0 ?
+                  <p className="emptyMsg">No circles yet</p>
+                  :
+                  circles.map((circle: any) => (
+                    <Circle
+                      key={circle._id}
+                      id={circle._id}
+                      name={circle.name}
+                    />
+                  ))}
               </div>
               <h2>My Friends</h2>
               <div className="friendsContainerDashboard">
@@ -95,7 +99,15 @@ function DashboardPage() {
                     <p className="emptyMsg">No friends yet</p>
                     :
                     friends.map((friend: any) => (
-                      <FriendCard key={friend._id} name={friend.name} />
+                      <FriendCard
+                        key={friend._id}
+                        name={friend.name}
+                        onClick={() => openModal("manageFriend", {
+                          friendId: friend._id,
+                          friendName: friend.name,
+                          friendUsername: friend.username
+                        })}
+                      />
                     ))}
                 </div>
               </div>
