@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react'
+import React, { useEffect, useState } from 'react'
 import type { PullupFormData } from '../../types/PullupFormData';
 import { formatForDateInput, formatForTimeInput, validatePullupForm, type FieldErrors } from '../../lib/validatePullupForm';
 import { moderatePullupContent } from '../../lib/moderatePullupContent'
@@ -22,16 +22,20 @@ type PickerPerson = {
 function buildPickerPeople(
   invitees: any[],
   friends: any[],
-  creatorId: string
+  creatorId: string,
 ): PickerPerson[] {
   const pickerPeople: PickerPerson[] = invitees
     .filter((invitee: any) => String(invitee.inviteeId._id) !== creatorId)
-    .map((invitee: any) => ({
-      id: String(invitee.inviteeId._id),
-      name: invitee.inviteeId.name,
-      isPlusOne: Boolean(invitee.extendedBy),
-      extendedBy: invitee.extendedBy,
-    }))
+    .map((invitee: any) => {
+      const id = String(invitee.inviteeId._id)
+
+      return {
+        id,
+        name: invitee.inviteeId.name,
+        isPlusOne: Boolean(invitee.extendedBy),
+        extendedBy: invitee.extendedBy,
+      }
+    })
 
   const pickerIds = new Set(pickerPeople.map(person => person.id))
   
@@ -62,7 +66,6 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
   }
 
   const date = new Date(pullup.pullupDate)
-  const originalInviteeIds = pullup.invitees?.map((invitee: any) => String(invitee.inviteeId._id)) ?? []
 
   const initialFormData: PullupFormData = {
     title: pullup.title,
@@ -76,6 +79,8 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
 
   const [formData, setFormData] = useState<PullupFormData>(initialFormData)
   const [pickerPeople, setPickerPeople] = useState(() => buildPickerPeople(pullup.invitees, friends, String(pullup.creator._id)))
+  const [originalInvitees] = useState(pullup.invitees)
+  const [currentInvitees, setCurrentInvitees] = useState(pullup.invitees)
 
   const { showToast } = useToast()
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
@@ -91,12 +96,11 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
   const removeHangingPlusOnes = (selectedIds: string[]) => {
     const selected = new Set(selectedIds)
 
-    for (const invitee of pullup.invitees) {
-      if (!invitee.extendedBy) continue
+    for (const person of pickerPeople) {
+      if (!person.extendedBy) continue
 
-      const plusOneId = String(invitee.inviteeId._id)
-      if (!selected.has(invitee.extendedBy)) {
-        selected.delete(plusOneId)
+      if (!selected.has(person.extendedBy ?? "")) {
+        selected.delete(person.id)
       }
     }
     return [...selected]
@@ -112,16 +116,10 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
 
 
   const updatePickerPeople = (ids: string[]) => {
-    setPickerPeople(prev =>
-      prev.filter(person => {
-        if (!person.isPlusOne) return true
+    const updatedInvitees = currentInvitees.filter((invitee: any) => ids.includes(String(invitee.inviteeId._id)))
 
-        const inviterStillInvited = ids.includes(person.extendedBy ?? "")
-        const plusOneStillInvited = ids.includes(person.id)
-
-        return inviterStillInvited && plusOneStillInvited
-      })
-    )
+    const updated = buildPickerPeople(updatedInvitees, friends, String(pullup.creator._id))
+    setPickerPeople(updated)
   }
 
   const handleInviteeChange = (ids: string[]) => {
@@ -136,7 +134,34 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
       inviteeIds: cleanedIds,
     }))
 
-    updatePickerPeople(cleanedIds)
+    const updatedInvitees = cleanedIds.map((id) => {
+      const existingInvitee = currentInvitees.find((invitee: any) => String(invitee.inviteeId._id) === id)
+      if (existingInvitee) {
+        return {
+          ...existingInvitee,
+          // If plus-one's inviter is removed, make plus-one a normal invitee
+          extendedBy: existingInvitee.extendedBy &&
+            !cleanedIds.includes(String(existingInvitee.extendedBy))
+              ? undefined : existingInvitee.extendedBy,
+        }
+      }
+
+      // New regular invitee
+      const friend = friends.find(friend => friend.id === id)
+      return {
+        inviteeId: {
+          _id: id,
+          name: friend.name,
+        },
+        extendedBy: undefined
+      }
+    })
+
+    setCurrentInvitees(updatedInvitees)
+
+    const updatedPickerPeople = buildPickerPeople(updatedInvitees, friends, String(pullup.creator._id))
+    setPickerPeople(updatedPickerPeople)
+    
     setStep('form')
   }
 
@@ -180,8 +205,8 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
 
       await updateInvitations(
         pullup._id,
-        originalInviteeIds,
-        remainingInviteeIds
+        originalInvitees,
+        currentInvitees
       )
 
       onSuccess?.()
