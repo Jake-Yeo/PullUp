@@ -35,7 +35,7 @@ export default function PhotoModalContent({pos, photos, onUpdate} : PhotoModalCo
     return (
         <div className='photoModalContent'>
             <button className='leftNavBtn' onClick={getPrev} disabled={!hasPrev} title={getPrevButtonTooltip()}>{'◀'}</button>
-            <img className='expandedPhoto' src={targetPhoto.src}/>
+            <img className='expandedPhoto' src={targetPhoto.src} crossOrigin='anonymous'/>
             <button className='rightNavBtn' onClick={getNext} disabled={!hasNext} title={getNextButtonTooltip()}>{'▶'}</button>
         </div>
     )
