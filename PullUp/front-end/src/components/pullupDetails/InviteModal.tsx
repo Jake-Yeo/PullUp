@@ -29,7 +29,7 @@ function normalizeFriends(users: any[]) {
 function InviteModal() {
   const { showToast } = useToast()
 
-  const { activeModal, closeModal, modalData } = useModal()
+  const { activeModal, closeModal, modalData, notifyPullupAction } = useModal()
   const isOpen = (activeModal === MODALS.INVITE_PLUS_ONE)
   const { pullupId, hostId } = modalData ?? {}
 
@@ -123,7 +123,8 @@ function InviteModal() {
   const handleRemove = async () => {
     if (!currentPlusOne) return
     await removeInvitations(pullupId, [currentPlusOne.inviteeId])
-    
+    notifyPullupAction()
+
     showToast({
       message: "Plus-one removed.",
       variant: 'success',
