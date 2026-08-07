@@ -22,7 +22,8 @@ function CirclePicker({
 }) {
 
   const [selectedSet, setSelectedSet] = useState(new Set<string>(selectedIds))
-  const [submitting, setSubmitting] = useState(false)
+  const originalSet = new Set<string>(selectedIds)
+  const hasChanges = originalSet.size !== selectedSet.size || [...originalSet].some(id => !selectedSet.has(id))
   const { showToast } = useToast()
 
   const toggleCircle = (circleId: string) => {
@@ -38,7 +39,6 @@ function CirclePicker({
   }
 
   const handleConfirm = async () => {
-    setSubmitting(true)
     try {
       const originalSet = new Set(selectedIds)
 
@@ -84,8 +84,6 @@ function CirclePicker({
         variant: 'error',
         autoDismiss: true,
       })
-    } finally {
-      setSubmitting(false)
     }
   }
 
@@ -100,7 +98,6 @@ function CirclePicker({
               type="button"
               className={`inviteeCircleChip${active ? ' inviteeCircleChipActive' : ''}`}
               onClick={() => toggleCircle(circle.id)}
-              disabled={submitting}
             >
               {circle.name}
             </button>
@@ -108,9 +105,9 @@ function CirclePicker({
         })}
       </div>
       <div className='inviteePickerActions'>
-        <Button variant='outlined' onClick={onCancel} disabled={submitting}>Back</Button>
-        <Button variant='contained' onClick={handleConfirm} disabled={submitting}>
-          {submitting ? 'Saving…' : 'Confirm'}
+        <Button variant='outlined' onClick={onCancel}>Back</Button>
+        <Button variant='contained' onClick={handleConfirm} disabled={!hasChanges}>
+          Confirm
         </Button>
       </div>
     </div>
