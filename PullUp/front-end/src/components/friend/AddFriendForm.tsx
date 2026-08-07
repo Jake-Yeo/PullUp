@@ -49,7 +49,6 @@ const AddFriendForm = ({ handleClose }: AddFriendFormProps) => {
             className="modalForm"
             noValidate
             autoComplete="off"
-            onSubmit={handleSubmit}
         >
             <div className="pullupField">
                 <h2>Send Friend Request to User</h2>
