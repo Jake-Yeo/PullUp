@@ -114,19 +114,7 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
     Boolean(formData.time) &&
     remainingInviteeIds.length > 1
 
-
-  const updatePickerPeople = (ids: string[]) => {
-    const updatedInvitees = currentInvitees.filter((invitee: any) => ids.includes(String(invitee.inviteeId._id)))
-
-    const updated = buildPickerPeople(updatedInvitees, friends, String(pullup.creator._id))
-    setPickerPeople(updated)
-  }
-
-  const handleInviteeChange = (ids: string[]) => {
-    updatePickerPeople(ids)
-  }
-
-  const handleInviteeConfirm = (ids: string[]) => {
+  const updateInviteeSelection = (ids: string[]) => {
     const cleanedIds = removeHangingPlusOnes(ids)
 
     setFormData((prev) => ({
@@ -161,7 +149,14 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
 
     const updatedPickerPeople = buildPickerPeople(updatedInvitees, friends, String(pullup.creator._id))
     setPickerPeople(updatedPickerPeople)
-    
+  }
+
+  const handleInviteeChange = (ids: string[]) => {
+    updateInviteeSelection(ids)
+  }
+
+  const handleInviteeConfirm = (ids: string[]) => {
+    updateInviteeSelection(ids)
     setStep('form')
   }
 
