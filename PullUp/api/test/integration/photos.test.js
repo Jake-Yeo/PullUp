@@ -35,6 +35,7 @@ describe('Photos API', () => {
                 mimeType: 'image/jpeg',
                 creator,
                 fileSize: 2048,
+                dateTaken: '2026-08-01T12:00:00.000Z',
             })
             .expect(201);
 
@@ -121,6 +122,7 @@ describe('Photos API', () => {
                 mimeType: 'application/pdf',
                 creator: SEED_IDS.alice,
                 fileSize: 1000,
+                dateTaken: '2026-08-01T12:00:00.000Z',
             })
             .expect(415);
     });
@@ -132,6 +134,7 @@ describe('Photos API', () => {
                 mimeType: 'image/png',
                 creator: SEED_IDS.alice,
                 fileSize: storageService.maxFileSize + 10,
+                dateTaken: '2026-08-01T12:00:00.000Z',
             })
             .expect(400);
     });
