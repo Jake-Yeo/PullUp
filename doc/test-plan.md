@@ -1,22 +1,23 @@
 # PullUp — Test Plan
 
 **Team 10 · CPSC 455 · Milestone deliverable**  
-**Current milestone:** **Milestone 3 (Alpha)** — see [m3-alpha-scope.md](./m3-alpha-scope.md) · [README Milestone 3 Functionality](../README.md#milestone-3-functionality)  
-**Parent (M2 historical):** [CPS-20 — M2 MVP Prototype](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-20/m2-mvp-prototype)  
-**Aligned with:** [CPS-18 — Test Coverage Plan](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-18/technical-design-test-coverage-plan) · [Technical design](./technical-design.md) · [M2 MVP scope](./m2-mvp-scope.md)
+**Current milestone:** **Milestone 4 (Beta)** — see [m4-scope.md](./m4-scope.md) · [README Milestone 4 Functionality](../README.md#milestone-4-functionality)  
+**Previous:** [M3 alpha scope](./m3-alpha-scope.md) · [CPS-20 — M2 MVP Prototype](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-20/m2-mvp-prototype)  
+**Next:** Milestone 5 (Final) — hard deadline; no Team Grace Days  
+**Aligned with:** [CPS-18 — Test Coverage Plan](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-18/technical-design-test-coverage-plan) · [Technical design](./technical-design.md)
 
-This document is the TA-facing test plan. **§0** is the Milestone 3 runbook (coverage matrix, smoke tests, demo). Sections **§1–§9** keep detailed API/UI procedures; where wording conflicted with M3, §0 and §3/§6/§7 were updated to match the current codebase.
+This document is the TA-facing test plan. **§0** is the Milestone 4 (Beta) runbook (coverage matrix, smoke tests, demo). Sections **§1–§9** keep detailed API/UI procedures. Feature-level wording still describes the M3 alpha baseline, which M4 inherits unchanged except where noted.
 
 ---
 
-## 0. Milestone 3 (Alpha) — TA quick runbook
+## 0. Milestone 4 (Beta) — TA quick runbook
 
 ### 0.1 Goals
 
-| Layer | Approach | M3 status |
+| Layer | Approach | M4 status |
 | --- | --- | --- |
-| **Backend / API** | Mocha + Chai + Supertest + mongodb-memory-server | `npm test` in `PullUp/api` (~67 cases) |
-| **Frontend / UI** | Vitest (unit) + Manual QA | `npm test` in `PullUp/front-end`; UI smoke §0.4 + §6 |
+| **Backend / API** | Mocha + Chai + Supertest + mongodb-memory-server | `npm test` in `PullUp/api` (69 cases) |
+| **Frontend / UI** | Vitest (unit) + Playwright (smoke + Auth0 storageState + mutating on ephemeral DB) + Manual QA | `npm test` / `npm run test:e2e` in `PullUp/front-end`; UI smoke §0.4 + §6 |
 | **Bugs** | GitHub Issues | P0–P5; New / Open / Closed / Won't-Fix |
 
 ### 0.2 Environment (Docker only)
@@ -40,18 +41,18 @@ docker compose up --build
 Seeded Mongo users are also Auth0 accounts. On the Auth0 login screen, sign in with:
 
 - **Email:** the user's email below  
-- **Password:** the user's **first name** (exact casing as shown, e.g. `Alice`, `Bobby`)
+- **Password:** the user's **first name in lowercase** (e.g. `alice`, `bobby`)
 
 | Name | Email | Password | Mongo `_id` | Username |
 | --- | --- | --- | --- | --- |
-| Alice | `alice@example.com` | `Alice` | `000000000000000000000001` | BorderAlice |
-| Bobby | `bobby@example.com` | `Bobby` | `000000000000000000000002` | PainterBob |
-| Charlie | `charlie@example.com` | `Charlie` | `000000000000000000000003` | SingerCharlie |
-| Joey | `joey@example.com` | `Joey` | `000000000000000000000004` | HungryJoey |
-| Diana | `diana@example.com` | `Diana` | `000000000000000000000005` | PrincessDiana |
-| Avery | `avery@example.com` | `Avery` | `000000000000000000000006` | IvyAvery |
+| Alice | `alice@example.com` | `alice` | `000000000000000000000001` | BorderAlice |
+| Bobby | `bobby@example.com` | `bobby` | `000000000000000000000002` | PainterBob |
+| Charlie | `charlie@example.com` | `charlie` | `000000000000000000000003` | SingerCharlie |
+| Joey | `joey@example.com` | `joey` | `000000000000000000000004` | HungryJoey |
+| Diana | `diana@example.com` | `diana` | `000000000000000000000005` | PrincessDiana |
+| Avery | `avery@example.com` | `avery` | `000000000000000000000006` | IvyAvery |
 
-**Recommended for demos:** start as **Alice** (`alice@example.com` / `Alice`) — she has the richest seed data (friends, circles, hosted pullups). Use a second account (e.g. Charlie) to verify invitee / RSVP behavior.
+**Recommended for demos:** start as **Alice** (`alice@example.com` / `alice`) — she has the richest seed data (friends, circles, hosted pullups). Use a second account (e.g. Charlie) to verify invitee / RSVP behavior.
 
 ### 0.3 Automated tests — required for M3
 
@@ -65,7 +66,7 @@ npm install
 npm test
 ```
 
-**Expected:** Mocha summary with all tests passing (zero failures). ~67 cases across unit + integration.
+**Expected:** Mocha summary with all tests passing (zero failures). 69 cases across unit + integration.
 
 Coverage report (local; CI gate deferred — CPS-54):
 
@@ -105,9 +106,44 @@ npm install
 npm test
 ```
 
-**Expected:** Vitest summary with all tests passing. Covers pure libs (`validatePullupForm`, `filterPullupsByDate`, `formatPullup`, `moderatePullupContent`), `friend` / `pullup` Redux reducers, and the `friends` API client (mocked `secureFetch`). Playwright E2E remains deferred (§4.3).
+**Expected:** Vitest summary with all tests passing. Covers pure libs (`validatePullupForm`, `filterPullupsByDate`, `formatPullup`, `moderatePullupContent`), `friend` / `pullup` Redux reducers, and the `friends` API client (mocked `secureFetch`).
 
-### 0.4 M3 feature coverage (current codebase)
+#### Frontend (Playwright smoke)
+
+**Default:** `npm run test:e2e` brings up an **ephemeral** Docker Compose stack ([`PullUp/compose.e2e.yml`](../PullUp/compose.e2e.yml)), reseeds Mongo from `init.js` (no persistent volumes), runs Playwright, then tears the stack down. Ports **5173 / 4000** are reused — stop the normal dev stack first (`cd PullUp && docker compose down`) if those ports are busy.
+
+Set Auth0 e2e credentials (seed Alice — §0.2.1) in `PullUp/front-end/.env` (see `.env.example`):
+
+```
+E2E_AUTH0_EMAIL=alice@example.com
+E2E_AUTH0_PASSWORD=alice
+```
+
+Then:
+
+```bash
+cd PullUp/front-end
+npm install
+npx playwright install chromium   # first time only / after Playwright upgrades
+npm run test:e2e
+```
+
+**Fast iteration** (no reseed; against whatever stack is already on `:5173`):
+
+```bash
+npm run test:e2e:dev
+```
+
+**Expected:** Chromium suite passes:
+
+- **setup** — one-time Auth0 Universal Login; writes `e2e/.auth/user.json` (gitignored)
+- **chromium** — logged-out smoke (M3-UI-1): `/` and `/friends` redirect to `/auth`; auth page shows Log In / Sign Up
+- **chromium-authenticated** — reuses `storageState`: dashboard loads, sidebar nav (Home / Friends / Pullups / Map / Profile), logout → `/auth` (M3-UI-2 / M3-UI-10)
+- **chromium-mutating** — fresh seed assumed: create pullup with invitee (M3-UI-3); accept Joey’s friend request; create + delete a circle (M3-UI-8)
+
+If Auth0 Universal Login UI differs from the tenant default, tweak selectors in `e2e/auth.setup.ts`. Map markers and album/photo (S3) flows stay manual (§0.4, §6); see §4.3.
+
+### 0.4 M4 feature coverage (current codebase)
 
 | Feature | API | UI | Notes |
 | --- | --- | --- | --- |
@@ -121,7 +157,7 @@ npm test
 | Social circles (create / edit / delete) | ✓ | ✓ | Friends page |
 | Maps page | ✓ | ✓ | Real user RSVPs; date filters |
 | Profile + logout | ✓ | ✓ | Sidebar Profile |
-| Pullup delete | ✓ | — | API only — no UI delete control |
+| Pullup delete | ✓ | ✓ | Host detail drawer → Delete (UI shipped in M4) |
 | Shared album / photos | ✓ | ✓ | Dashboard → `/album/:id`; upload/view/download/delete/react (S3) |
 | Notifications | — | — | **Removed from scope** |
 | Suggested Friends | — | — | **Removed from scope** |
@@ -133,7 +169,7 @@ Log in via Auth0 as a seed user (§0.2.1) before UI steps that need an account.
 | # | Steps | Expected |
 | --- | --- | --- |
 | M3-UI-1 | Open http://localhost:5173 while logged out | Redirect to `/auth` |
-| M3-UI-2 | Log in as e.g. `alice@example.com` / `Alice` | Dashboard as that user (seed profiles skip onboarding) |
+| M3-UI-2 | Log in as e.g. `alice@example.com` / `alice` | Dashboard as that user (seed profiles skip onboarding) |
 | M3-UI-3 | Create a pullup with title/date/time + ≥1 invitee | Success toast; appears on Home / Pullups; creator is logged-in user |
 | M3-UI-4 | Open that pullup as host | **Edit** visible; location shows map + “Open in Google Maps” when coords exist |
 | M3-UI-5 | Host **Edit** → change title/location/invitees → save | `PATCH` succeeds; detail reflects changes |
@@ -158,7 +194,7 @@ Detailed procedures: §6 (use Auth0 identity, not the old mock Alice auto-login)
 | 7 | Plus-one invite Confirm (attendee) | Non-trivial |
 | 8 | Map with filters | Non-trivial |
 | 9 | Shared album upload / view / delete / react | Non-trivial |
-| 10 | `npm test` green in `PullUp/api` (~67 cases) + `PullUp/front-end` Vitest | Test plan |
+| 10 | `npm test` green in `PullUp/api` (69 cases) + `PullUp/front-end` Vitest (27 cases) | Test plan |
 
 ### 0.7 Known gaps (not missing bugs if documented)
 
@@ -242,7 +278,7 @@ MongoDB is seeded on first startup (`PullUp/mongo/init.js`). Use these IDs in AP
 
 ### Dev user (UI)
 
-**M3:** The app uses **Auth0**. Log in as a seeded test user with **email + first name as password** — see §0.2.1. The logged-in user’s Mongo `_id` comes from Redux after Auth0 + profile load.
+**M3:** The app uses **Auth0**. Log in as a seeded test user with **email + lowercase first name as password** — see §0.2.1. The logged-in user’s Mongo `_id` comes from Redux after Auth0 + profile load.
 
 **M2 historical note:** Previously the frontend could load Alice (`000000000000000000000001`) via `VITE_DEV_USER_ID`. Compose still sets that env for local tooling, but identity-sensitive flows (create creator, map RSVPs, `isHost`) use Redux `currentUser._id`.
 
@@ -391,7 +427,7 @@ npm run test:api
 
 Or continue using the `.http` suites (§4.1) or `test/run-api-test.ps1` directly.
 
-**Current status:** `npm test` runs **~67** automated cases (unit + integration), including friends, circles, RSVPs, invitations, photos (mocked S3), and ownership 403s. Manual `.http` / `test:api` suites remain useful for Docker stack smoke.
+**Current status:** `npm test` runs **69** automated cases (unit + integration), including friends, circles, RSVPs, invitations (incl. plus-one `extendedBy`), photos (mocked S3), and ownership 403s. Manual `.http` / `test:api` suites remain useful for Docker stack smoke.
 
 ### 4.3 Frontend automation
 
@@ -415,9 +451,19 @@ npm test
 
 Optional local coverage: `npm run test:coverage`.
 
-#### Playwright E2E (deferred)
+#### Playwright E2E (environment-heavy flows deferred)
 
-Playwright E2E tests remain planned after UI flows stabilize (CPS-18). Auth0 login, Maps, and S3 are environment-heavy and stay manual for M3 (§0.4, §6).
+Logged-out, Auth0 `storageState`, and mutating smoke live in `PullUp/front-end/e2e/` (`npm run test:e2e` uses ephemeral Compose — see §0.3). Map markers and S3 album flows remain manual (§0.4, §6).
+
+### 4.4 Security testing (M4 Beta)
+
+XSS assessment is a graded M4 deliverable (/10) — see [README § XSS Security Assessment](../README.md#xss-security-assessment) and [XSS Vulnerability Assessment.pdf](./XSS%20Vulnerability%20Assessment.pdf).
+
+**Manual probes:** `<script>alert(123)</script>` and `<img src=x onerror=alert('hello!')>">` on signup/login (Auth0), create pullup (title/description/location), create circle, maps location, and profile (display name/username). **No script execution; no XSS-specific form changes.**
+
+**Also covered in assessment / M4 hardening:** ReDoS on username regex (fixed via collation); profile character validation; ZAP findings #152/#153 resolved; #151/#154 deferred to M5.
+
+There is still **no automated sanitization suite** — `bad-words` covers profanity only.
 
 ---
 
@@ -520,7 +566,7 @@ Per [pullup elaboration](./pullup-elaboration.md):
 
 ## 6. Manual UI test procedures
 
-Open http://localhost:5173 after starting Docker. **M3:** log in via Auth0 as a seed user (§0.2.1). Examples below use Alice’s seed data after signing in as `alice@example.com` / `Alice`.
+Open http://localhost:5173 after starting Docker. **M3:** log in via Auth0 as a seed user (§0.2.1). Examples below use Alice’s seed data after signing in as `alice@example.com` / `alice`.
 
 ### 6.1 Navigation and layout
 
@@ -710,7 +756,7 @@ See [`.github/BUG_TRACKING.md`](../.github/BUG_TRACKING.md) for the full workflo
 | 2026-06-19 | Team 10 (David) | Expanded Alice seed: Diana, Eve friends; Study Buddies and Weekend Crew circles |
 | 2026-06-28 | Team 10 (David) | CPS-53: Mocha/Chai/Supertest harness + core automated suite in `PullUp/api/test/` |
 | 2026-07-12 | Team 10 (David) | M3 alpha: §0 TA runbook (Auth0, Mocha, UI smoke); Auth0/Maps status updates; link [m3-alpha-scope.md](./m3-alpha-scope.md) |
-| 2026-07-12 | Team 10 (David) | Documented Auth0 seed logins: email + first name as password (§0.2.1) |
+| 2026-07-12 | Team 10 (David) | Documented Auth0 seed logins: email + lowercase first name as password (§0.2.1) |
 | 2026-07-12 | Team 10 (David) | Marked Suggested Friends / mutual-friend suggestions as removed from scope |
 | 2026-07-12 | Team 10 (David) | Full M3 audit: §0.4 coverage matrix; CPS-22/23/25/26 + SF-1 marked Implemented; invite Confirm / circle edit-delete / friend accept wired; location display+edit; Maps §6.10; Mocha count 21; SF-2 delete still API-only |
 | 2026-07-12 | Team 10 (David) | Notifications marked **removed from scope** (not deferred) |

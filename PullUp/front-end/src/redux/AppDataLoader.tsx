@@ -3,14 +3,12 @@ import { getUserViaAuthId } from "./user/userActions";
 import { getFriends, getFriendRequests } from "./friend/friendActions";
 import { getSocialCircles } from "./socialcircle/socialCircleActions";
 import { getUserRsvps } from "./rsvp/rsvpActions";
-import { useAuth0 } from "@auth0/auth0-react";
+import { useAuth } from "../auth/AuthContext";
 import { useToast } from "../components/toast/ToastProvider";
 import { useNavigate, useLocation } from "react-router-dom";
-import { setIdTokenGetter } from "../api/secureFetch";
-import { doesAuthIdExist } from "../api/users";
 
 const AppDataLoader = ({ children }: any) => {
-    const { isAuthenticated, isLoading, user: auth0User, getIdTokenClaims, logout } = useAuth0();
+    const { isAuthenticated, isLoading, user: auth0User } = useAuth();
 
     const { showToast } = useToast();
     const navigate = useNavigate();
@@ -19,34 +17,18 @@ const AppDataLoader = ({ children }: any) => {
     const [isDataLoaded, setIsDataLoaded] = useState(false);
 
     useEffect(() => {
-        if (!isLoading) {
-            setIdTokenGetter(getIdTokenClaims);
-        }
-    }, [isLoading, getIdTokenClaims]);
-
-    useEffect(() => {
         const helper = async () => {
             try {
-                const claims = await getIdTokenClaims();
-                if (claims?.exp && claims.exp * 1000 < Date.now()) {
+                const data = await getUserViaAuthId(auth0User?.sub);
 
-                    showToast("Your session has expired. Logging out...");
-                    logout({ logoutParams: { returnTo: window.location.origin } });
-                    return;
-                }
-
-                const existsData = await doesAuthIdExist(auth0User?.sub);
-
-                if (existsData?.exists === false) {
+                if (data?.exists === false) {
                     setIsDataLoaded(true);
                     navigate("/onboarding");
                     return;
                 }
 
-                const userData = await getUserViaAuthId(auth0User?.sub);
-
-                if (userData?.exists === true && userData.user) {
-                    const userId = userData.user._id;
+                if (data?.exists === true && data.user) {
+                    const userId = data.user._id;
 
                     await Promise.all([
                         getFriends(userId),

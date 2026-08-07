@@ -4,6 +4,21 @@ import { storageService } from '../services/s3StorageService.js';
 import { Pullup, Invitee } from '../models/Pullup.js';
 import {Photo} from '../models/Photo.js';
 import { moderatePullupFields } from '../utils/moderateContent.js';
+import { DOWNLOAD_SECONDS_TO_LIVE, UPLOAD_SECONDS_TO_LIVE } from '../constants/photo.js';
+
+const LOCATION_FIELDS = new Set(['lat', 'lng', 'address', 'name', 'placeId']);
+
+const isValidLocation = (location, { allowNull = false } = {}) => {
+    if (location === null) return allowNull;
+    if (typeof location !== 'object' || Array.isArray(location)) return false;
+    if (Object.keys(location).some(field => !LOCATION_FIELDS.has(field))) return false;
+    if (!Number.isFinite(location.lat) || !Number.isFinite(location.lng)) return false;
+    if (location.lat < -90 || location.lat > 90 || location.lng < -180 || location.lng > 180) return false;
+
+    return ['address', 'name', 'placeId'].every(
+        field => location[field] === undefined || typeof location[field] === 'string'
+    );
+};
 
 /**
  * Create a new pullup
@@ -12,8 +27,16 @@ export const createPullup = async (req, res) => {
     try {
         const { title, allowPlusOnes, description, location, creator, invitees, pullupDate } = req.body;
 
-        if (!title?.trim() || allowPlusOnes === undefined || allowPlusOnes === null) {
+        if (typeof title !== 'string' || !title.trim() || allowPlusOnes === undefined || allowPlusOnes === null) {
             return res.status(400).json({ error: "title and allowPlusOnes are required" });
+        }
+
+        if (typeof allowPlusOnes !== 'boolean') {
+            return res.status(400).json({ error: "allowPlusOnes must be a boolean", field: "allowPlusOnes" });
+        }
+
+        if (location !== undefined && !isValidLocation(location)) {
+            return res.status(400).json({ error: "location must contain valid lat and lng coordinates", field: "location" });
         }
 
         if (!creator) {
@@ -36,7 +59,11 @@ export const createPullup = async (req, res) => {
         const floorNow = new Date();
         floorNow.setSeconds(0, 0);
         if (parsedPullupDate.getTime() < floorNow.getTime()) {
-            return res.status(400).json({ error: "Date and time cannot be in the past.", field: "dateTime" });
+            return res.status(400).json({ error: "Date and time cannot be in the past", field: "dateTime" });
+        }
+
+        if (description?.length > 500) {
+            return res.status(400).json({ error: "Description must not be greater than 500 characters", field: "description" });
         }
 
         const trimmedDescription = description?.trim() ?? '';
@@ -49,6 +76,15 @@ export const createPullup = async (req, res) => {
             return res.status(400).json({ error: violation.message, field: violation.field });
         }
 
+        const inviteeSet = new Set(invitees.map(id => id.toString()))
+        if (inviteeSet.size !== invitees.length) {
+            return res.status(400).json({ error: "invitees must not contain duplicates"})
+        }
+        const inviteeIds = [...invitees];
+        if (!inviteeIds.some(id => id.toString() === creator.toString())) {
+            inviteeIds.push(creator)
+        }
+
         const pullupData = {
             title: title.trim(),
             allowPlusOnes,
@@ -56,7 +92,11 @@ export const createPullup = async (req, res) => {
             description: trimmedDescription,
             creator,
             album: { photos: [] },
-            invitees: invitees.map((inviteeId) => new Invitee({ inviteeId })),
+            invitees: inviteeIds.map((inviteeId) => ({
+                    inviteeId,
+                    rsvp: inviteeId.toString() === creator.toString()
+                })
+            ),
         };
 
         if (location !== undefined) pullupData.location = location;
@@ -126,13 +166,41 @@ export const updatePullup = async (req, res) => {
     try {
         const pullup = req.pullup;  
         const { title, allowPlusOnes, description, location, pullupDate} = req.body;
+
+        if (allowPlusOnes !== undefined && typeof allowPlusOnes !== 'boolean') {
+            return res.status(400).json({ error: "allowPlusOnes must be a boolean", field: "allowPlusOnes" });
+        }
+
+        if (location !== undefined && !isValidLocation(location, { allowNull: true })) {
+            return res.status(400).json({ error: "location must be null or contain valid lat and lng coordinates", field: "location" });
+        }
+
+        const moderationViolations = moderatePullupFields({ title, description });
+        if (moderationViolations.length > 0) {
+            const violation = moderationViolations[0];
+            return res.status(400).json({ error: violation.message, field: violation.field });
+        }
         
         // Update only expected fields
         if (title !== undefined) pullup.title = title;
         if (allowPlusOnes !== undefined) pullup.allowPlusOnes = allowPlusOnes;
-        if (description !== undefined) pullup.description = description;
+        if (description?.length > 500) {
+            return res.status(400).json({ error: "Description must not be greater than 500 characters", field: "description" });
+        }
+        pullup.description = description
         if (location !== undefined) pullup.location = location;
         if (pullupDate !== undefined) pullup.pullupDate = pullupDate;
+
+        if (pullupDate) {
+            const inputDate = new Date(pullupDate);
+            const now = new Date();
+
+            if (inputDate < now) {
+                return res.status(400).json({ 
+                    error: "pullupDate cannot be in the past." 
+                });
+            }
+        }
         
         const updatedPullup = await pullup.save();
         await updatedPullup.populate("creator", "name");
@@ -168,10 +236,13 @@ export const getInvitees = async (req, res) => {
     try {
         const pullup = req.pullup;
         
-        // Extract all invitee ObjectIds
-        const inviteeIds = pullup.invitees.map(invitee => invitee.inviteeId);
+        // Extract all invitee ObjectIds and who invited them if they are a plus-one
+        const invitees = pullup.invitees.map(invitee => ({
+            inviteeId: invitee.inviteeId,
+            extendedBy: invitee.extendedBy,
+        }));
         
-        return res.status(200).json(inviteeIds);
+        return res.status(200).json(invitees);
     } catch (error) {
         return res.status(500).json({ error: error.message });
     }
@@ -185,10 +256,10 @@ export const getInvitees = async (req, res) => {
 export const createInvitation = async (req, res) => {
     try {
         const pullup = req.pullup;
-        const { invitee_ids: inviteeIds } = req.body;
+        const { invitees } = req.body;
         
         // Validate required field
-        if (!inviteeIds || !Array.isArray(inviteeIds) || inviteeIds.length === 0 || inviteeIds.some(inviteeId => !mongoose.isObjectIdOrHexString(inviteeId))) {
+        if (!Array.isArray(invitees) || invitees.length === 0 || invitees.some(invitee => !mongoose.isObjectIdOrHexString(invitee.inviteeId))) {
             return res.status(400).json({ error: "invitee_id's array is required and must not be empty" });
         }
         
@@ -196,8 +267,8 @@ export const createInvitation = async (req, res) => {
         const existingInviteeIds = pullup.invitees.map(invitee => invitee.inviteeId.toString());
         
         // Check if any of the new invitees are already invited
-        const alreadyInvited = inviteeIds.filter(id => existingInviteeIds.includes(id.toString()));
-        
+        const alreadyInvited = invitees.filter(invitee => existingInviteeIds.includes(invitee.inviteeId.toString()));
+
         if (alreadyInvited.length > 0) {
             return res.status(400).json({ 
                 error: "One or more invitees are already invited to this pullup",
@@ -206,9 +277,10 @@ export const createInvitation = async (req, res) => {
         }
         
         // Create new invitation objects
-        const newInvitations = inviteeIds.map(inviteeId => ({
-            inviteeId: inviteeId,
-            rsvp: false
+        const newInvitations = invitees.map(invitee => ({
+            inviteeId: invitee.inviteeId,
+            rsvp: false,
+            extendedBy: invitee.extendedBy,
         }));
         
         // Push all invitations to invitees array
@@ -222,7 +294,12 @@ export const createInvitation = async (req, res) => {
             .slice(-newInvitations.length)
             .map(invitation => ({ id: invitation._id }));
         
-        return res.status(201).json(createdInvitationIds);
+        return res.status(201).json(
+            pullup.invitees.map(invitee => ({
+                inviteeId: invitee.inviteeId,
+                extendedBy: invitee.extendedBy,
+            }))
+        );
     } catch (error) {
         return res.status(500).json({ error: error.message });
     }
@@ -245,11 +322,23 @@ export const removeInvitations = async (req, res) => {
         // Convert userIds to strings for comparison
         const userIdsToRemove = userIds.map(id => id.toString());
         
-        // Filter out invitees matching the provided user IDs
+        // Filter out invitees matching the provided user IDs and their plus-one
         const initialCount = pullup.invitees.length;
         pullup.invitees = pullup.invitees.filter(
-            invitee => !userIdsToRemove.includes(invitee.inviteeId.toString())
+            invitee => {
+                const inviteeId = invitee.inviteeId.toString();
+                const extendedBy = invitee.extendedBy?.toString();
+
+                const isRemovedInvitee = userIdsToRemove.includes(inviteeId);
+                const isPlusOneOfRemovedUser = extendedBy && userIdsToRemove.includes(extendedBy)
+
+                return !(
+                    userIdsToRemove.includes(inviteeId) ||
+                    (extendedBy && userIdsToRemove.includes(extendedBy))
+                );
+            }  
         );
+
         const removedCount = initialCount - pullup.invitees.length;
         
         // Save the pullup
@@ -306,16 +395,17 @@ export const updateInvitationRsvp = async (req, res) => {
 export const getPullupPhotos = async (req, res) => {
     try {
         const pullup = req.pullup;
-        const ttl = 300; // ttl for presignedURL in seconds
+        const ttl = DOWNLOAD_SECONDS_TO_LIVE
         
-        const validPhotos = await Photo.find({ _id: { $in: pullup.photos } });
+        const validPhotos = await Photo.find({ _id: { $in: pullup.photos } }).sort({dateTaken : "asc"});
         const photos = await Promise.all(
             validPhotos.map(async (photo) => {            
                 return {
                     id: photo._id,
                     creator: photo.creator,
                     presignedUrl: await storageService.getDownloadUrl(photo.fileKey, ttl),
-                    reactions: photo.reactions
+                    reactions: photo.reactions,
+                    dateTaken: photo.dateTaken
                 };
             }));
 
@@ -332,10 +422,11 @@ export const getPullupPhotos = async (req, res) => {
 export const uploadPullupPhoto = async (req, res) => {
     try {
         const pullup = req.pullup;
-        const { mimeType, creator } = req.body;
+        const { mimeType, creator, dateTaken } = req.body;
         const fileKey = `${randomUUID()}.${storageService.getFileExtension(mimeType)}`;
         const photo = await Photo.create({
             creator,
+            dateTaken,
             fileKey,
             pullup : pullup._id
         });
@@ -344,7 +435,7 @@ export const uploadPullupPhoto = async (req, res) => {
 
         await pullup.save();
 
-        const ttl = 120; // ttl for presignedURL in seconds
+        const ttl = UPLOAD_SECONDS_TO_LIVE;
         const presignedUrl = await storageService.getUploadUrl(fileKey, ttl, mimeType);
 
         return res.status(201).json({ id: photo._id, presignedUrl });

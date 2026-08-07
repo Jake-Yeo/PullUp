@@ -1,4 +1,5 @@
 import './InviteePreview.css'
+import { Tooltip } from '@mui/material';
 
 function getInitial(name: string) {
   return name.trim().charAt(0).toUpperCase();
@@ -31,6 +32,15 @@ function InviteePreview(
     onChange(selectedIds.filter((id) => id !== friendId))
   }
 
+  const getPlusOneTooltip = (friend: any) => {
+    if (!friend.isPlusOne) {
+      return friend.name
+    }
+
+    const inviter = friends.find((person) => person.id === friend.extendedBy)
+    return `${friend.name} (${inviter.name}'s +1)`
+  }
+
   return (
     <div>
       <div className="inviteeCompactRow">
@@ -38,9 +48,11 @@ function InviteePreview(
           {/* TODO: use profile picture if they have one */}
           {selectedFriends.map((friend) => (
             <div key={friend.id} className="inviteeChipWrap">
-              <span className="inviteeChip" title={friend.name}>
-                {getInitial(friend.name)}
-              </span>
+              <Tooltip title={getPlusOneTooltip(friend)}>
+                <span className="inviteeChip">
+                  {getInitial(friend.name)}
+                </span>
+              </Tooltip>
               <button
                 type="button"
                 className="inviteeChipRemove"

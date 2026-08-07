@@ -1,16 +1,24 @@
 import './PullupDetailsForm.css';
+import AppModal from '../modal/AppModal';
 import InviteButton from './InviteButton'
 import InviteModal from './InviteModal';
 import PullupLocationMap from '../location/PullupLocationMap';
 import RsvpButton from '../pullup/RsvpButton';
+
+import { Button, Tooltip } from '@mui/material';
+import { useState } from 'react';
 import { formatLocationLabel, hasCoordinates } from '../../lib/locationTypes';
+import { useSelector } from 'react-redux';
 
 import calendarIcon from '../../assets/icons/calendar.svg'
+import editIcon from '../../assets/icons/edit.svg'
 import locationPinIcon from '../../assets/icons/location-pin.svg'
+import trashIcon from '../../assets/icons/trash.svg'
 
 interface PullupDetailsFormProps {
   pullup: any;
   onEdit: () => void;
+  onDelete: () => void;
   onInvite: () => void;
   onRsvp: (nextRsvp: boolean) => Promise<void>;
   isHost: boolean;
@@ -20,11 +28,14 @@ interface PullupDetailsFormProps {
 const PullupDetailsForm = ({
   pullup,
   onEdit,
+  onDelete,
   onInvite,
   onRsvp,
   isHost,
   isGoing,
 } : PullupDetailsFormProps) => {
+  const [showDeleteModal, setShowDeleteModal] = useState(false)
+  const currentUser = useSelector((state: any) => state.user.currentUser)
 
   if (!pullup) return <div className="pullup-details-container">Loading...</div>;
 
@@ -35,24 +46,39 @@ const PullupDetailsForm = ({
   const locationString = formatLocationLabel(pullup.location);
   const showMap = hasCoordinates(pullup.location);
 
-  // Filter attendees: host sees all, others see only RSVP'd
-  const displayAttendees = isHost
-    ? pullup.invitees
-    : pullup.invitees?.filter((i : any) => i.rsvp);
+  const canInvitePlusOne = !isHost && pullup?.invitees?.some(
+    (invitee: any) => {
+      const isCurrentUser = String(invitee.inviteeId?._id ?? invitee.inviteeId) === String(currentUser._id)
+      const isDirectInvite = !invitee.extendedBy
 
+      return isCurrentUser && isDirectInvite 
+  })
+
+  const handleDeleteConfirm = () => {
+    onDelete()
+    setShowDeleteModal(false)
+  }
 
   return (
-    <div className="pullup-details-container">
+    <div className="pullup-details-container pullupDrawerContent">
       <div className="pullup-header">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <div className='pullup-title-row'>
           <h1 className='pullup-title'>{pullup.title || "Untitled Pullup"}</h1>
           {isHost && (
-            <button className="edit-button-icon" onClick={onEdit} aria-label="Edit Event">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="grey" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-              </svg>
-            </button>
+            <div className='hostActions'>
+              <Tooltip title='Edit pullup'>
+                <button onClick={onEdit} aria-label="Edit Event">
+                  <img src={editIcon}/>
+                </button>
+              </Tooltip>
+
+              <Tooltip title='Delete pullup'>
+                <button onClick={() => setShowDeleteModal(true)} aria-label="Delete Event">
+                  <img src={trashIcon}/>
+                </button>
+              </Tooltip>
+
+            </div>
           )}
         </div>
         <p>Hosted by {pullup.creator?.name || "Unknown"}</p>
@@ -61,7 +87,7 @@ const PullupDetailsForm = ({
       <div className="pullup-section attendees-section">
         <h2>Attendees</h2>
         <div className="attendees-grid">
-          {displayAttendees && displayAttendees.map((inviteeObj : any, index: number) => {
+          {pullup.invitees?.map((inviteeObj : any, index: number) => {
             const user = inviteeObj.inviteeId;
             if (!user) return null;
             return (
@@ -120,18 +146,37 @@ const PullupDetailsForm = ({
       </div>
     )}
 
-    {!isHost && (
-      <div className="button-row">
-        <RsvpButton
-          isGoing={isGoing}
-          onChange={onRsvp}
-        />
-
+    <div className="button-row">
+      <RsvpButton
+        isGoing={isGoing}
+        onChange={onRsvp}
+      />
+      {canInvitePlusOne && (
+        <div className='inviteActions'>
         <InviteModal />
         <InviteButton pullup={pullup} onInvite={onInvite} isGoing={isGoing}/>
+        </div>
+      )}
+    </div>
+
+    <AppModal
+      isOpen={showDeleteModal}
+      onClose={() => setShowDeleteModal(false)}
+      title='Delete Pullup'
+    >
+      <div className='confirmationBody'>
+        <p className='confirmationMsg'>
+          Are you sure you want to delete this pullup? This action cannot be undone.
+        </p>
+
+        <div className='formActions'>
+          <Button className='deleteButton' variant='contained' onClick={handleDeleteConfirm}>Remove</Button>
+          <Button variant='outlined' onClick={() => setShowDeleteModal(false)}>Back</Button>
+        </div>
       </div>
-    )}
-  </div>
+    </AppModal>
+
+    </div>
   );
 };
 

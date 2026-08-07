@@ -1,5 +1,5 @@
-import { useRef, useEffect } from 'react';
-import {MAX_FILE_SIZE, ALLOWED_MIME_TYPES, uploadPhoto} from '../../utils/album/Photo';
+import { useRef } from 'react';
+import {MAX_FILE_SIZE, ALLOWED_MIME_TYPES, uploadPhoto} from '../../utils/album/photoUtils';
 import { useToast } from '../toast/ToastProvider.js';
 
 import '../Button.css';
@@ -8,25 +8,13 @@ import '../../pages/AlbumPage.css';
 interface UploadPhotoButtonProps {
     pullupId: string;
     creator: string;
+    disabled: boolean;
+    onSuccess: () => void;
 }
 
-export default function UploadPhotoButton({pullupId, creator} : UploadPhotoButtonProps) {
+export default function UploadPhotoButton({pullupId, creator, disabled, onSuccess} : UploadPhotoButtonProps) {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const {showToast} = useToast();
-
-    useEffect(() => {
-        const uploadSuccess = sessionStorage.getItem('photo_upload_success');
-        
-        if (uploadSuccess === 'true') {
-            showToast({
-                message: 'Photo was successfully uploaded to the shared album!',
-                variant: 'success',
-                autoDismiss: true,
-            });
-
-            sessionStorage.removeItem('photo_upload_success');
-        }
-    }, []);
 
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const files = e.target.files;
@@ -51,8 +39,12 @@ export default function UploadPhotoButton({pullupId, creator} : UploadPhotoButto
 
         try {
             await uploadPhoto(file, pullupId, creator);
-            sessionStorage.setItem('photo_upload_success', 'true');
-            window.location.reload();
+            onSuccess();
+            showToast({
+                message: 'Photo was successfully uploaded to the shared album!',
+                variant: 'success',
+                autoDismiss: true,
+            });
         } catch (e) {
             showToast({
                 message: 'Failed to upload photo to the shared album. Please try again later!',
@@ -65,6 +57,11 @@ export default function UploadPhotoButton({pullupId, creator} : UploadPhotoButto
     const onClickHandler = () => {
         fileInputRef.current?.click();
     }
+
+    const getTooltipString = () => {
+        const disableTooltip = "Max capacity has been reached for this shared album. To upload a new photo, delete a photo to make room!";
+        return disabled ? disableTooltip : "";
+    }
     
     return (
         <>
@@ -75,7 +72,15 @@ export default function UploadPhotoButton({pullupId, creator} : UploadPhotoButto
                 onChange={handleFileChange}
                 ref={fileInputRef}
             />
-            <button className='smallBtn uploadButton' type="button" onClick={onClickHandler}>Upload Photo</button>
+            <button 
+                className='smallBtn uploadButton' 
+                type="button" 
+                onClick={onClickHandler} 
+                disabled={disabled}
+                title={getTooltipString()}
+            >
+                Upload Photo
+            </button>
         </>
     )
 }

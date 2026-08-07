@@ -1,12 +1,35 @@
-import { memo } from 'react'
-import { updateUserRsvp } from '../../redux/rsvp/rsvpActions'
-import RsvpButton from './RsvpButton'
+import { memo, useEffect, useState } from 'react'
+import { useToast } from '../toast/ToastProvider'
+import { handleRsvpChange } from './rsvpHandler'
 
-import placeholder from '../../assets/placeholder.png'  // TODO: replace with actual images
+import RsvpButton from './RsvpButton'
+import { fetchPullupCoverPhoto } from '../../api/photo'
+
+import photoAction from '../../assets/photoAction.png'
+
 import AttendeeIcons from './AttendeeIcons'
+import HostIcon from '../../assets/icons/host.svg'
 
 import './PullupCard.css'
 import '../Button.css'
+
+function formatDisplayTime(time: string) {
+  if (!time) return ''
+
+  const [hours, minutes] = time.split(":").map(Number)
+
+  if (Number.isNaN(hours) || Number.isNaN(minutes)) {
+    return time
+  }
+
+  const date = new Date()
+  date.setHours(hours, minutes)
+
+  return date.toLocaleTimeString('en-US', {
+    hour: 'numeric',
+    minute: '2-digit'
+  })
+}
 
 interface PullupCardProps {
   id: string;
@@ -36,8 +59,23 @@ function PullupCard({
   onClick,
 } : PullupCardProps) {
 
+  const { showToast } = useToast()
+
+  const [coverPhoto, setCoverPhoto] = useState(photoAction);
+
+  const formattedTime = formatDisplayTime(time)
+
+  useEffect(() => {
+    fetchPullupCoverPhoto(id, setCoverPhoto);
+  }, []);
+
   const handleCardClick = () => {
     onClick?.(id)
+  }
+
+  const handleRsvp = async (nextRsvpd: boolean) => {
+    await handleRsvpChange(userId, id, nextRsvpd)
+    onRsvpChange?.(id, nextRsvpd)
   }
 
   return (
@@ -53,29 +91,31 @@ function PullupCard({
       role={onClick ? 'button' : undefined}
       tabIndex={onClick ? 0 : undefined}
     >
-      <img className="pullupImg" src={placeholder} alt="" />
+      <img className="pullupImg" src={coverPhoto} crossOrigin='anonymous'/>
 
       <div className="pullupDetails">
-        <h2 className='pullupTitle'>{title}</h2>
+        <div className='cardHeader'>
+          <h2 className='pullupTitle'>{title}</h2>
+
+          {isHost && (
+            <img className='hostIcon' src={HostIcon}/>
+          )}
+        </div>
+        
         <p className='pullupLocation'>{locationLabel}</p>
-        <p>{date}  •  {time}</p>
+        <p>{date}  •  {formattedTime}</p>
 
         <div className="attendees">
           <AttendeeIcons attendees={attendees} />
         </div>
       </div>
 
-      {!isHost && (
-        <div className="attendeeStatus">
-          <RsvpButton
-            isGoing={hasRsvpd}
-            onChange={async (nextRsvpd) => {
-              await updateUserRsvp(userId, id, nextRsvpd ? 'accept' : 'reject')
-              onRsvpChange?.(id, nextRsvpd)
-            }}
-          />
-        </div>
-      )}
+      <div className="attendeeStatus">
+        <RsvpButton
+          isGoing={hasRsvpd}
+          onChange={handleRsvp}
+        />
+      </div>
     </div>
   )
 }

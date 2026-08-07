@@ -3,6 +3,7 @@ import { DatePicker } from '@mui/x-date-pickers/DatePicker'
 import { TimePicker } from '@mui/x-date-pickers/TimePicker'
 import { formatForDateInput, formatForTimeInput, type FieldErrors, } from '../../lib/validatePullupForm'
 import type { PullupFormData } from '../../types/PullupFormData'
+import { Tooltip } from '@mui/material'
 
 import dayjs from 'dayjs'
 import Box from '@mui/material/Box'
@@ -20,11 +21,14 @@ import clockIcon from '../../assets/icons/clock.svg'
 interface PullupEditorProps {
   formData: PullupFormData;
   setFormData: React.Dispatch<React.SetStateAction<PullupFormData>>;
-
   friends: any[];
   fieldErrors: FieldErrors;
+  hasPlusOnes?: boolean;
   onEditInvitees: () => void;
   isSubmitting: boolean;
+  cleanInvitees?: (ids: string[]) => string[];
+  isEditing?: boolean;
+  onInviteeChange?: (ids: string[]) => void;
 }
 
 function PullupEditor({
@@ -32,8 +36,12 @@ function PullupEditor({
   setFormData,
   friends,
   fieldErrors,
+  hasPlusOnes,
   onEditInvitees,
-  isSubmitting
+  isSubmitting,
+  cleanInvitees,
+  isEditing = false,
+  onInviteeChange,
 } : PullupEditorProps) {
 
   const CustomCalendarIcon = () => (
@@ -45,9 +53,20 @@ function PullupEditor({
   )
   
   const dateTimeError = fieldErrors.dateTime || fieldErrors.date || fieldErrors.time
-  const selectedDate = formData.date ? dayjs(formData.date) : null
+  const selectedDate = (formData.date && dayjs(formData.date).isValid()) ? dayjs(formData.date) : null
   const selectedTime = (formData.date && formData.time) ? dayjs(`${formData.date}T${formData.time}`) : null
   const isSelectedDateToday = selectedDate?.isSame(dayjs(), 'day') ?? false
+
+  const handleChange = (ids: string[]) => {
+    const cleanedIds = cleanInvitees ? cleanInvitees(ids) : ids
+
+    setFormData((prev) => ({
+      ...prev,
+      inviteeIds: cleanedIds,
+    }))
+
+    onInviteeChange?.(cleanedIds)
+  }
 
   return (
     <>
@@ -86,6 +105,11 @@ function PullupEditor({
           multiline
           minRows={3}
           maxRows={3}
+          slotProps={{
+            htmlInput: {
+              maxLength: 500
+            }
+          }}
           fullWidth
         />
       </div>
@@ -111,13 +135,13 @@ function PullupEditor({
         <div className='pullupField pullupDate'>
           <h2>Date *</h2>
           <DatePicker
-            // value={date ? dayjs(date) : null}
             value={selectedDate}
             onChange={(newValue) =>
-              // setDate(newValue ? formatForDateInput(newValue.toDate()) : '')
               setFormData((prev) => ({
                 ...prev,
-                date: newValue ? formatForDateInput(newValue.toDate()) : '',
+                date: newValue?.isValid() ? formatForDateInput(newValue.toDate()) : '',
+                // Clear time if date is cleared
+                time: newValue?.isValid() ? prev.time : '',
               }))
             }
             disabled={isSubmitting}
@@ -141,13 +165,13 @@ function PullupEditor({
           <TimePicker
             value={selectedTime?.isValid() ? selectedTime : null}
             onChange={(newValue) =>
-              // setTime(newValue ? formatForTimeInput(newValue.toDate()) : '')
               setFormData((prev) => ({
                 ...prev,
-                time: newValue ? formatForTimeInput(newValue.toDate()) : '',
+                time: newValue?.isValid() ? formatForTimeInput(newValue.toDate()) : '',
               }))
             }
-            ampm={false}
+            ampm={true}
+            ampmInClock={true}
             minTime={isSelectedDateToday ? dayjs().startOf('minute') : undefined}
             slots={{ openPickerIcon: CustomClockIcon }}
             slotProps={{
@@ -162,52 +186,58 @@ function PullupEditor({
             }}
           />
         </div>
-      </Box>
 
-      {dateTimeError && (
-        <Typography variant="body2" color="error" className="createDateTimeMessage">
-          {dateTimeError}
-        </Typography>
-      )}
+        <div className='createDateTimeMessageContainer'>
+          <Typography variant="body2" color="error"
+            className="createDateTimeMessage"
+            sx={{ visibility: dateTimeError ? 'visible' : 'hidden' }}
+          >
+            {dateTimeError} 
+          </Typography>
+        </div>
+      </Box>
 
       <Box className="createAttendeesRow">
         <Box className="inviteesSelection pullupField">
           <h2>Invitees *</h2>
+          {isEditing && (
+            <p className='editingNote'>Removing an invitee will remove their plus-one as well</p>
+          )}
           <InviteePreview
             friends={friends}
             selectedIds={formData.inviteeIds}
-            onChange={(ids) => 
-              setFormData((prev) => ({
-                ...prev,
-                inviteeIds: ids,
-              }))
-            }
+            onChange={handleChange}
             error={fieldErrors.invitees}
-            // onAddClick={() => setStep('invitees')}
             onAddClick={onEditInvitees}
           />
         </Box>
 
-        <Box className="createPlusOneField pullupField">
+        <Box className={`createPlusOneField pullupField ${hasPlusOnes ? ' disabled-field' : ''}`}>
           <h2>Allow plus-one</h2>
+
+          <Tooltip
+            title={hasPlusOnes ? "Cannot edit this field because someone has already invited a plus-one" : ""}
+          >
           <FormControlLabel
             control={
               <Checkbox
                 id="pullup-plus-one"
                 checked={formData.plusOneAllowed}
-                onChange={(event) => //setPlusOneAllowed(event.target.checked)
+                onChange={(event) =>
                   setFormData((prev) => ({
                     ...prev,
                     plusOneAllowed: event.target.checked,
                   }))
                 }
-                disabled={isSubmitting}
+                disabled={isSubmitting || hasPlusOnes}
                 sx={{ p: 0 }}
               />
             }
             label=""
             sx={{ m: 0 }}
           />
+          </Tooltip>
+
         </Box>
       </Box>
     </>

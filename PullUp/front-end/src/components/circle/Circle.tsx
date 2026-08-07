@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useModal } from '../modal/ModalContext.js'
+import { useSelector } from 'react-redux'
 
-import Popover from '@mui/material/Popover'
+import Popper from '@mui/material/Popper'
 import Box from '@mui/material/Box'
 import List from '@mui/material/List'
 import ListItem from '@mui/material/ListItem'
@@ -15,21 +16,30 @@ import './Circle.css'
 interface CircleProps {
     name: string;
     id: string;
-    members: any[];
     img?: string; // TODO: Update when caller passes in img prop
 }
 
-const Circle = ({ id, name, img, members }: CircleProps) => {
+const Circle = ({ id, name, img }: CircleProps) => {
     const { openModal } = useModal()
     const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null)
+    const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+    const circle = useSelector((state: any) =>
+        state.user.currentUser.socialCircles.find((c: any) => c._id === id)
+    )
+    const members = circle?.members ?? []
     const membersOpen = Boolean(anchorEl)
 
     const handleMouseEnter = (event: React.MouseEvent<HTMLElement>) => {
+        if (closeTimer.current) clearTimeout(closeTimer.current)
         setAnchorEl(event.currentTarget)
     }
 
     const handleMouseLeave = () => {
-        setAnchorEl(null)
+        closeTimer.current = setTimeout(() => setAnchorEl(null), 100)
+    }
+
+    const keepPreviewOpen = () => {
+        if (closeTimer.current) clearTimeout(closeTimer.current)
     }
 
     const handleDeleteClick = (event: React.MouseEvent) => {
@@ -62,32 +72,34 @@ const Circle = ({ id, name, img, members }: CircleProps) => {
                 <h2 className='circleName'>{name}</h2>
             </div>
 
-            <Popover
+            <Popper
                 open={membersOpen}
                 anchorEl={anchorEl}
-                onClose={handleMouseLeave}
-                anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-                transformOrigin={{ vertical: 'top', horizontal: 'center' }}
-                sx={{ pointerEvents: 'none' }}
-                slotProps={{
-                    paper: {
-                        onMouseEnter: () => setAnchorEl(anchorEl),
-                        onMouseLeave: handleMouseLeave,
-                        sx: { pointerEvents: 'auto' },
-                    },
-                }}
-                disableRestoreFocus
+                placement="bottom"
+                sx={{ zIndex: (theme) => theme.zIndex.tooltip }}
             >
-                <Box sx={{ width: 220, maxHeight: 240, overflowY: 'auto' }}>
+                <Box
+                    onMouseEnter={keepPreviewOpen}
+                    onMouseLeave={handleMouseLeave}
+                    sx={{
+                        width: 220,
+                        maxHeight: 240,
+                        mt: 1,
+                        overflowY: 'auto',
+                        bgcolor: 'background.paper',
+                        borderRadius: 1,
+                        boxShadow: 4,
+                    }}
+                >
                     <List dense>
-                        {members.map((member) => (
+                        {members.map((member: any) => (
                             <ListItem key={String(member._id)}>
                                 <ListItemText primary={member.name} />
                             </ListItem>
                         ))}
                     </List>
                 </Box>
-            </Popover>
+            </Popper>
         </>
     )
 }

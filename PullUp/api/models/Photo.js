@@ -36,6 +36,10 @@ const photoSchema = new Schema(
             required: true,
             ref: "Pullup"
         },
+        dateTaken: {
+            type: Schema.Types.Date,
+            required: true
+        }
     },
     {
         _id: true,

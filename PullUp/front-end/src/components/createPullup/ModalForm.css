@@ -40,6 +40,14 @@
   border-radius: 10px;
 }
 
+.editingNote {
+  color: var(--error);
+  padding-bottom: 6px;
+  font-family: sans-serif;
+  font-style: italic;
+  font-weight: 500;
+}
+
 /* Delete button styling */
 .formActions .deleteButton {
   background-color: #cc0000 !important;
@@ -75,7 +83,7 @@
 
 .createWhenWhereRow {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 170px 120px;
+  grid-template-columns: minmax(0, 1fr) 155px 140px;
   gap: 16px;
   align-items: start;
 }
@@ -89,7 +97,8 @@
   padding-right: 0px;
 }
 
-.createDateTimeMessage {
+.createDateTimeMessageContainer {
+  height: 20px;
   margin-top: -8px;
 }
 
@@ -110,6 +119,10 @@
 .createPlusOneField .MuiCheckbox-root svg {
   transform: scale(1.2);
   color: var(--text-secondary);
+}
+
+.disabled-field .MuiCheckbox-root  svg {
+  opacity: 0.45;
 }
 
 

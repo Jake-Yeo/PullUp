@@ -39,7 +39,7 @@ describe('Pullups API', () => {
             .send({ ...validPullupBody, pullupDate: '2020-01-01T18:00:00.000Z' })
             .expect(400);
 
-        expect(res.body.error).to.equal('Date and time cannot be in the past.');
+        expect(res.body.error).to.equal('Date and time cannot be in the past');
     });
 
     it('POST /pullups rejects profane title', async () => {

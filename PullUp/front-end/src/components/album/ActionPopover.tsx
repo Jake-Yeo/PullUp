@@ -1,5 +1,5 @@
 import { Box } from '@mui/material'
-import { REACTIONS, type Reaction, type ReactionId } from './reaction.ts'
+import { REACTIONS, type Reaction, type ReactionId } from './ReactionTypes.ts'
 
 import downloadIcon from '../../assets/icons/download.svg'
 import trashIcon from '../../assets/icons/trash.svg'

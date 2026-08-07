@@ -2,7 +2,7 @@ import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import TextField from '@mui/material/TextField'
 import { styled } from '@mui/material/styles'
-import { useAuth0 } from '@auth0/auth0-react'
+import { useAuth } from '../auth/AuthContext'
 
 import { useState, useEffect } from 'react'
 import { useSelector } from 'react-redux'
@@ -28,7 +28,7 @@ const LogoutButton = styled(Button)(({ theme }) => ({
 import './ProfilePage.css'
 
 function ProfilePage() {
-  const { logout } = useAuth0()
+  const { logout } = useAuth()
   const { showToast } = useToast()
 
   const reduxUser = useSelector((state: any) => state.user?.currentUser);
@@ -54,15 +54,6 @@ function ProfilePage() {
   const handleSave = async (event: React.SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault()
 
-    if (!reduxUser?._id) {
-      showToast({
-        message: 'Unable to update profile: User ID is missing.',
-        variant: 'error',
-        autoDismiss: false,
-      })
-      return;
-    }
-
     setIsSubmitting(true)
 
     try {
@@ -77,7 +68,7 @@ function ProfilePage() {
       showToast({
         message: 'Something went wrong while updating your profile.',
         variant: 'error',
-        autoDismiss: false,
+        autoDismiss: true,
       })
     } finally {
       setIsSubmitting(false)
@@ -94,11 +85,11 @@ function ProfilePage() {
 
       <div className='profileHeader'>
         <div className="friendCardAvatar friendCardAvatarDefault profilePicture">
-          {displayName ? displayName.charAt(0) : '?'}
+          {reduxUser?.name?.charAt(0) || ""}
         </div>
 
         <div className='userDetails'>
-          <h1>{displayName}</h1>
+          <h1>{reduxUser.name}</h1>
           <h2>{reduxUser?.friends?.length || 0} friends</h2>
         </div>
       </div>
@@ -113,8 +104,8 @@ function ProfilePage() {
           fullWidth
           slotProps={{
             htmlInput: {
-              pattern: "(?!\\s+$)[a-zA-Z\\s.']+",
-              title: "Name can only contain alphanumeric characters, and periods",
+              pattern: "(?!\\s+$)[a-zA-Z\\s.']{1,50}$",
+              title: "Name can only contain alphanumeric characters, and periods; 50 characters max",
               required: true
             }
           }}
@@ -131,8 +122,8 @@ function ProfilePage() {
           fullWidth
           slotProps={{
             htmlInput: {
-              pattern: `[a-zA-Z0-9\\._\\-]+`,
-              title: "Username can only contain alphanumeric characters, hyphens, underscore, and periods",
+              pattern: `[a-zA-Z0-9\\._\\-]{1,50}$`,
+              title: "Username can only contain alphanumeric characters, hyphens, underscore, and periods; 50 characters max",
               required: true
             }
           }}

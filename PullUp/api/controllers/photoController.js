@@ -2,13 +2,14 @@
 import mongoose from "mongoose";
 import { storageService } from "../services/s3StorageService.js";
 import {Photo} from "../models/Photo.js";
+import { DOWNLOAD_SECONDS_TO_LIVE } from "../constants/photo.js";
 
 /**
  * Get a presigned URL for a photo by ID
  */
 export const getPhoto = async (req, res) => {
   try {
-    const ttl = 300;
+    const ttl = DOWNLOAD_SECONDS_TO_LIVE;
     const photo = req.photo;
 
     if (!photo) {
@@ -20,7 +21,8 @@ export const getPhoto = async (req, res) => {
     return res.status(200).json({
       creator: photo.creator,
       presignedUrl,
-      reactions: photo.reactions
+      reactions: photo.reactions,
+      dateTaken: photo.dateTaken
     });
   } catch (error) {
     return res.status(500).json({ error: error.message });
@@ -35,6 +37,8 @@ export const deletePhoto = async (req, res) => {
     const photo = req.photo;
 
     await storageService.deleteFile(photo.fileKey);
+    photo.pullup.photos.pull(photo._id);
+    await photo.pullup.save();
     await photo.deleteOne();
 
     return res.status(200).json({ message: "Photo deleted successfully" });

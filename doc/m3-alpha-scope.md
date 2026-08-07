@@ -2,6 +2,7 @@
 
 **Team 10 · CPSC 455 · Milestone 3 (Alpha Release)**  
 **Branch:** `Milestone3`  
+**Status:** Historical — superseded by [M4 scope](./m4-scope.md)  
 **Related:** [README](../README.md) · [Test plan](./test-plan.md) · [M1 proposal](./team-10-proposal.md) · [Technical design](./technical-design.md) · [M2 MVP scope](./m2-mvp-scope.md)
 
 This document is the source of truth for **what M3 includes** relative to the M1 design and M2 MVP. M3 expects most core functionality working, external services integrated, Docker-only TA deploy, Mocha/Chai API tests, and bugs filed as GitHub Issues.
@@ -28,7 +29,7 @@ This document is the source of truth for **what M3 includes** relative to the M1
 | **Auth0** | Login / JWT for API | Integrated (SPA + API `validateToken`) |
 | **Google Maps / Places (New)** | Map page, location picker | Integrated (`VITE_GOOGLE_MAPS_API_KEY`) |
 | **MongoDB** | Primary data store | Integrated via Docker Compose |
-| **AWS S3** | Photo storage (presigned) | Shared album view per pullup, photo upload, download, and deletion. Also photo reactions |
+| **AWS S3** | Photo storage (presigned) | Integrated — shared album per pullup: upload/view/download/delete/react |
 
 ---
 
@@ -44,7 +45,7 @@ This document is the source of truth for **what M3 includes** relative to the M1
 | Friends management | Non-trivial | **Working** | Send / accept / reject / remove |
 | Map view of events | Non-trivial | **Working** | `/map` with date filters; real user RSVPs |
 | Auth0 login | Non-trivial | **Working** | Auth page, protected routes, Bearer tokens |
-| Pullup delete | Standard (CRUD) | **Partial** | API yes; no UI delete control |
+| Pullup delete | Standard (CRUD) | **Partial** at M3 | API yes; UI delete control shipped in M4 |
 | Shared album / photos | Non-trivial | **Working** | Dashboard cards → `/album/:id`; upload/view/download/delete/react via S3 |
 
 ---
@@ -105,7 +106,7 @@ Mock friend/circle fixtures remain only behind `isMockApiEnabled()` for local mo
 7. **Map** — open `/map`; confirm upcoming pullups with locations plot (needs Maps API key)  
 8. **Shared album** — Home → album card → upload JPEG/PNG; view / download / delete / react  
 9. **Profile** — open Profile; logout  
-10. **Automated tests** — `cd PullUp/api && npm install && npm test` (21 passing; see [test-plan.md](./test-plan.md))
+10. **Automated tests** — `cd PullUp/api && npm install && npm test` (21 passing at M3; 69 as of M4 — see [test-plan.md](./test-plan.md))
 
 ---
 

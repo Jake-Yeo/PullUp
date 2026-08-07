@@ -3,10 +3,6 @@ import './AttendeeIcons.css'
 
 const MAX_VISIBLE_ATTENDEES = 3
 
-/** TODO: Update this interface since this matches the mock data. This is not what attendees returned from the backend.
- * The other option is to update the backend api so that it DOES have this structure OR keep the backend api as is but 
- * use map function transform each element in backend response for invitees to match Attendee interface. Use your discretion.
-*/
 interface Attendee {
   id: string;
   hasRsvpd: boolean;
@@ -18,12 +14,15 @@ interface AttendeeIconProps {
 }
 
 function AttendeeIcons({ attendees = [] }: AttendeeIconProps) {
-  if (attendees.length === 0) {
+  // Filter out users who haven't RSVP'd for host's pullup
+  const rsvpdAttendees = attendees.filter(attendee => attendee.hasRsvpd)
+
+  if (rsvpdAttendees.length === 0) {
     return null
   }
 
-  const visibleAttendees = attendees.slice(0, MAX_VISIBLE_ATTENDEES)
-  const overflowCount = attendees.length - visibleAttendees.length
+  const visibleAttendees = rsvpdAttendees.slice(0, MAX_VISIBLE_ATTENDEES)
+  const overflowCount = rsvpdAttendees.length - visibleAttendees.length
 
   return (
     <div className="attendeeIcons">

@@ -9,6 +9,7 @@ import { useEffect, useMemo } from 'react'
 import { useState } from 'react'
 import { useSelector } from 'react-redux'
 import { useToast } from '../toast/ToastProvider'
+import { useModal, MODALS } from '../modal/ModalContext'
 
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -44,6 +45,8 @@ interface CreatePullupFormProps {
 
 function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
   const { showToast } = useToast()
+  const { openModal } = useModal()
+
   const [formData, setFormData] = useState<PullupFormData>({
     title: '',
     date: '',
@@ -70,6 +73,12 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
     () => (isMockApiEnabled() ? MOCK_SOCIAL_CIRCLES : normalizeSocialCircles(rawCircles)),
     [rawCircles],
   )
+
+  const requiredFieldsFilled =
+    Boolean(formData.title) &&
+    Boolean(formData.date) &&
+    Boolean(formData.time) &&
+    formData.inviteeIds.length > 0
 
   useEffect(() => {
     if (isMockApiEnabled() || !userId) return
@@ -115,7 +124,7 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
     setIsSubmitting(true)
 
     try {
-      await createPullup({
+      const createdPullup = await createPullup({
         title: formData.title,
         dateTime: validation.dateTime,
         location: formData.location,
@@ -124,13 +133,19 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
         inviteeIds: formData.inviteeIds,
         creatorId: userId,
       })
-
+      
       onSuccess?.()
+
       showToast({
         message: 'Pullup created successfully.',
         variant: 'success',
         autoDismiss: true,
       })
+
+      openModal(MODALS.PULLUP_DETAILS, {
+        pullupId: createdPullup.id,
+      })
+
     } catch (error : any) {
       if (error instanceof CreatePullupError && error.field) {
         setFieldErrors({ [error.field]: error.message })
@@ -138,9 +153,9 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
       }
 
       showToast({
-        message: error.message ?? 'Something went wrong while creating the pullup.',
+        message: 'Something went wrong while creating the pullup.',
         variant: 'error',
-        autoDismiss: false,
+        autoDismiss: true,
       })
     } finally {
       setIsSubmitting(false)
@@ -179,7 +194,7 @@ function CreatePullupForm({ onCancel, onSuccess } : CreatePullupFormProps) {
           <Button
             type="submit"
             variant="contained"
-            disabled={isSubmitting}  // TODO: disable button until all required fields are filled
+            disabled={isSubmitting || !requiredFieldsFilled}
             fullWidth
           >
             {isSubmitting ? 'Creating…' : 'Create'}

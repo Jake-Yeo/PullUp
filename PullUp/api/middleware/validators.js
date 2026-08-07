@@ -4,6 +4,7 @@ import { Photo } from '../models/Photo.js';
 import { storageService } from '../services/s3StorageService.js';
 import User from '../models/User.js';
 import { auth } from 'express-oauth2-jwt-bearer';
+import { ALBUM_MAX_CAPACITY } from '../constants/photo.js';
 
 /**
  * Middleware to validate user_id parameter
@@ -91,10 +92,21 @@ export const validatePullupExists = async (req, res, next) => {
 }
 
 /**
+ * Middleware to validate that there is still space in a pullup for photo
+ * Requires: validatePullupExists called before
+ */
+export const validateCapacityForPhotoUpload = async (req, res, next) => {
+    if (req.pullup.photos.length === ALBUM_MAX_CAPACITY) {
+        return res.status(400).json({error: "Album max capacity has been reached"});
+    }
+    next();
+}
+
+/**
  * Middleware to validate existence and validity of POST request body for /pullups/:pullup_id/photos endpoint
  */
 export const validateUploadPhotoBody = async (req, res, next) => {
-    const { mimeType, creator, fileSize } = req.body;
+    const { mimeType, creator, fileSize, dateTaken } = req.body;
 
     if (!mimeType) {
         return res.status(404).json({ error: "Missing mimeType" });
@@ -102,15 +114,19 @@ export const validateUploadPhotoBody = async (req, res, next) => {
         return res.status(404).json({ error: "Missing creator" });
     } else if (!fileSize) {
         return res.status(404).json({ error: "Missing fileSize" });
+    } else if (!dateTaken) {
+        return res.status(404).json({error: "Missing dateTaken"});
     }
 
     if (!storageService.allowedMimeTypes.includes(mimeType)) {
         return res.status(415).json({ error: `Allowed values must be one of: ${storageService.allowedMimeTypes.toString()}`});
     } else if (!mongoose.Types.ObjectId.isValid(creator)) {
         return res.status(400).json({ error: "Invalid format for ID of creator" });
-    } else if (fileSize > storageService.maxFileSize) {
-        return res.status(400).json({ error: `File size exceeds maximum allowed size of: ${storageService.maxFileSize} bytes` });
-    }
+    } else if ((fileSize < storageService.minFileSize ) || (fileSize > storageService.maxFileSize) || !Number.isInteger(fileSize)) {
+        return res.status(400).json({ error: `File size must be an integer within ${storageService.minFileSize} to ${storageService.maxFileSize} bytes` });
+    } else if (Number.isNaN(Date.parse(dateTaken))) {
+        return res.status(400).json({ error: `Invalid format for dateTaken` });
+    } 
     
     next();
 }
@@ -133,7 +149,7 @@ export const validatePhotoId = (req, res, next) => {
  * If the photo referenced by photo_id exists, pass along to next middleware function. Otherwise, return 404 not found
  */
 export const validatePhotoExists = async (req, res, next) => {
-    const photo = await Photo.findById(req.params.photo_id).populate('pullup', 'creator');
+    const photo = await Photo.findById(req.params.photo_id).populate('pullup', 'creator photos');
     if (!photo) {
         return res.status(404).json({ error: "Photo not found" });
     } else {
@@ -275,6 +291,13 @@ const DEFAULT_TEST_AUTH_ID = 'auth0|6a50a6f0ca7024dab33e7fda';
 export const validateToken = (req, res, next) => {
     if (process.env.NODE_ENV === 'test') {
         const sub = req.headers['x-test-auth-id'] || DEFAULT_TEST_AUTH_ID;
+        req.auth = { payload: { sub } };
+        req.authId = sub;
+        return next();
+    }
+
+    if (req.oidc?.isAuthenticated()) {
+        const sub = req.oidc.user?.sub;
         req.auth = { payload: { sub } };
         req.authId = sub;
         return next();

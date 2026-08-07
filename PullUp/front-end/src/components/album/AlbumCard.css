@@ -4,17 +4,43 @@
   border: var(--item-border);
   overflow: hidden;
   cursor: pointer;
+
+  /* TODO: remove when timeRemaining is brought back */
+  padding-bottom: 8px;
 }
 
 .albumImg {
   width: 102%;
   aspect-ratio: 1 / 0.55;
+
+  object-fit: cover;
+  object-position: center;
+
   border-bottom-left-radius: 16px;
   border-bottom-right-radius: 16px;
   border-left: var(--item-border);
   border-right: var(--item-border);
   border-bottom: var(--item-border);
   transform: translateX(-2px);
+}
+
+.albumCard h2 {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 0;
+}
+
+.albumCardHeader {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.albumHostIcon {
+  position: relative;
+  top: -2px;
+  width: 14px;
 }
 
 .albumDetails {
@@ -28,4 +54,12 @@
   font-style: italic;
   font-weight: 500;
   line-height: 12px;
+}
+
+@media (max-width: 600px) {
+  .albumHostIcon {
+    width: 12px;
+    position: relative;
+    top: -1px;
+  }
 }

@@ -1,38 +1,27 @@
-import { useState , useEffect} from 'react'
-import type { Reaction } from './reaction.ts'
+import { useState } from 'react'
+import type { Reaction, ReactionId } from './ReactionTypes.ts'
 import ActionPopover from './ActionPopover'
 import Reactions from './Reactions'
-import { type Reaction as RawReaction } from '../../api/photo.ts'
+import { type Reaction as RawReaction, type UpdateReactionPayload } from '../../api/photo.ts'
 import { useToast } from '../toast/ToastProvider.tsx'
 import { useModal } from '../modal/ModalContext.js'
 import { useSelector } from 'react-redux'
 
 import './PhotoCard.css'
 import Photo from '../../utils/album/Photo.ts'
-import { getPhoto } from '../../api/photo.ts'
 
 interface PhotoCardProps {
   photo: Photo;
   isHost: boolean;
+  onSuccess: () => void;
+  onClick: () => void;
 }
 
-function PhotoCard({photo, isHost} : PhotoCardProps) {
+function PhotoCard({photo, isHost, onSuccess, onClick} : PhotoCardProps) {
   const [showActions, setShowActions] = useState(false)
-  const [imageSrc, setImageSrc] = useState<string>(photo.src);
   const { showToast } = useToast();
   const { openModal } = useModal();
   const { _id: userId} = useSelector((state: any) => state.user.currentUser);
-
-  useEffect(() => {
-    const refreshPresignedUrl = async () => {
-      const {presignedUrl} = await getPhoto(photo.id);
-      photo.src = presignedUrl;
-      setImageSrc(presignedUrl);
-    }
-
-    const refreshInterval = 250 * 1000 // 250 seconds * 1000 (ms / second)
-    setInterval(refreshPresignedUrl, refreshInterval);
-  }, [])
 
   const initalizeReactions = () : Reaction[]=> {
     const fireReactors = new Set<string>();
@@ -55,7 +44,8 @@ function PhotoCard({photo, isHost} : PhotoCardProps) {
     ];
   }
 
-  const [reactions, setReactions] = useState<Reaction[]>(initalizeReactions)
+  const [reactions, setReactions] = useState<Reaction[]>(initalizeReactions);
+
   const handleMouseEnter = () => {
     setShowActions(true)
   }
@@ -64,11 +54,25 @@ function PhotoCard({photo, isHost} : PhotoCardProps) {
     setShowActions(false)
   }
 
-  const handleReactionSelect = async (selectedId: Reaction['id']) => {
+  const handleReactionSelect = async (selectedId: ReactionId) => {
+    const getUpdatePayload = () => {
+      const updatePayload : UpdateReactionPayload = {
+        "action": "add",
+        "reaction": selectedId,
+        "reactor": userId
+      }
+      const targetReaction : Reaction = reactions.find(({id}) => id === selectedId) as Reaction
+      if (targetReaction.reactors.has(userId)) { // un-react
+        updatePayload.action = "remove"
+      } 
+      return updatePayload;
+    }
+    
     const getUpdatedReactions = (current: Reaction[]) => {
       const nextReactions : Reaction[] = [];
       current.forEach(({id, reactors}) => {
-        if (id !== selectedId) {
+        const notTargetReaction = (id !== selectedId);
+        if (notTargetReaction) {
           nextReactions.push({id, reactors})
         } else {
           const newReactors = new Set(reactors);
@@ -83,8 +87,17 @@ function PhotoCard({photo, isHost} : PhotoCardProps) {
     });
       return nextReactions;
     }
-    
-    setReactions(getUpdatedReactions);
+    try {
+      const updatePayload = getUpdatePayload();
+      await photo.updateReaction(updatePayload);
+      setReactions(getUpdatedReactions);
+    } catch (e) {
+      showToast({
+        message: "Could not react to photo. Please try again later!",
+        variant: "error",
+        autoDismiss: true
+      });
+    }
   }
 
   const handleDownload = async () => {
@@ -100,11 +113,7 @@ function PhotoCard({photo, isHost} : PhotoCardProps) {
   }
 
   const handleDeleteClicked = () => {
-    openModal('deletePhoto', {photo})
-  }
-
-  const handlePhotoCardClicked = () => {
-    openModal('viewPhoto', {photo})
+    openModal('deletePhoto', {photo, onSuccess})
   }
 
   const disableDelete : boolean = userId !== photo.creator && !isHost;
@@ -112,7 +121,7 @@ function PhotoCard({photo, isHost} : PhotoCardProps) {
   return (
     <div className='photoCard'>
       <div className='photoContainer' onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>
-        <img className="photoUpload" src={imageSrc} crossOrigin='anonymous' onClick={handlePhotoCardClicked}/>
+        <img className="photoUpload" src={photo.src} crossOrigin='anonymous' onClick={onClick}/>
           <Reactions reactions={reactions}/>
           {showActions && 
           <ActionPopover 

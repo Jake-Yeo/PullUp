@@ -82,6 +82,7 @@ async function mockCreatePullup(payload: CreatePullupPayload) {
 
 async function realCreatePullup(payload: CreatePullupPayload) {
   const response = await fetch(`${API_BASE_URL}/pullups`, {
+    credentials: 'include',
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),

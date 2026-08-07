@@ -5,14 +5,15 @@ interface FriendCardProps {
   img?: string; // TODO: Update when caller passes in img prop
 
   // For invitee picker
+  className?: string;
   isSelected?: boolean;
   onClick?: () => void
 }
 
-const FriendCard = ({ name, img, isSelected = false, onClick } : FriendCardProps) => {
+const FriendCard = ({ name, img, className, isSelected = false, onClick } : FriendCardProps) => {
   return (
     <div
-      className={`friendCard${isSelected ? ' friendCardSelected' : ''}${onClick ? ' friendCardClickable' : ''}`}
+      className={`friendCard${isSelected ? ' friendCardSelected' : ''}${onClick ? ' friendCardClickable' : ''}${className ? ` ${className}` : ''}`}
       onClick={onClick}
     >
       {img 

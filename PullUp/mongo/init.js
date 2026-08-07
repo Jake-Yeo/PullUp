@@ -39,22 +39,22 @@ const image3Id = ObjectId("000000000000000000000003");
 db.users.insertMany([
     {
         _id: user1Id,
-        name: "Alice",
+        name: "David",
         username: "BorderAlice",
         authId: "auth0|6a50a6f0ca7024dab33e7fda",
         email: "alice@example.com",
         age: 25,
-        friends: [user3Id, user5Id, user6Id],
+        friends: [user2Id, user3Id, user5Id, user6Id],
         socialCircles: [
-            { _id: circle1Id, name: "Alice's Run Club", members: [user3Id] },
+            { _id: circle1Id, name: "David's Run Club", members: [user2Id,user3Id] },
             { _id: circle2Id, name: "Study Buddies", members: [user3Id, user5Id] },
             { _id: circle3Id, name: "Weekend Crew", members: [user3Id, user6Id] },
         ],
     },
     { _id: user2Id, authId: "auth0|6a50a77c819f85c20a6efbb2", username: "PainterBob", name: "Bobby", email: "bobby@example.com", age: 28, friends: [], socialCircles: [] },
-    { _id: user3Id, authId: "auth0|6a50a791ca7024dab33e8052", username: "SingerCharlie", name: "Charlie", email: "charlie@example.com", age: 30, friends: [user1Id], socialCircles: [] },
-    { _id: user4Id, authId: "auth0|6a50a7adca7024dab33e8066", username: "HungryJoey", name: "Joey", email: "joey@example.com", age: 34, friends: [], socialCircles: [] },
-    { _id: user5Id, authId: "auth0|6a50a7c1819f85c20a6efbe4", username: "PrincessDiana", name: "Diana", email: "diana@example.com", age: 27, friends: [user1Id], socialCircles: [] },
+    { _id: user3Id, authId: "auth0|6a50a791ca7024dab33e8052", username: "SingerCharlie", name: "Heaton", email: "charlie@example.com", age: 30, friends: [user1Id,user2Id,user4Id,user5Id,user6Id], socialCircles: [] },
+    { _id: user4Id, authId: "auth0|6a50a7adca7024dab33e8066", username: "HungryJoey", name: "Joey", email: "joey@example.com", age: 34, friends: [user3Id], socialCircles: [] },
+    { _id: user5Id, authId: "auth0|6a50a7c1819f85c20a6efbe4", username: "PrincessDiana", name: "Diana", email: "diana@example.com", age: 27, friends: [user1Id,user6Id], socialCircles: [] },
     { _id: user6Id, authId: "auth0|6a50a7daca7024dab33e808c", username: "IvyAvery", name: "Avery", email: "avery@example.com", age: 29, friends: [user1Id], socialCircles: [] },
 ]);
 
@@ -66,7 +66,7 @@ db.friendrequests.insertMany([
 db.pullups.insertMany([{
     _id: pullup1Id,
     title: "Morning Run",
-    pullupDate: new Date("2026-07-09T10:00:00Z"),
+    pullupDate: new Date("2026-09-09T10:00:00Z"),
     allowPlusOnes: true,
     creator: user1Id,
     location: {
@@ -77,9 +77,12 @@ db.pullups.insertMany([{
         placeId: "ChIJdemo-ubc-bookstore",
     },
     invitees: [
-        { inviteeId: user2Id, rsvp: false },
+        // Invitees now only contain who has rsvp'd + the user
+        { inviteeId: user2Id, rsvp: true, extendedBy: user3Id},
+        { inviteeId: user6Id, rsvp: true, extendedBy: user5Id},
         { inviteeId: user1Id, rsvp: false },
-        { inviteeId: user3Id, rsvp: true }
+        { inviteeId: user3Id, rsvp: true },
+        { inviteeId: user5Id, rsvp: true },
     ],
     photos: []
 },

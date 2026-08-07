@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button, Tooltip } from '@mui/material';
 import FriendCard from '../friend/FriendCard';
-
+import RemoveConfirmation from './RemoveConfirmation';
 import './InviteePicker.css'
 
 function InviteePicker({
@@ -16,7 +16,7 @@ function InviteePicker({
   disabledIds,
 } : {
   friends: any[];
-  socialCircles: any[];
+  socialCircles?: any[];
   selectedIds: string[];
   onCancel: () => void;
   onConfirm: (ids: string[]) => void;
@@ -26,10 +26,20 @@ function InviteePicker({
 }) {
 
   const [selectedSet, setSelectedSet] = useState(new Set<string>(selectedIds))
+  const [showConfirmationDialog, setShowConfirmationDialog] = useState(false)
+  const [removedInviters, setRemovedInviters] = useState<string[]>([])
 
   const isDisabled = (friendId: string) => {
     return Boolean(isPlusOne && disabledIds?.includes(friendId))
   }
+
+  const hasSelectionChanged =
+    (selectedIds.length !== selectedSet.size) || 
+    (selectedIds.some(id => !selectedSet.has(id)))
+
+  useEffect(() => {
+    setSelectedSet(new Set(selectedIds))
+  }, [selectedIds])
 
   const toggleFriend = (friendId: string) => {
     if (isDisabled(friendId)) return;
@@ -51,6 +61,32 @@ function InviteePicker({
     })
   }
 
+  const getPlusOneTooltip = (friend: any) => {
+    if (!friend.isPlusOne) return ""
+
+    const inviter = friends.find((person) => person.id === friend.extendedBy)
+    return `${inviter.name}'s plus-one`
+  }
+
+  const getRemovedInvitersWithPlusOnes = () => {
+    const newSelectedIds = [...selectedSet]
+    const removedIds = selectedIds.filter(id => !newSelectedIds.includes(id))
+   
+    return friends
+      .filter(friend => {
+        if (!friend.isPlusOne) return false
+
+        const isInviterRemoved = removedIds.includes(friend.extendedBy)
+        const isPlusOneStillInvited = newSelectedIds.includes(friend.id)
+
+        return isInviterRemoved && isPlusOneStillInvited
+      })
+      .map(friend => {
+        const inviter = friends.find(person => person.id === friend.extendedBy)
+        return inviter.name
+      })
+  }
+
   const isCircleFullySelected = (circle: any) =>
     circle.memberIds.every((id: string) => selectedSet.has(id))
 
@@ -68,11 +104,38 @@ function InviteePicker({
     })
   }
 
+  const handleConfirm = () => {
+    const inviters = getRemovedInvitersWithPlusOnes()
+
+    if (inviters.length > 0) {
+      setRemovedInviters(inviters)
+      setShowConfirmationDialog(true)
+      return
+    }
+
+    confirmSelection()
+  }
+
+  const confirmSelection = () => {
+    const finalSelectedIds = [...selectedSet].filter(id => {
+      const friend = friends.find(person => person.id === id)
+
+      // Keep everyone who isn't a plus-one
+      if (!friend?.isPlusOne) return true
+
+      // Keep plus-one if their inviter is stil selected
+      return selectedSet.has(friend.extendedBy)
+    })
+
+    onConfirm(finalSelectedIds)
+    setShowConfirmationDialog(false)
+  }
+
   return (
     <div className='inviteePicker'>
 
       <div className='circlePicker'>
-        {socialCircles.map((circle: any) => {
+        {socialCircles?.map((circle: any) => {
           const active = isCircleFullySelected(circle)
           return (
             <button
@@ -95,12 +158,13 @@ function InviteePicker({
           return (
           <Tooltip
             key={friend.id}
-            title={disabled ? "This friend is already invited by host" : ""}
+            title={disabled ? "This friend is already invited" : getPlusOneTooltip(friend)}
           >
             <div className={`friendCardScaled ${disabled ? 'disabledFriend' : ''}`}>
               <FriendCard
                 name={friend.name}
                 // img={friend.img}  // TODO: replace with actual image
+                className={friend.isPlusOne ? 'friendPlusOne' : ''}
                 isSelected={isSelected}
                 onClick={() => toggleFriend(friend.id)}
               />
@@ -112,9 +176,16 @@ function InviteePicker({
 
       <div className='inviteePickerActions'>
         <Button variant='outlined' onClick={onCancel}>Back</Button>
-        <Button variant='contained' onClick={() => onConfirm([...selectedSet])}>Confirm</Button>
+        <Button variant='contained' disabled={!hasSelectionChanged} onClick={handleConfirm}>Confirm</Button>
       </div>
 
+
+      <RemoveConfirmation
+        isOpen={showConfirmationDialog}
+        inviterNames={removedInviters}
+        onClose={() => setShowConfirmationDialog(false)}
+        onConfirm={confirmSelection}
+      />
     </div>
   )
 }

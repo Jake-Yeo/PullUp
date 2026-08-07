@@ -14,12 +14,29 @@
 .pullupImg {
     width: 102%;
     height: 125px;
+
+    object-fit: cover;
+    object-position: center;
+    display: block;
+
     border-bottom-left-radius: 16px;
     border-bottom-right-radius: 16px;
     border-left: var(--item-border);
     border-right: var(--item-border);
     border-bottom: var(--item-border);
     transform: translateX(-2px);
+}
+
+.cardHeader {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.hostIcon {
+    position: relative;
+    top: 3px;
+    width: 14px;
 }
 
 .pullupDetails {
@@ -80,6 +97,12 @@
 
     .pullupImg {
         height: 100px;
+    }
+
+    .hostIcon {
+        width: 12px;
+        position: relative;
+        top: 3px;
     }
 
     .attendeeStatus button {
