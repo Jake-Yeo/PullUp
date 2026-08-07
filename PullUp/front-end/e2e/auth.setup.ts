@@ -10,7 +10,7 @@ const authFile = path.join(__dirname, '.auth/user.json');
 // Workers may not inherit env loaded in playwright.config.ts — load here too.
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
-setup('authenticate as Alice via Auth0', async ({ page }) => {
+setup('authenticate as David (alice@example.com) via Auth0', async ({ page }) => {
   setup.setTimeout(120_000);
 
   const email = process.env.E2E_AUTH0_EMAIL;
@@ -49,15 +49,18 @@ setup('authenticate as Alice via Auth0', async ({ page }) => {
 
   // pressSequentially fires key events Auth0's React form needs; fill() alone
   // can leave the controlled password state empty and Auth0 returns
-  // "Wrong email or password".
+  // "Wrong email or password". Retry — Auth0 sometimes drops trailing keystrokes.
   await passwordInput.click();
-  await passwordInput.fill('');
-  await passwordInput.pressSequentially(password, { delay: 30 });
+  for (let attempt = 0; attempt < 3; attempt++) {
+    await passwordInput.fill('');
+    await passwordInput.pressSequentially(password, { delay: 40 });
+    if ((await passwordInput.inputValue()) === password) break;
+  }
   await expect(passwordInput).toHaveValue(password);
 
   await primarySubmit.click();
 
-  // Back on the app; Alice is seeded so onboarding is skipped
+  // Back on the app; David (BorderAlice) is seeded so onboarding is skipped
   try {
     await page.waitForURL(
       (url) => url.origin.includes('localhost:5173') && !url.pathname.startsWith('/auth'),

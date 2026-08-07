@@ -30,7 +30,7 @@ test.describe('Friends mutate', () => {
     await dialog.locator('input').first().fill(circleName);
     await dialog.getByRole('button', { name: 'Add attendees' }).click();
 
-    await dialog.getByText('Charlie', { exact: true }).click();
+    await dialog.getByText('Heaton', { exact: true }).click();
     await dialog.getByText('Diana', { exact: true }).click();
     await dialog.getByRole('button', { name: 'Confirm' }).click();
 
