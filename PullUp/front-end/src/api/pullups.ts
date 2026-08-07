@@ -158,12 +158,10 @@ export const updateInvitations = async (
   const removedInvitees = originalInviteeIds.filter((id) => !updatedInviteeIds.includes(id))
 
   // Users who were plus-ones but are now direct invitees
-  const convertedPlusOnes = originalInvitees
+  const convertedPlusOneIds = originalInvitees
     .filter(invitee => {
-      if (!invitee.extendedBy) return false
-
       const id = String(invitee.inviteeId._id)
-      return updatedInviteeIds.includes(id)
+      return Boolean(invitee.extendedBy) && updatedInviteeIds.includes(id)
     })
     .map(invitee => String(invitee.inviteeId._id))
 
@@ -171,7 +169,7 @@ export const updateInvitations = async (
   const toRemove = [
     ...new Set([
       ...removedInvitees,
-      ...convertedPlusOnes,
+      ...convertedPlusOneIds,
     ])
   ]
 
@@ -181,7 +179,7 @@ export const updateInvitations = async (
 
   const toCreate = updatedInvitees.filter(invitee => {
     const id = String(invitee.inviteeId._id)
-    return !originalInviteeIds.includes(id) || convertedPlusOnes.includes(id)
+    return !originalInviteeIds.includes(id) || convertedPlusOneIds.includes(id)
   })
 
   if (toCreate.length > 0) {
