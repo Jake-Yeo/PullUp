@@ -3,6 +3,7 @@ import { uploadPhotoToPullup } from "../../api/photo";
 
 export const MAX_CAPACITY = 50;
 export const MAX_FILE_SIZE = 5242880;
+export const MAX_UPLOAD_ARRAY_LENGTH = 5;
 export const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png"];
 
 export const uploadPhoto = async (file: File, pullupId: string, creator: string) => {

@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import {MAX_FILE_SIZE, ALLOWED_MIME_TYPES, uploadPhoto} from '../../utils/album/photoUtils';
+import {MAX_FILE_SIZE, ALLOWED_MIME_TYPES, MAX_UPLOAD_ARRAY_LENGTH, uploadPhoto} from '../../utils/album/photoUtils';
 import { useToast } from '../toast/ToastProvider.js';
 
 import '../Button.css';
@@ -16,42 +16,62 @@ export default function UploadPhotoButton({pullupId, creator, disabled, onSucces
     const fileInputRef = useRef<HTMLInputElement>(null);
     const {showToast} = useToast();
 
-    const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-        const files = e.target.files;
-        if (!files || files.length === 0) return;
+    const validateFiles = (files : File[]) => {
+        const anyFileTooBig = files.some(({size}) => size > MAX_FILE_SIZE);
+        const anyFileMimeTypeUnsupported = files.some(({type})=> !ALLOWED_MIME_TYPES.includes(type)); 
 
-        const file = files[0];
-        if (file.size > MAX_FILE_SIZE) {
+        if (anyFileTooBig) {
             showToast({
-                message: "Image cannot exceed a file size of 5 MB",
+                message: "The maximum size per image is 5 MB",
                 variant: 'error',
                 autoDismiss: true,
             }); 
-            return;
-        } else if (!ALLOWED_MIME_TYPES.includes(file.type)) {
+            return false;
+        } else if (anyFileMimeTypeUnsupported) {
             showToast({
                 message: "Only JPEGs or PNGs file types are allowed for upload",
                 variant: 'error',
                 autoDismiss: true,
             }); 
-            return;
+            return false;
+        } else if (files.length > MAX_UPLOAD_ARRAY_LENGTH) {
+            showToast({
+                message: `You can only upload a maximum of ${MAX_UPLOAD_ARRAY_LENGTH} images at a time!`,
+                variant: 'error',
+                autoDismiss: true,
+            }); 
+            return false;
         }
+        return true;
+    }
 
+    const uploadFiles = async (files: File[]) => {
         try {
-            await uploadPhoto(file, pullupId, creator);
+            const promises = files.map(async (file) => await uploadPhoto(file, pullupId, creator));
+            await Promise.all(promises);
             onSuccess();
             showToast({
-                message: 'Photo was successfully uploaded to the shared album!',
+                message: 'Successfully uploaded photos to the shared album!',
                 variant: 'success',
                 autoDismiss: true,
             });
         } catch (e) {
             showToast({
-                message: 'Failed to upload photo to the shared album. Please try again later!',
+                message: 'Failed to upload photos to the shared album. Please try again later!',
                 variant: 'error',
                 autoDismiss: true,
             }); 
         }
+    }
+
+    const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const files = e.target.files;
+        if (!files || files.length === 0) return;
+
+        const filesToUpload = [...files];
+        if (!validateFiles(filesToUpload)) return;
+        
+        await uploadFiles(filesToUpload);
     }
 
     const onClickHandler = () => {
@@ -71,6 +91,7 @@ export default function UploadPhotoButton({pullupId, creator, disabled, onSucces
                 hidden={true}
                 onChange={handleFileChange}
                 ref={fileInputRef}
+                multiple={true}
             />
             <button 
                 className='smallBtn uploadButton' 
