@@ -74,7 +74,7 @@ function RsvpButton({
       disabled={disabled || isUpdating}
       title={getTooltip()}
     >
-      {isGoing ? "RSVP'd" : 'RSVP'}
+      {isGoing ? "Going" : 'RSVP'}
     </button>
   )
 }
