@@ -17,12 +17,6 @@ const AddFriendForm = ({ handleClose }: AddFriendFormProps) => {
     const [submitting, setSubmitting] = useState(false)
     const { showToast } = useToast()
 
-    // Disables "Enter" key from refreshing the page when submitting the form
-    const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-        event.preventDefault()
-        handleSendRequest()
-    }
-
     const handleSendRequest = () => {
         if (!username.trim()) return
 
