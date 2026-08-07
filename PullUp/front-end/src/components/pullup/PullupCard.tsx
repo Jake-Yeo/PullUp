@@ -5,12 +5,31 @@ import { handleRsvpChange } from './rsvpHandler'
 import RsvpButton from './RsvpButton'
 import { fetchPullupCoverPhoto } from '../../api/photo'
 
-import placeholder from '../../assets/placeholder.png'  // TODO: replace with actual images
+import photoAction from '../../assets/photoAction.png'
+
 import AttendeeIcons from './AttendeeIcons'
 import HostIcon from '../../assets/icons/host.svg'
 
 import './PullupCard.css'
 import '../Button.css'
+
+function formatDisplayTime(time: string) {
+  if (!time) return ''
+
+  const [hours, minutes] = time.split(":").map(Number)
+
+  if (Number.isNaN(hours) || Number.isNaN(minutes)) {
+    return time
+  }
+
+  const date = new Date()
+  date.setHours(hours, minutes)
+
+  return date.toLocaleTimeString('en-US', {
+    hour: 'numeric',
+    minute: '2-digit'
+  })
+}
 
 interface PullupCardProps {
   id: string;
@@ -42,7 +61,9 @@ function PullupCard({
 
   const { showToast } = useToast()
 
-  const [coverPhoto, setCoverPhoto] = useState(placeholder);
+  const [coverPhoto, setCoverPhoto] = useState(photoAction);
+
+  const formattedTime = formatDisplayTime(time)
 
   useEffect(() => {
     fetchPullupCoverPhoto(id, setCoverPhoto);
@@ -53,18 +74,8 @@ function PullupCard({
   }
 
   const handleRsvp = async (nextRsvpd: boolean) => {
-    try {
-      await handleRsvpChange(userId, id, nextRsvpd)
-      onRsvpChange?.(id, nextRsvpd)
-    } catch (err) {
-      showToast({
-        message: "Failed to update RSVP status. Please try again later!",
-        variant: 'error',
-        autoDismiss: true,
-      });
-
-      throw err
-    }
+    await handleRsvpChange(userId, id, nextRsvpd)
+    onRsvpChange?.(id, nextRsvpd)
   }
 
   return (
@@ -92,7 +103,7 @@ function PullupCard({
         </div>
         
         <p className='pullupLocation'>{locationLabel}</p>
-        <p>{date}  •  {time}</p>
+        <p>{date}  •  {formattedTime}</p>
 
         <div className="attendees">
           <AttendeeIcons attendees={attendees} />

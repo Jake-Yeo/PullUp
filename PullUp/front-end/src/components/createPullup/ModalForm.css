@@ -83,7 +83,7 @@
 
 .createWhenWhereRow {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 170px 120px;
+  grid-template-columns: minmax(0, 1fr) 155px 140px;
   gap: 16px;
   align-items: start;
 }

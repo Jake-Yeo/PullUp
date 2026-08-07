@@ -1,6 +1,15 @@
 import { Filter } from 'bad-words'
 
+const VIOLENCE_KEYWORDS = [
+  'kill', 'killing', 'killer',
+  'murder', 'murderer', 'assassinate', 'assassination',
+  'weapon', 'gun', 'firearm', 'knife', 'stab', 'stabbing',
+  'shoot', 'shooting', 'shooter', 'bomb', 'bombing',
+  'terrorist', 'terrorism', 'suicide', 'self-harm',
+]
+
 const filter = new Filter()
+filter.addWords(...VIOLENCE_KEYWORDS)
 
 export function moderatePullupContent({ title, description }) {
   const fieldErrors = {}

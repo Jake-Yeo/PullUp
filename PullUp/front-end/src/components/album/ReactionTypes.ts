@@ -1,5 +1,3 @@
-// TODO: move to src/types/reaction.ts once other pr with `types` dir is merged
-
 export const REACTIONS = {
   heart: '🩷',
   fire: '🔥',

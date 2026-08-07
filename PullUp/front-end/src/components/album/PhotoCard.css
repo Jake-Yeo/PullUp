@@ -12,7 +12,10 @@
 
 .expandedPhoto {
   width: 100%;
-  max-height: 80vh;
+  max-height: 78vh;
+  border: var(--item-border);
+  object-fit: contain;
+  background-color: black;
 }
 
 .photoUpload {
@@ -20,6 +23,9 @@
   width: 230px;
   aspect-ratio: 1 / 0.75;
   border-radius: 12px;
+  border: var(--item-border);
+  object-fit: cover;
+  object-position: center;
 }
 
 

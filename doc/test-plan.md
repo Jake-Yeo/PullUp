@@ -1,21 +1,22 @@
 # PullUp — Test Plan
 
 **Team 10 · CPSC 455 · Milestone deliverable**  
-**Current milestone:** **Milestone 3 (Alpha)** — see [m3-alpha-scope.md](./m3-alpha-scope.md) · [README Milestone 3 Functionality](../README.md#milestone-3-functionality)  
-**Parent (M2 historical):** [CPS-20 — M2 MVP Prototype](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-20/m2-mvp-prototype)  
-**Aligned with:** [CPS-18 — Test Coverage Plan](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-18/technical-design-test-coverage-plan) · [Technical design](./technical-design.md) · [M2 MVP scope](./m2-mvp-scope.md)
+**Current milestone:** **Milestone 4 (Beta)** — see [m4-scope.md](./m4-scope.md) · [README Milestone 4 Functionality](../README.md#milestone-4-functionality)  
+**Previous:** [M3 alpha scope](./m3-alpha-scope.md) · [CPS-20 — M2 MVP Prototype](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-20/m2-mvp-prototype)  
+**Next:** Milestone 5 (Final) — hard deadline; no Team Grace Days  
+**Aligned with:** [CPS-18 — Test Coverage Plan](https://linear.app/cpsc-455-pullup-by-team-10/issue/CPS-18/technical-design-test-coverage-plan) · [Technical design](./technical-design.md)
 
-This document is the TA-facing test plan. **§0** is the Milestone 3 runbook (coverage matrix, smoke tests, demo). Sections **§1–§9** keep detailed API/UI procedures; where wording conflicted with M3, §0 and §3/§6/§7 were updated to match the current codebase.
+This document is the TA-facing test plan. **§0** is the Milestone 4 (Beta) runbook (coverage matrix, smoke tests, demo). Sections **§1–§9** keep detailed API/UI procedures. Feature-level wording still describes the M3 alpha baseline, which M4 inherits unchanged except where noted.
 
 ---
 
-## 0. Milestone 3 (Alpha) — TA quick runbook
+## 0. Milestone 4 (Beta) — TA quick runbook
 
 ### 0.1 Goals
 
-| Layer | Approach | M3 status |
+| Layer | Approach | M4 status |
 | --- | --- | --- |
-| **Backend / API** | Mocha + Chai + Supertest + mongodb-memory-server | `npm test` in `PullUp/api` (~67 cases) |
+| **Backend / API** | Mocha + Chai + Supertest + mongodb-memory-server | `npm test` in `PullUp/api` (69 cases) |
 | **Frontend / UI** | Vitest (unit) + Playwright (smoke + Auth0 storageState + mutating on ephemeral DB) + Manual QA | `npm test` / `npm run test:e2e` in `PullUp/front-end`; UI smoke §0.4 + §6 |
 | **Bugs** | GitHub Issues | P0–P5; New / Open / Closed / Won't-Fix |
 
@@ -65,7 +66,7 @@ npm install
 npm test
 ```
 
-**Expected:** Mocha summary with all tests passing (zero failures). ~67 cases across unit + integration.
+**Expected:** Mocha summary with all tests passing (zero failures). 69 cases across unit + integration.
 
 Coverage report (local; CI gate deferred — CPS-54):
 
@@ -142,7 +143,7 @@ npm run test:e2e:dev
 
 If Auth0 Universal Login UI differs from the tenant default, tweak selectors in `e2e/auth.setup.ts`. Map markers and album/photo (S3) flows stay manual (§0.4, §6); see §4.3.
 
-### 0.4 M3 feature coverage (current codebase)
+### 0.4 M4 feature coverage (current codebase)
 
 | Feature | API | UI | Notes |
 | --- | --- | --- | --- |
@@ -156,7 +157,7 @@ If Auth0 Universal Login UI differs from the tenant default, tweak selectors in 
 | Social circles (create / edit / delete) | ✓ | ✓ | Friends page |
 | Maps page | ✓ | ✓ | Real user RSVPs; date filters |
 | Profile + logout | ✓ | ✓ | Sidebar Profile |
-| Pullup delete | ✓ | — | API only — no UI delete control |
+| Pullup delete | ✓ | ✓ | Host detail drawer → Delete (UI shipped in M4) |
 | Shared album / photos | ✓ | ✓ | Dashboard → `/album/:id`; upload/view/download/delete/react (S3) |
 | Notifications | — | — | **Removed from scope** |
 | Suggested Friends | — | — | **Removed from scope** |
@@ -193,7 +194,7 @@ Detailed procedures: §6 (use Auth0 identity, not the old mock Alice auto-login)
 | 7 | Plus-one invite Confirm (attendee) | Non-trivial |
 | 8 | Map with filters | Non-trivial |
 | 9 | Shared album upload / view / delete / react | Non-trivial |
-| 10 | `npm test` green in `PullUp/api` (~67 cases) + `PullUp/front-end` Vitest | Test plan |
+| 10 | `npm test` green in `PullUp/api` (69 cases) + `PullUp/front-end` Vitest (27 cases) | Test plan |
 
 ### 0.7 Known gaps (not missing bugs if documented)
 
@@ -426,7 +427,7 @@ npm run test:api
 
 Or continue using the `.http` suites (§4.1) or `test/run-api-test.ps1` directly.
 
-**Current status:** `npm test` runs **~67** automated cases (unit + integration), including friends, circles, RSVPs, invitations, photos (mocked S3), and ownership 403s. Manual `.http` / `test:api` suites remain useful for Docker stack smoke.
+**Current status:** `npm test` runs **69** automated cases (unit + integration), including friends, circles, RSVPs, invitations (incl. plus-one `extendedBy`), photos (mocked S3), and ownership 403s. Manual `.http` / `test:api` suites remain useful for Docker stack smoke.
 
 ### 4.3 Frontend automation
 
@@ -453,6 +454,16 @@ Optional local coverage: `npm run test:coverage`.
 #### Playwright E2E (environment-heavy flows deferred)
 
 Logged-out, Auth0 `storageState`, and mutating smoke live in `PullUp/front-end/e2e/` (`npm run test:e2e` uses ephemeral Compose — see §0.3). Map markers and S3 album flows remain manual (§0.4, §6).
+
+### 4.4 Security testing (M4 Beta)
+
+XSS assessment is a graded M4 deliverable (/10) — see [README § XSS Security Assessment](../README.md#xss-security-assessment) and [XSS Vulnerability Assessment.pdf](./XSS%20Vulnerability%20Assessment.pdf).
+
+**Manual probes:** `<script>alert(123)</script>` and `<img src=x onerror=alert('hello!')>">` on signup/login (Auth0), create pullup (title/description/location), create circle, maps location, and profile (display name/username). **No script execution; no XSS-specific form changes.**
+
+**Also covered in assessment / M4 hardening:** ReDoS on username regex (fixed via collation); profile character validation; ZAP findings #152/#153 resolved; #151/#154 deferred to M5.
+
+There is still **no automated sanitization suite** — `bad-words` covers profanity only.
 
 ---
 

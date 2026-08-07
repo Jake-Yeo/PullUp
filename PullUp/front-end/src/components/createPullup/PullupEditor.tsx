@@ -170,7 +170,8 @@ function PullupEditor({
                 time: newValue?.isValid() ? formatForTimeInput(newValue.toDate()) : '',
               }))
             }
-            ampm={false}
+            ampm={true}
+            ampmInClock={true}
             minTime={isSelectedDateToday ? dayjs().startOf('minute') : undefined}
             slots={{ openPickerIcon: CustomClockIcon }}
             slotProps={{

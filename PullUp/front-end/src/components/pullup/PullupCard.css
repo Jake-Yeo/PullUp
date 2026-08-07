@@ -14,6 +14,11 @@
 .pullupImg {
     width: 102%;
     height: 125px;
+
+    object-fit: cover;
+    object-position: center;
+    display: block;
+
     border-bottom-left-radius: 16px;
     border-bottom-right-radius: 16px;
     border-left: var(--item-border);

@@ -3,6 +3,14 @@
     flex-direction: row;
 }
 
+.albumHeaderRow h1 {
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 70vh;
+}
+
 .uploadButton {
     margin-left: auto;
     align-self: center;

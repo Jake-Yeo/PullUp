@@ -1,5 +1,5 @@
 // TODO: update image with actual photos
-import placeholder2 from '../../assets/placeholder2.png'
+import photoAction from '../../assets/photoAction.png'
 import { useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { fetchPullupCoverPhoto } from '../../api/photo';
@@ -30,7 +30,7 @@ interface AlbumCardProps {
 const AlbumCard = ({isHost, title, date, pullupId} : AlbumCardProps) => {
   // const daysTillExpiry : number = 0;
   const navigate = useNavigate();
-  const [coverPhoto, setCoverPhoto] = useState(placeholder2);
+  const [coverPhoto, setCoverPhoto] = useState(photoAction);
 
   useEffect(() => {
     fetchPullupCoverPhoto(pullupId, setCoverPhoto);

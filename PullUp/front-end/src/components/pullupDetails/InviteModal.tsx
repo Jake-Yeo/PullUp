@@ -124,6 +124,12 @@ function InviteModal() {
     if (!currentPlusOne) return
     await removeInvitations(pullupId, [currentPlusOne.inviteeId])
     
+    showToast({
+      message: "Plus-one removed.",
+      variant: 'success',
+      autoDismiss: true,
+    })
+
     setPendingPlusOne(null)
     setShowRemoveModal(false)
 

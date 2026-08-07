@@ -1,4 +1,4 @@
-import { REACTIONS, type Reaction } from './reaction.ts'
+import { REACTIONS, type Reaction } from './ReactionTypes.ts'
 import './PhotoCard.css'
 
 interface ReactionsProps {
