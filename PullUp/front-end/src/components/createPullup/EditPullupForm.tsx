@@ -92,6 +92,13 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
     inviteeIds: [...data.inviteeIds].sort()
   })
 
+  const normalizeInvitees = (invitees: any[]) => invitees
+    .map((invitee) => ({
+      id: String(invitee.inviteeId._id),
+      extendedBy: invitee.extendedBy ? String(invitee.extendedBy) : null,
+    }))
+    .sort((a,b) => a.id.localeCompare(b.id))
+
   const removeHangingPlusOnes = (selectedIds: string[]) => {
     const selected = new Set(selectedIds)
 
@@ -107,7 +114,8 @@ function EditPullupForm({ pullup, friends, socialCircles, onCancel, onSuccess } 
 
   const originalInvitees = pullup.invitees
   const remainingInviteeIds = removeHangingPlusOnes(formData.inviteeIds)
-  const hasChanged = JSON.stringify(normalizeFormData(formData)) !== JSON.stringify(normalizeFormData(initialFormData))
+  const hasChanged = JSON.stringify(normalizeFormData(formData)) !== JSON.stringify(normalizeFormData(initialFormData)) || 
+    JSON.stringify(normalizeInvitees(currentInvitees)) !== JSON.stringify(normalizeInvitees(originalInvitees))
   const requiredFieldsFilled =
     Boolean(formData.title) &&
     Boolean(formData.date) &&
