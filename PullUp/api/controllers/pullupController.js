@@ -6,6 +6,20 @@ import {Photo} from '../models/Photo.js';
 import { moderatePullupFields } from '../utils/moderateContent.js';
 import { DOWNLOAD_SECONDS_TO_LIVE, UPLOAD_SECONDS_TO_LIVE } from '../constants/photo.js';
 
+const LOCATION_FIELDS = new Set(['lat', 'lng', 'address', 'name', 'placeId']);
+
+const isValidLocation = (location, { allowNull = false } = {}) => {
+    if (location === null) return allowNull;
+    if (typeof location !== 'object' || Array.isArray(location)) return false;
+    if (Object.keys(location).some(field => !LOCATION_FIELDS.has(field))) return false;
+    if (!Number.isFinite(location.lat) || !Number.isFinite(location.lng)) return false;
+    if (location.lat < -90 || location.lat > 90 || location.lng < -180 || location.lng > 180) return false;
+
+    return ['address', 'name', 'placeId'].every(
+        field => location[field] === undefined || typeof location[field] === 'string'
+    );
+};
+
 /**
  * Create a new pullup
  */
@@ -13,8 +27,16 @@ export const createPullup = async (req, res) => {
     try {
         const { title, allowPlusOnes, description, location, creator, invitees, pullupDate } = req.body;
 
-        if (!title?.trim() || allowPlusOnes === undefined || allowPlusOnes === null) {
+        if (typeof title !== 'string' || !title.trim() || allowPlusOnes === undefined || allowPlusOnes === null) {
             return res.status(400).json({ error: "title and allowPlusOnes are required" });
+        }
+
+        if (typeof allowPlusOnes !== 'boolean') {
+            return res.status(400).json({ error: "allowPlusOnes must be a boolean", field: "allowPlusOnes" });
+        }
+
+        if (location !== undefined && !isValidLocation(location)) {
+            return res.status(400).json({ error: "location must contain valid lat and lng coordinates", field: "location" });
         }
 
         if (!creator) {
@@ -144,6 +166,14 @@ export const updatePullup = async (req, res) => {
     try {
         const pullup = req.pullup;  
         const { title, allowPlusOnes, description, location, pullupDate} = req.body;
+
+        if (allowPlusOnes !== undefined && typeof allowPlusOnes !== 'boolean') {
+            return res.status(400).json({ error: "allowPlusOnes must be a boolean", field: "allowPlusOnes" });
+        }
+
+        if (location !== undefined && !isValidLocation(location, { allowNull: true })) {
+            return res.status(400).json({ error: "location must be null or contain valid lat and lng coordinates", field: "location" });
+        }
 
         const moderationViolations = moderatePullupFields({ title, description });
         if (moderationViolations.length > 0) {
