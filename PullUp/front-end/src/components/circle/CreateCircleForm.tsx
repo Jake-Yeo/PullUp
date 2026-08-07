@@ -131,6 +131,7 @@ const CreateCircleForm = ({ handleClose }: CreateCircleFormProps) => {
           </Button>
 
           <Button
+            type="submit"
             fullWidth
             variant="contained"
             disabled={isCreateDisabled}

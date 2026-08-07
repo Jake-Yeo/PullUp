@@ -73,12 +73,12 @@ const AddFriendForm = ({ handleClose }: AddFriendFormProps) => {
                     Close
                 </Button>
                 <Button
-                    type="button"
+                    type="submit"
                     variant="contained"
                     onClick={handleSendRequest}
                     disabled={submitting || !username.trim()}
                 >
-                    {submitting ? 'Sending…' : 'Send Request'}
+                    {submitting ? 'Sending…' : 'Send'}
                 </Button>
             </Box>
         </Box>
