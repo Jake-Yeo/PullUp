@@ -3,8 +3,6 @@
 import SidebarNavItem from './SidebarNavItem'
 import './Sidebar.css'
 
-import { Link } from 'react-router-dom'
-
 import logo from '../../assets/icons/PullUp.svg'
 import homeIcon from '../../assets/icons/home.svg'
 import homeIconFilled from '../../assets/icons/home-filled.svg'
@@ -17,13 +15,7 @@ import mapIconFilled from '../../assets/icons/map-filled.svg'
 import profileIcon from '../../assets/icons/profile.svg'
 import profileIconFilled from '../../assets/icons/profile-filled.svg'
 
-import { useSelector } from 'react-redux'
-
-// Replace with user's profile picture
-import avatarIcon from '../../assets/icons/avatar.svg'
-
 function Sidebar() {
-  const currentUserName = useSelector((state: any) => state.user.currentUser.name)
 
   return (
     <aside className="sidebar">
