@@ -126,6 +126,9 @@
   transform: translateY(-50%); /* Perfectly centers the button vertically */
   opacity: 0.7;
   left: -30px;
+  color: white;
+  background-color: grey;
+  font-size: large;
 }
 
 .rightNavBtn {
@@ -139,4 +142,7 @@
   transform: translateY(-50%); /* Perfectly centers the button vertically */
   opacity: 0.7;
   right: -30px; /* 1/2 width */
+  color: white;
+  background-color: grey;
+  font-size: large;
 }

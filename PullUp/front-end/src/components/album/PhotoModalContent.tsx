@@ -24,19 +24,14 @@ export default function PhotoModalContent({pos, photos, onUpdate} : PhotoModalCo
         onUpdate(pos - 1);
     }
 
-    const getPrevButtonTooltip = () => {
-        return hasPrev ? 'Previous photo' : 'No previous photo to view';
-    }
-
-    const getNextButtonTooltip = () => {
-        return hasNext ? 'Next photo' : 'No next photo to view';
-    }
+    const getPrevButtonTooltip = 'Previous photo';
+    const getNextButtonTooltip = 'Next photo';
 
     return (
         <div className='photoModalContent'>
-            <button className='leftNavBtn' onClick={getPrev} disabled={!hasPrev} title={getPrevButtonTooltip()}>{'◀'}</button>
+            {hasPrev && <button className='leftNavBtn' onClick={getPrev} title={getPrevButtonTooltip}>{'◀'}</button>}
             <img className='expandedPhoto' src={targetPhoto.src} crossOrigin='anonymous'/>
-            <button className='rightNavBtn' onClick={getNext} disabled={!hasNext} title={getNextButtonTooltip()}>{'▶'}</button>
+            {hasNext && <button className='rightNavBtn' onClick={getNext} title={getNextButtonTooltip}>{'▶'}</button>}
         </div>
     )
 }
