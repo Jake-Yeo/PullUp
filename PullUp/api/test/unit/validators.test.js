@@ -216,6 +216,7 @@ describe('validateUploadPhotoBody', () => {
                 mimeType: 'image/gif',
                 creator: '000000000000000000000001',
                 fileSize: 1000,
+                dateTaken: '2026-08-01T12:00:00.000Z',
             },
         };
         const res = createMockRes();
@@ -233,6 +234,7 @@ describe('validateUploadPhotoBody', () => {
                 mimeType: 'image/jpeg',
                 creator: '000000000000000000000001',
                 fileSize: storageService.maxFileSize + 1,
+                dateTaken: '2026-08-01T12:00:00.000Z',
             },
         };
         const res = createMockRes();
@@ -250,6 +252,7 @@ describe('validateUploadPhotoBody', () => {
                 mimeType: 'image/png',
                 creator: '000000000000000000000001',
                 fileSize: 1024,
+                dateTaken: '2026-08-01T12:00:00.000Z',
             },
         };
         const res = createMockRes();
