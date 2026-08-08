@@ -148,6 +148,7 @@ function InviteModal() {
         extendedBy: userId,
       }]);
 
+      notifyPullupAction()
       setInviteeIds([id]);
 
       showToast({

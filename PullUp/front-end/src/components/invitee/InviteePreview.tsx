@@ -1,5 +1,8 @@
 import './InviteePreview.css'
 import { Tooltip } from '@mui/material';
+import { useState } from 'react';
+import { getRemovedInvitersWithPlusOnes } from './inviteeRemoval';
+import RemoveConfirmation from './RemoveConfirmation';
 
 function getInitial(name: string) {
   return name.trim().charAt(0).toUpperCase();
@@ -25,11 +28,43 @@ function InviteePreview(
   }
 ) {
 
+  const [showConfirmationDialog, setShowConfirmationDialog] = useState(false)
+  const [removedInviters, setRemovedInviters] = useState<string[]>([])
+  const [pendingSelectedIds, setPendingSelectedIds] = useState<string[]>([])
+
   const selectedSet = new Set<string>(selectedIds)
   const selectedFriends = friends.filter((friend) => selectedSet.has(friend.id))
 
   const removeFriend = (friendId: string) => {
-    onChange(selectedIds.filter((id) => id !== friendId))
+    const newSelectedIds = selectedIds.filter(id => id !== friendId)
+
+    const inviters = getRemovedInvitersWithPlusOnes(
+      friends,
+      selectedIds,
+      newSelectedIds
+    )
+
+    setRemovedInviters(inviters)
+    setPendingSelectedIds(newSelectedIds)
+
+    if (inviters.length > 0) {
+      setShowConfirmationDialog(true)
+      return
+    }
+
+    onChange(newSelectedIds)
+  }
+
+  const confirmSelection = () => {
+    const finalSelectedIds = pendingSelectedIds.filter(id => {
+      const friend = friends.find(person => person.id === id)
+
+      if (!friend?.isPlusOne) return true
+      return pendingSelectedIds.includes(friend.extendedBy)
+    })
+
+    onChange(finalSelectedIds)
+    setShowConfirmationDialog(false)
   }
 
   const getPlusOneTooltip = (friend: any) => {
@@ -75,6 +110,14 @@ function InviteePreview(
       </div>
 
       {error && <p className="inviteeError">{error}</p>}
+
+      <RemoveConfirmation
+        isOpen={showConfirmationDialog}
+        inviterNames={removedInviters}
+        onClose={() => setShowConfirmationDialog(false)}
+        onConfirm={confirmSelection}
+      />
+
     </div>
   )
 }
