@@ -44,9 +44,10 @@ function InviteePreview(
       newSelectedIds
     )
 
+    setRemovedInviters(inviters)
+    setPendingSelectedIds(newSelectedIds)
+
     if (inviters.length > 0) {
-      setRemovedInviters(inviters)
-      setPendingSelectedIds(newSelectedIds)
       setShowConfirmationDialog(true)
       return
     }
@@ -113,7 +114,7 @@ function InviteePreview(
       <RemoveConfirmation
         isOpen={showConfirmationDialog}
         inviterNames={removedInviters}
-        onClose={() => setShowConfirmationDialog(true)}
+        onClose={() => setShowConfirmationDialog(false)}
         onConfirm={confirmSelection}
       />
 
