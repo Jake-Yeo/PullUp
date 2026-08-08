@@ -2,7 +2,7 @@
 
 **Team 10 · CPSC 455 · Milestone 3 (Alpha Release)**  
 **Branch:** `Milestone3`  
-**Status:** Historical — superseded by [M4 scope](./m4-scope.md)  
+**Status:** Historical — superseded by [M4 scope](./m4-scope.md) · [M5 Final scope](./m5-scope.md)  
 **Related:** [README](../README.md) · [Test plan](./test-plan.md) · [M1 proposal](./team-10-proposal.md) · [Technical design](./technical-design.md) · [M2 MVP scope](./m2-mvp-scope.md)
 
 This document is the source of truth for **what M3 includes** relative to the M1 design and M2 MVP. M3 expects most core functionality working, external services integrated, Docker-only TA deploy, Mocha/Chai API tests, and bugs filed as GitHub Issues.

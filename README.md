@@ -1,19 +1,29 @@
 # Pullup | Team Pullup | Team 10
 
+**Branch for grading:** `FinalRelease` (Milestone 5 — Final)  
+**Scope:** [doc/m5-scope.md](doc/m5-scope.md)
+
 # Index
 - [Team Members](#team-members)
+- [Goals](#goals)
 - [Project Description](#project-description)
+- [Key Features](#key-features)
+- [Non-Trivial Features](#non-trivial-features)
 - [Docker Instructions](#docker-instructions)
 - [.env Files](#env-files)
-- [Milestone 4 Functionality](#milestone-4-functionality)
+- [Milestone 5 — Final Release](#milestone-5--final-release)
+- [M5 Scope](#m5-scope)
+- [Bug List](#bug-list)
+
+# Legacy (Previous Milestones) Index
 - [XSS Security Assessment](#xss-security-assessment)
-- [Standard Features (M1 → M4)](#standard-features-m1--m4)
+- [Standard Features (M1 → Final)](#standard-features-m1--final)
+- [Milestone 4 Functionality](#milestone-4-functionality)
 - [Milestone 3 Functionality](#milestone-3-functionality)
 - [Milestone 2 Functionality](#milestone-2-functionality)
 - [Test Plan](#test-plan)
 - [M4 Scope](#m4-scope)
 - [M3 Alpha Scope](#m3-alpha-scope)
-- [Bug List](#bug-list)
 
 ## Team Members
 - Daniel
@@ -22,8 +32,73 @@
 - David
 - Molly
 
+## Goals
+
+**Original application goals (M0 / M1):** Build PullUp as a low-friction private hangout app for Gen-Z and millennials — quickly create and share plans with friends and social circles (from studying at the library to multi-group birthday parties), see invited events on a map, share photos from hangouts, and allow plus-ones — without the heavyweight, public-facing workflow of Facebook Events / Bounce-style platforms. See the [M1 proposal](doc/team-10-proposal.md).
+
+**How the Final application compares:**
+
+| Outcome | Detail |
+| --- | --- |
+| **Met** | Auth0 signup/login and onboarding; dashboard of upcoming hangouts; friend requests; create/publish pullups with location; Google Maps view of invited events; shared photo albums (S3); social circles; attendee plus-one invites; host edit and delete |
+| **Deviated / incomplete (labeled)** | **Notifications** inbox — dropped (M3). **Suggested Friends** — dropped (M3). **Comments** — dropped (M3). Host plus-one *approval* via notifications — dropped with notifications |
+| **Exceeded** | Plus-one **`extendedBy`** attribution; album emoji reactions; Docker-only TA deploy; automated API (Mocha), frontend unit (Vitest), and Playwright E2E beyond early plans; XSS assessment + hardening from M4 |
+| **Stretch (M0)** | Shared expenses, car pool, and tentative events were planned as stretch. **None completed** for Final — not shipped and not graded as missing core |
+
+Full cut decisions: [M5 scope](doc/m5-scope.md).
+
 ## Project Description
 PullUp is a social hangout app designed for the fast moving and spontaneous generation of gen-z and millennials. Existing event planning apps like Facebook Events, Bounce, etc. have heavyweight processes for creating events that are public facing and end up getting lost in peoples feeds. Due to this when people want to create plans & events with friends they are forced to individually DM friends or text across different groupchats/apps to share their plans. PullUp changes this by allowing users to quickly share plans as simple as studying at the library from 2pm-6pm to birthday parties involving multiple friend groups.
+
+## Key Features
+
+Core product surfaces from a **user’s** perspective (not login/register). Screenshots live under [`doc/screenshots/`](doc/screenshots/)
+
+### 1. Create and share a pullup
+Invite friends and/or circles, set time and optional location (Places autocomplete), toggle plus-ones, and publish. The creator is the logged-in user.
+
+![Create pullup](doc/screenshots/01-create-pullup.png)
+
+### 2. Pullup detail — host and attendee
+Open a card for details, map link when location exists, RSVP, host **Edit** (fields, invitees, location), and host **Delete**.
+
+![Pullup detail](doc/screenshots/02-pullup-detail.png)
+
+### 3. Friends and social circles
+Send/accept friend requests; create, edit, and delete circles; manage membership — then reuse circles when inviting to a pullup.
+
+![Friends Page](doc/screenshots/03-friends-page.png)
+![Create Circle](doc/screenshots/04-create-circle.png)
+![Edit Circle](doc/screenshots/07-edit-circle.png)
+![Manage Friend](doc/screenshots/05-manage-friend.png)
+![Add Friend](doc/screenshots/06-add-friend.png)
+
+### 4. Map of upcoming hangouts
+`/map` plots the user’s upcoming pullups that have locations, with Today / This Week / This Month filters and place search.
+
+![Map view](doc/screenshots/07-map.png)
+
+### 5. Shared album / Photo Timeline
+From Home → Pullup Albums → upload JPEG/PNG (≤5 MB), view, download, delete, and react on photos stored in S3.
+
+Photos are ordered in ascending order of `dateTaken`. This information is parsed from the EXIF metadata when available, with the upload time used as the fallback value.
+
+Can upload up to 5 photos at a time to prevent one user from uploading to the max 50 per album at once. Also protects our server and S3 from being overwhelmed by large payloads. 
+
+![Shared album](doc/screenshots/09-shared-album.png)
+
+## Non-Trivial Features
+
+| Non-trivial element (M0/M1) | Final status | Notes |
+| --- | --- | --- |
+| Creating / sharing events (pullups) | **Completed** | Live create → MongoDB; validation + moderation |
+| Social circles | **Completed** | CRUD + invite-by-circle |
+| Photo timeline / shared album | **Completed** (album)| Upload/view/download/delete/react via S3; Photos ordered by EXIF date |
+| Map view of events | **Completed** | Google Maps + date filters + RSVPs |
+| Plus-one to an event | **Completed** | Attendee invite + `extendedBy`; host approval **dropped** |
+| Notifications | **Dropped** | Scoped out since M3 — no inbox or system alerts. We scoped this out so that we could have more time to polish our key features. |
+| Suggested Friends | **Dropped** | Scoped out since M3 — add by username / requests only. We scoped this out so that we could have more time to polish our key features. |
+| Comments on Photo | **Dropped** | Scoped out since M3. We scoped this out so that we could have more time to polish our key features. |
 
 ## Docker Instructions
 
@@ -60,10 +135,10 @@ docker compose up --build
 ### How to use the app (TA quick start)
 
 1. Open http://localhost:5173/ — you will be redirected to **Auth** if not logged in.
-2. Sign in with Auth0 (credentials / tenant details are in the Canvas `.env` zip).
+2. Sign in with Auth0 (credentials / tenant details are in the Canvas `.env` zip). For the seeded demo user use **`alice@example.com` / `alice`** (profile display name **David**).
 3. Complete **onboarding** if prompted (first-time Auth0 users).
 4. Use the sidebar: **Home** (dashboard), **Friends**, **Pullups**, **Map**, **Profile**.
-5. Create a pullup via the **Create** button; open a card for details, RSVP, edit (host), or invite.
+5. Seeded **Morning Run** already has RSVPs and plus-ones — open it from Home/Pullups, or create a new pullup via **Create**.
 
 ## .env Files
 
@@ -81,9 +156,12 @@ Env files are submitted on **Canvas** (zip). Do not commit secrets to GitHub.
 ### Required front-end secrets (in `PullUp/front-end/.env`)
 
 ```
+VITE_API_URL=...
 VITE_GOOGLE_MAPS_API_KEY=your_key_here
 VITE_AUTH0_DOMAIN=your_tenant.auth0.com
 VITE_AUTH0_CLIENT_ID=your_spa_client_id
+E2E_AUTH0_EMAIL=...
+E2E_AUTH0_PASSWORD=...
 ```
 
 ### Google Maps API key
@@ -103,22 +181,42 @@ Typical keys (exact values in Canvas zip):
 
 ```
 MONGO_URI=...
-AUTH0_CLIENT_ID=...
-AUTH0_ISSUER_BASE_URL=...
+AWS_ACCESS_KEY_ID=...
+AWS_SECRET_ACCESS_KEY=... 
 AWS_REGION=...
-PULLUP_BUCKET_NAME=...
+AUTH0_AUDIENCE=...
+AUTH0_ISSUER_BASE_URL=...
+AUTH0_CLIENT_ID=...
+AUTH0_CLIENT_SECRET=...
+SESSION_SECRET=...
+APP_BASE_URL=...
 ```
+
+---
+
+## Milestone 5 — Final Release
+
+M5 is the **Final** release. The app is **feature-complete** for core hangout flows; this milestone is wrap-up (bugs, polish, docs, demo prep) — **not** new features. Full detail: [M5 scope](doc/m5-scope.md).
+
+### M5 highlights
+- **Seed updated for Final demo** (`PullUp/mongo/init.js`): display names **David** / **Heaton** (Auth0 still `alice@…` / `charlie@…`); Bobby friend of David; Morning Run pre-seeded with plus-ones (`extendedBy`); pullup dates Aug–Sep 2026. See [test-plan §0.2.1](doc/test-plan.md#021-seeded-auth0-test-users-ui-login).
+- **Dropped (Carry over from M3):** Notifications; Suggested Friends; M0 stretch goals (shared expenses, car pool, tentative events); Comments on photos 
+- **Bugs:** All P0–P1 closed; P2–P3 closed or Won't-Fix with reason; other bugs closed or noted — see [Bug List](#bug-list).
+- **Tests:** Same automated suite as M4 (69 Mocha / 27 Vitest / Playwright); TA runbook in [test-plan.md](doc/test-plan.md).
+
+### How to use (unchanged from beta)
+Same flows as [Milestone 4](#milestone-4-functionality) / [Milestone 3](#milestone-3-functionality): Auth0 → create/edit/delete pullups → friends/circles → plus-one → map → shared album → profile.
 
 ---
 
 ## Milestone 4 Functionality
 
-M4 is the **beta** release (second-to-last; **M5** is Final). Core / main functionality is **feature-complete**; remaining work is stretch goals, bug fixes, polishing, and the XSS security assessment. Full detail: [M4 scope](doc/m4-scope.md).
+M4 was the **beta** release (second-to-last; **M5** is Final). Core / main functionality was **feature-complete**; work focused on stretch goals, bug fixes, polishing, and the XSS security assessment. Full detail: [M4 scope](doc/m4-scope.md) (historical).
 
 ### Scope changes vs M1 / M3
 - **Removed from scope** (unchanged): Notifications inbox; Suggested Friends / mutual-friend suggestions.
-- **Not met (decide for M5):** Parse photo metadata for timeline.
-- **Stretch (not started):** Shared expenses, car pool, tentative events — only if core + bugs allow before Final.
+- **Not met at M4:** Parse photo metadata for timeline.
+- **Stretch (not started):** Shared expenses, car pool, tentative events — none shipped by Final.
 - **New / polished in M4:** Host pullup **delete** UI; plus-one **`extendedBy`** attribution; `NotFoundPage`; username/display-name validation; album stale-photo fix; ReDoS fix on friend username lookup; expanded automated tests (Mocha / Vitest / Playwright); large bug burn-down (see [Bug List](#bug-list)).
 
 ### Pullup delete — Standard (CRUD)
@@ -171,15 +269,15 @@ Against the running Docker app (`http://localhost:5173`), each text input below 
 ### Related mitigations from assessment / hardening
 - **ReDoS** on friend username lookup — backend used user input in a regex; **resolved** by using collation instead of regex.
 - **Input validation** on profile display name / username — special characters restricted.
-- **ZAP / scanner:** `.DS_Store` (#152) and API header leakage (#153) **resolved during M4**. CSP (#154) and `robots.txt` (#151) remain open for **M5**.
+- **ZAP / scanner:** `.DS_Store` (#152) and API header leakage (#153) **resolved during M4**. CSP (#154) and `robots.txt` (#151) were carried into **M5** — resolve or mark Won't-Fix with reason before Final.
 
 ---
 
-## Standard Features (M1 → M4)
+## Standard Features (M1 → Final)
 
 Mapped from the [M1 proposal](doc/team-10-proposal.md) standard-feature list:
 
-| M1 standard feature | M4 status | Where / how |
+| M1 standard feature | Final status | Where / how |
 | --- | --- | --- |
 | User signup and login | **Met** | Auth0 + onboarding + protected routes |
 | Dashboard view of events | **Met** | Dashboard + Pullups pages (live RSVP lists) |
@@ -187,8 +285,8 @@ Mapped from the [M1 proposal](doc/team-10-proposal.md) standard-feature list:
 | Creating and publishing events | **Met** | Create pullup modal → `POST /pullups` |
 | Geolocation support for events | **Met** | Maps page + location on create/edit (Google Maps) |
 | Photo upload | **Met** | Dashboard album → `/album/:id` → S3 presigned upload |
-| Parse photo metadata for timeline | **Not met** | Decide cut vs ship for M5 |
-| Notifications | **Removed from scope** | Do not grade as missing |
+| Parse photo metadata for timeline | **Dropped** | Not implemented for Final — album by upload order |
+| Notifications | **Dropped** | Do not grade as missing |
 
 ---
 
@@ -278,10 +376,13 @@ Historical M2 notes (superseded by M3 where marked Implemented above):
 - **M2:** not implemented · **M3:** Auth0, Auth page, Profile, onboarding implemented
 
 ## Test Plan
-[See test plan](doc/test-plan.md) — Mocha/Chai API tests, Vitest frontend unit tests, Playwright E2E, and manual TA procedures.
+[See test plan](doc/test-plan.md) — Mocha/Chai API tests, Vitest frontend unit tests, Playwright E2E, and manual TA procedures (M5 Final runbook in §0).
+
+## M5 Scope
+[See M5 scope](doc/m5-scope.md)
 
 ## M4 Scope
-[See M4 scope](doc/m4-scope.md)
+[See M4 scope](doc/m4-scope.md) (historical — Beta)
 
 ## M3 Alpha Scope
 [See M3 alpha scope](doc/m3-alpha-scope.md) (historical)
@@ -290,11 +391,7 @@ Historical M2 notes (superseded by M3 where marked Implemented above):
 [See M2 MVP scope](doc/m2-mvp-scope.md) (historical)
 
 ## Bug List
-All bugs are tracked as **GitHub Issues** on this repository (Bug Report template).
-
-Each issue should include: date created, author, expected vs actual behavior, reproduction steps, severity (`P0`–`P5`), and state (`New` / `Open` / `Closed` / `Won't-Fix`).
-
-**M4 → M5:** Outstanding bugs below are planned for resolution or Won't-Fix by Final (M5 hard deadline).
+All bugs are tracked as **GitHub Issues** on this repository (Bug Report template). See severity guide below.
 
 Severity guide:
 - **P0** — crash, must fix
@@ -304,54 +401,103 @@ Severity guide:
 - **P4** — annoying, shippable
 - **P5** — future idea
 
-See also [`.github/BUG_TRACKING.md`](.github/BUG_TRACKING.md) if present.
+See [`.github/BUG_TRACKING.md`](.github/BUG_TRACKING.md) for the template we used
 
-### Resolved Bugs during M4
-- [Backend updatePullup does not reject a past pullupDate (createPullup does)](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/47)
-- [[Bug]: No maximum length for Pullup description](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/77)
-- [[Bug]: No maximum length for circle name](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/79)
-- [[Bug]: User is able to remove a friend that will bring a circle's member count to less than 2](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/81)
-- [[Bug]: Changing plus-one for one pullup also changes plus-one for other pullups](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/87)
-- [[Bug]: Friends page requires refresh to update list of friends in a circle in onHover after removing a friend](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/96)
-- [[Bug]: inviting a second plus-one does not remove the first invite](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/99)
-- [[Bug]: user is able to send friend request to user they are already friends with](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/102)
-- [[Bug]: user is able to remove friend from circle in ManageFriendForm when there are only two members](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/103)
-- [[Bug]: Raw backend/Mongoose validation error strings are shown directly to users in toasts](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/109)
-- [[Bug]: Username field has no format validation - accepts spaces and special characters](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/110)
-- [[Bug]: No way for a user to delete their own pullup - Delete API/redux exists but no UI wires it up](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/117)
-- [[Bug]: No permission check on photo delete - any attendee can delete any photo in a shared album](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/121)
-- [[Bug]: "Encountered two children with the same key"](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/131)
-- [[Bug]: Create circle button should be disabled if user doesn't have any friends](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/132)
-- [[Bug]: Duplicate profile icons](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/134)
-- [[Bug]: Profile name should not be reactive](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/135)
-- [[Bug]: Pullups are duplicated on the frontend](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/136)
-- [[Bug]: Onboarding input fields disallow blank inputs but does not tell user why they can't proceed through onboarding](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/137)
-- [[Bug]: Missing tooltip for RSVP button on PullupCard](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/138)
-- [[Bug]: Missing tooltip for edit pullup button](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/141)
-- [[Bug]: Hidden .DS_store file found by ZAP scan](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/152)
-- [[Bug]: API server leaks information through HTTP headers](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/153)
-- [[Bug]: Using friend username directly in Regex is susceptible to ReDoS attack](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/157)
-- [[Bug]: Not all toasts are auto-dismissed](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/170)
-- [[Bug]: Missing 404 not found for shared album page when given an invalid value for dynamic URL segment](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/171)
-- [[Bug]: Unnecessary backend calls on NotFoundPage load](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/182)
-- [[Bug]: Cover photos for AlbumCard and PullupCard are placeholders](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/198)
+### Marked as Wont-Fix
+Feel free to confirm with this filter: (example for searching for all open p1 issues)`is:open is:issue p1 in:body`. 
 
-### TODO for M5
-- [[Bug]: Profile page shows full display name as preview instead of first letter](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/199)
-- [[Bug]: Limit album capacity to 50 images](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/197)
-- [[Bug]: Token stored in local storage can be stolen via a successful XSS attack](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/195)
-- [[Bug]: Missing overflow logic for AlbumCard component and Album page](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/194)
-- [[Bug]: Circles can have duplicate names ](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/193)
-- [[Bug]: Host can't remove all invitees on edit](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/186)
-- [[Bug]: Unnecessary toast for Profile page](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/185)
-- [[Bug]: Server errors displayed directly in toast messages for Create and Edit Pullup workflow](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/184)
-- [[Bug]: aria-hidden warnings onHover of Circle preview](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/183)
-- [[Bug]: No CSP defined for GET request to localhost:5173](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/154)
-- [[Bug]: No robots.txt is defined](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/151)
-- [[Bug]: Clicking a place (e.g.) restaurant on the embedded Google Map in Pullup Details Drawer opens a undismissible popup ](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/142)
-- [[Bug]: Friends management not possible from dashboard](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/140)
-- [[Bug]: Photo upload/delete use window.location.reload() + sessionStorage flag instead of updating state in place](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/122)
-- [[Bug]: Map date filters (Today/This Week/This Month) recenter the map, discarding the user's location search](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/111)
-- [[Bug]: Profanity/Concerning keyword filter needs to be added to backend for API endpoint for PATCH /pullups/:pullup_id](https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/56)
+> Note that the comment section or the issue description contain the won't fix reason for each of the bugs listed below.
 
-Bugs not mentioned in the TODO but are open are stale and will be removed from our issues list once we confirm it cannot be reproduced.
+P0 issues:
+- None
+
+P1 issues:
+- None
+
+P2 issues:
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/211
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/120
+
+P3 issues:
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/284
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/283
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/281
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/280
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/279
+
+P4 issues:
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/307
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/160
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/154
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/48
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/310
+
+P5 issues:
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/246
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/214
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/213
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/128
+
+### Resolved During M5:
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/276
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/285
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/173
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/293
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/282
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/206
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/111
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/113
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/299
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/274
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/60
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/55
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/261
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/193
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/142
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/226
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/278
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/204
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/195
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/205
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/83
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/227
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/287
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/122
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/194
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/61
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/151
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/250
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/140
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/212
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/183
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/199
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/56
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/219
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/263
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/230
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/197
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/224
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/223
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/185
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/237
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/200
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/203
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/235
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/228
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/248
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/236
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/70
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/202
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/106
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/107
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/184
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/108
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/201
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/215
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/207
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/155
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/84
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/46
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/217
+- https://github.students.cs.ubc.ca/CPSC455-2026S/team10/issues/216
+

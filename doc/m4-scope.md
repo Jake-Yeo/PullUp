@@ -3,9 +3,10 @@
 **Team 10 · CPSC 455 · Milestone 4 (Beta Release)**  
 **Branch:** `Milestone4`  
 **Due:** Jul 24, 2026 · **Points:** 50  
-**Related:** [README](../README.md) · [Test plan](./test-plan.md) · [M3 alpha scope](./m3-alpha-scope.md) · [Technical design](./technical-design.md) · [M1 proposal](./team-10-proposal.md)
+**Status:** Historical — superseded by [M5 Final scope](./m5-scope.md)  
+**Related:** [README](../README.md) · [Test plan](./test-plan.md) · [M5 Final scope](./m5-scope.md) · [M3 alpha scope](./m3-alpha-scope.md) · [Technical design](./technical-design.md) · [M1 proposal](./team-10-proposal.md)
 
-This document is the source of truth for **what M4 includes** relative to the M3 alpha. M4 is the **second-to-last** course release (M5 is Final). At this stage, standard goals are expected complete; work focuses on stretch goals, bug fixes, polishing, and an **XSS security assessment**. M5 is a hard deadline — Team Grace Days cannot be used after M4.
+This document is the source of truth for **what M4 included** relative to the M3 alpha. M4 was the **second-to-last** course release (**M5** is Final). At that stage, standard goals were expected complete; work focused on stretch goals, bug fixes, polishing, and an **XSS security assessment**. M5 is a hard deadline — Team Grace Days cannot be used after M4.
 
 ---
 
@@ -178,3 +179,4 @@ Bugs live as **GitHub Issues** (P0–P5; New / Open / Closed / Won't-Fix). M4 em
 | --- | --- | --- |
 | 2026-07-25 | Team 10 (David) | Initial M4 beta scope — Canvas grading, XSS focus, M3 carry-over, M5 cut decisions |
 | 2026-07-25 | Team 10 (David) | Corrected M4 = Beta (not Final); Final is M5 |
+| 2026-08-07 | Team 10 (David) | Marked historical; pointer to [m5-scope.md](./m5-scope.md) |
